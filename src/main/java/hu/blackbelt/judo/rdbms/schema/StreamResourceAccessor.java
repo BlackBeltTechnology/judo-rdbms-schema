@@ -1,4 +1,4 @@
-package hu.blackbelt.judo.rdbms.schema.fixtures;
+package hu.blackbelt.judo.rdbms.schema;
 
 import liquibase.resource.ResourceAccessor;
 import lombok.NonNull;
