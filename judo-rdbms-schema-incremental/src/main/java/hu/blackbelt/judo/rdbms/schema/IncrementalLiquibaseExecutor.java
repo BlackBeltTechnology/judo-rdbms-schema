@@ -3,6 +3,7 @@ package hu.blackbelt.judo.rdbms.schema;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase;
+import hu.blackbelt.osgi.liquibase.StreamResourceAccessor;
 import liquibase.Liquibase;
 import liquibase.database.Database;
 import liquibase.database.DatabaseFactory;
@@ -37,6 +38,7 @@ public class IncrementalLiquibaseExecutor {
             liquibaseDb = DatabaseFactory.getInstance().findCorrectDatabaseImplementation(jdbcConnection);
 
             LiquibaseModel liquibaseModel = buildLiquibaseModel().name(rdbmsModel.getName()).build();
+
             Rdbms2Liquibase.executeRdbms2LiquibaseTransformation(rdbmsModel, liquibaseModel, dialect);
 
             ByteArrayOutputStream liquibaseStream = new ByteArrayOutputStream();

@@ -100,6 +100,7 @@ public class CheckRdbmsModelCompatibility {
         return rdbmsOperation.getIncrementalModel().getTableOperations().size() == 0;
     }
 
+    /*
     public static boolean isRdbmsModelAutoApplyable(RdbmsModel current, RdbmsModel candidate, String dialect, StringBuilder reportBuilder) throws SQLException {
         RdbmsModelResourceSupport incremental = getIncremental(current, candidate, dialect);
 
@@ -116,5 +117,5 @@ public class CheckRdbmsModelCompatibility {
             log.error(sb.toString());
         }
         return rdbmsOperation.getIncrementalModel().getTableOperations().size() == 0;
-    }
+    } */
 }

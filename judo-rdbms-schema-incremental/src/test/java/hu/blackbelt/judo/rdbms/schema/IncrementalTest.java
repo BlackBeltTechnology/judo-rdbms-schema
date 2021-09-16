@@ -17,8 +17,11 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 
+import static hu.blackbelt.judo.rdbms.schema.CheckRdbmsModelCompatibility.isRdbmsModelAutoApplyable;
+import static hu.blackbelt.judo.rdbms.schema.CheckRdbmsModelCompatibility.isRdbmsModelIdentical;
 import static hu.blackbelt.judo.rdbms.schema.IncrementalLiquibaseExecutor.getLiquibaseFromModel;
 import static hu.blackbelt.judo.rdbms.schema.IncrementalLiquibaseExecutor.loadRdbms;
+import static hu.blackbelt.judo.rdbms.schema.LiquibaseVersionUpdate.executeLiquibase;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @ExtendWith(MockitoExtension.class)
@@ -45,40 +48,90 @@ public class IncrementalTest {
     void testInitialState(final RdbmsDatasourceFixture datasourceFixture) throws RdbmsModel.RdbmsValidationException, IOException, DatabaseException {
         RdbmsModel rdbmsModel = loadRdbms("test", new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
 
-        liquibase = getLiquibaseFromModel(rdbmsModel, datasourceFixture.getDialect(), datasourceFixture.getDataSource());
+        liquibase = getLiquibaseFromModel(rdbmsModel,
+                datasourceFixture.getDialect(),
+                datasourceFixture.getDataSource());
     }
 
     @Test
     void testIdentical(final RdbmsDatasourceFixture datasourceFixture) throws Exception {
-        RdbmsModel rdbmsModel = loadRdbms("test", new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
+        RdbmsModel rdbmsModel = loadRdbms("test",
+                new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
 
-        liquibase = getLiquibaseFromModel(rdbmsModel, datasourceFixture.getDialect(), datasourceFixture.getDataSource());
+        liquibase = getLiquibaseFromModel(rdbmsModel,
+                datasourceFixture.getDialect(),
+                datasourceFixture.getDataSource());
 
-        RdbmsModel newRdbmsModel = loadRdbms("test", new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
-        Liquibase newLiquibase = getLiquibaseFromModel(newRdbmsModel, datasourceFixture.getDialect(), datasourceFixture.getDataSource());
+        RdbmsModel newRdbmsModel = loadRdbms("test",
+                new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
+
+        Liquibase newLiquibase = getLiquibaseFromModel(newRdbmsModel,
+                datasourceFixture.getDialect(),
+                datasourceFixture.getDataSource());
         newLiquibase.getDatabase().close();
 
         //RdbmsModel incrementalModel = buildRdbmsModel().name("IncrementalModel").build();
-        //transformRdbmsIncrementalModel(rdbmsModel, newRdbmsModel, incrementalModel, datasourceFixture.getDialect(), true);
+        //transformRdbmsIncrementalModel(rdbmsModel,
+        //        newRdbmsModel,
+        //        incrementalModel,
+        //        datasourceFixture.getDialect(),
+        //        true);
 
         StringBuilder report = new StringBuilder();
-        assertEquals(true, CheckRdbmsModelCompatibility.isRdbmsModelIdentical(rdbmsModel, newRdbmsModel, datasourceFixture.getDialect(), report));
+        assertEquals(true, isRdbmsModelIdentical(rdbmsModel,
+                newRdbmsModel,
+                datasourceFixture.getDialect(),
+                report));
+
+        executeLiquibase("initial", liquibase, datasourceFixture.getDataSource());
     }
 
     @Test
     void testApplayable(final RdbmsDatasourceFixture datasourceFixture) throws Exception {
-        RdbmsModel rdbmsModel = loadRdbms("test", new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
+        RdbmsModel rdbmsModel = loadRdbms("test",
+                new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
 
-        liquibase = getLiquibaseFromModel(rdbmsModel, datasourceFixture.getDialect(), datasourceFixture.getDataSource());
+        liquibase = getLiquibaseFromModel(rdbmsModel,
+                datasourceFixture.getDialect(),
+                datasourceFixture.getDataSource());
 
-        RdbmsModel newRdbmsModel = loadRdbms("test", new FileInputStream(new File(TARGET_TEST_CLASSES, "auto_applyable.model")));
-        Liquibase newLiquibase = getLiquibaseFromModel(newRdbmsModel, datasourceFixture.getDialect(), datasourceFixture.getDataSource());
+        RdbmsModel newRdbmsModel = loadRdbms("test",
+                new FileInputStream(new File(TARGET_TEST_CLASSES, "auto_applyable.model")));
+        Liquibase newLiquibase = getLiquibaseFromModel(newRdbmsModel,
+                datasourceFixture.getDialect(),
+                datasourceFixture.getDataSource());
         newLiquibase.getDatabase().close();
 
         StringBuilder report = new StringBuilder();
-        assertEquals(false, CheckRdbmsModelCompatibility.isRdbmsModelIdentical(rdbmsModel, newRdbmsModel, datasourceFixture.getDialect(), report));
+        assertEquals(false, isRdbmsModelIdentical(rdbmsModel,
+                newRdbmsModel,
+                datasourceFixture.getDialect(),
+                report));
         log.info(report.toString());
 
+        RdbmsIncrementalExecutionContext rdbmsIncrementalExecutionContext = new RdbmsIncrementalExecutionContext(
+                rdbmsModel,
+                newRdbmsModel,
+                datasourceFixture.getDialect(),
+
+        )
+
+        /*
+        assertEquals(true, isRdbmsModelAutoApplyable(rdbmsModel,
+                newRdbmsModel,
+                datasourceFixture.getDialect(),
+                report));
+        log.info(report.toString()); */
+
+
+        /*
+        executeLiquibase("initial",
+                liquibase,
+                datasourceFixture.getDataSource());
+
+         */
+
+//        executeLiquibase("1.0.0", newLiquibase, datasourceFixture.getDataSource());
 
         //RdbmsModel incrementalModel = buildRdbmsModel().name("IncrementalModel").build();
         //transformRdbmsIncrementalModel(rdbmsModel, newRdbmsModel, incrementalModel, datasourceFixture.getDialect(), true);
