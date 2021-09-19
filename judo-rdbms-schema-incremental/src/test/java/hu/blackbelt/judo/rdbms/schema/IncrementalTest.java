@@ -118,6 +118,8 @@ public class IncrementalTest {
 
          */
 
+         */
+
         /*
         assertEquals(true, isRdbmsModelAutoApplyable(rdbmsModel,
                 newRdbmsModel,
