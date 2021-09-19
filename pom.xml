@@ -20,7 +20,7 @@
 
         <osgi-liquibase-version>1.2.0</osgi-liquibase-version>
         <judo-meta-rdbms-version>1.0.0.20210919_142417_c006159_develop</judo-meta-rdbms-version>
-        <judo-meta-liquibase-version>1.0.0.20210518_093403_d9d15ce_develop</judo-meta-liquibase-version>
+        <judo-meta-liquibase-version>1.0.0.20210919_141453_868115d_develop</judo-meta-liquibase-version>
         <judo-tatami-core-version>1.1.0.20210919_133819_4ad9e8a_develop</judo-tatami-core-version>
         <judo-tatami-version>1.1.0.20210919_153604_8459eb3d_develop</judo-tatami-version>
     </properties>
@@ -158,6 +158,12 @@
             <artifactId>datasource-proxy</artifactId>
             <version>1.5.1</version>
             <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>hu.blackbelt.judo.meta</groupId>
+            <artifactId>hu.blackbelt.judo.meta.liquibase.model</artifactId>
+            <version>${judo-meta-liquibase-version}</version>
+            <scope>compile</scope>
         </dependency>
 
     </dependencies>
