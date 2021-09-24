@@ -1,5 +1,6 @@
 package hu.blackbelt.judo.rdbms.schema;
 
+import com.pivovarit.function.ThrowingSupplier;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseNamespaceFixUriHandler;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
@@ -36,14 +37,14 @@ public class RdbmsIncrementalExecutionContext {
         dropBackup,
     }
 
-    final LiquibaseModel dbCheckupModel;
-    final LiquibaseModel dbBackupLiquibaseModel;
+    final LiquibaseModel checkModel;
+    final LiquibaseModel backupModel;
     final LiquibaseModel beforeIncrementalModel;
     final LiquibaseModel updateDataBeforeIncrementalModel;
     final LiquibaseModel incrementalLiquibaseModel;
     final LiquibaseModel updateDataAfterIncrementalModel;
     final LiquibaseModel afterIncrementalModel;
-    final LiquibaseModel dbDropBackupLiquibaseModel;
+    final LiquibaseModel dropBackupModel;
 
     final String dialect;
     final Map<String, String> missingScripts;
@@ -87,43 +88,18 @@ public class RdbmsIncrementalExecutionContext {
     private RdbmsIncrementalExecutionContext(RdbmsIncrementalExecutionContextParameter parameter) throws Exception {
         this.dialect = parameter.dialect;
 
-
-        //dbCheckupModel = Optional.ofNullable(parameter.checkupModel).orElseGet(() ->
-        //
-        //        RdbmsModel.loadRdbmsModel())
-
-        dbCheckupModel = ofNullable(parameter.checkupModel).orElseGet(() -> {
-
-                if (parameter.checkupModelUrl != null) {
-                    loadLiquibaseModel(liquibaseLoadArgumentsBuilder()
-                            .inputStream(parameter.checkupModelUrl.openStream());
-                } else {
-                    return buildLiquibaseModel().name(
-                            parameter.baseModel.getVersion() + "-" + parameter.newModel.getVersion() + "-DbCheckup").build())
-
-                }
-                });
+        checkModel = resolve(parameter.baseModel, parameter.newModel, parameter.checkupModel, parameter.checkupModelUrl, check);
+        backupModel = resolve(parameter.baseModel, parameter.newModel, parameter.backupModel, parameter.backupModelUrl, backup);
+        beforeIncrementalModel = resolve(parameter.baseModel, parameter.newModel, parameter.beforeIncrementalModel, parameter.beforeIncrementalModelUrl, beforeIncremental);
+        updateDataBeforeIncrementalModel = resolve(parameter.baseModel, parameter.newModel, parameter.updateDataBeforeIncrementalModel, parameter.updateDataBeforeIncrementalModelUrl, updateDataBeforeIncremental);
+        incrementalLiquibaseModel = resolve(parameter.baseModel, parameter.newModel, parameter.incrementalModel, parameter.incrementalModelUrl, incremental);
+        updateDataAfterIncrementalModel = resolve(parameter.baseModel, parameter.newModel, parameter.updateDataAfterIncrementalModel, parameter.updateDataAfterIncrementalModelUrl, updateDataAfterIncremental);
+        afterIncrementalModel = resolve(parameter.baseModel, parameter.newModel, parameter.afterIncrementalModel, parameter.updateDataAfterIncrementalModelUrl, updateDataAfterIncremental);
+        dropBackupModel = resolve(parameter.baseModel, parameter.newModel, parameter.dropBackupModel, parameter.dropBackupModelUrl, dropBackup);
 
 
-        dbCheckupModel = buildLiquibaseModel().name(
-                originalModel.getVersion() + "-" + newModel.getVersion() + "-DbCheckup").build();
-        dbBackupLiquibaseModel = buildLiquibaseModel()
-                .name(originalModel.getVersion() + "-" + newModel.getVersion() + "-DbBackup").build();
-        beforeIncrementalModel = buildLiquibaseModel()
-                .name(originalModel.getVersion() + "-" + newModel.getVersion() + "-BeforeIncremental").build();
-        updateDataBeforeIncrementalModel = buildLiquibaseModel()
-                .name(originalModel.getVersion() + "-" + newModel.getVersion() + "-UpdateDataBeforeIncremental").build();
-        incrementalLiquibaseModel = buildLiquibaseModel()
-                .name(originalModel.getVersion() + "-" + newModel.getVersion() + "-IncrementalModel").build();
-        updateDataAfterIncrementalModel = buildLiquibaseModel()
-                .name(originalModel.getVersion() + "-" + newModel.getVersion() + "-UpdateDataAfterIncremental").build();
-        afterIncrementalModel = buildLiquibaseModel()
-                .name(originalModel.getVersion() + "-" + newModel.getVersion() + "-AfterIncremental").build();
-        dbDropBackupLiquibaseModel = buildLiquibaseModel()
-                .name(originalModel.getVersion() + "-" + newModel.getVersion() + "-DbDropBackup").build();
-
-        RdbmsModel incrementalModel = buildRdbmsModel().name(originalModel.getVersion() + "-" + newModel.getVersion() + "-IncrementalModel").build();
-        transformRdbmsIncrementalModel(originalModel, newModel, incrementalModel, dialect, true);
+//        RdbmsModel incrementalModel = buildRdbmsModel().name(originalModel.getVersion() + "-" + newModel.getVersion() + "-IncrementalModel").build();
+//        transformRdbmsIncrementalModel(originalModel, newModel, incrementalModel, dialect, true);
 
         /* For newer vesion
         missingScripts = executeRdbms2LiquibaseIncrementalTransformation(rdbms2LiquibaseIncrementalParameter()
@@ -140,46 +116,64 @@ public class RdbmsIncrementalExecutionContext {
                 .sqlOutput(sqlOutput)
                 .sqlScriptPath(sqlScriptPath));
          */
+        missingScripts = new HashMap<>();
+        /*
         missingScripts = executeRdbms2LiquibaseIncrementalTransformation(
                 incrementalModel,
-                dbCheckupModel,
-                dbBackupLiquibaseModel,
+                checkModel,
+                backupModel,
                 beforeIncrementalModel,
                 updateDataBeforeIncrementalModel,
                 incrementalLiquibaseModel,
                 updateDataAfterIncrementalModel,
                 afterIncrementalModel,
-                dbDropBackupLiquibaseModel,
+                dropBackupModel,
                 dialect,
                 sqlOutput,
                 sqlScriptPath);
 
-    }
 
-    public static RdbmsIncrementalExecutionContext from()
+         */
+    }
 
     public Map<ExecutionPhase, InputStream> getStreams() throws IOException {
         Map<ExecutionPhase, InputStream> ret = new HashMap<>();
-        ret.put(check, getStreamOf(dbCheckupModel));
-        ret.put(backup, getStreamOf(dbBackupLiquibaseModel));
+        ret.put(check, getStreamOf(checkModel));
+        ret.put(backup, getStreamOf(backupModel));
         ret.put(beforeIncremental, getStreamOf(beforeIncrementalModel));
         ret.put(updateDataBeforeIncremental, getStreamOf(updateDataBeforeIncrementalModel));
         ret.put(incremental, getStreamOf(incrementalLiquibaseModel));
         ret.put(updateDataAfterIncremental, getStreamOf(updateDataAfterIncrementalModel));
         ret.put(aferIncremental, getStreamOf(afterIncrementalModel));
-        ret.put(dropBackup, getStreamOf(dbDropBackupLiquibaseModel));
+        ret.put(dropBackup, getStreamOf(dropBackupModel));
         return ret;
     }
 
     public void saveChangeSets(File target) throws IOException {
-        saveLiquibase(dbCheckupModel, target);
-        saveLiquibase(dbBackupLiquibaseModel, target);
+        saveLiquibase(checkModel, target);
+        saveLiquibase(backupModel, target);
         saveLiquibase(beforeIncrementalModel, target);
         saveLiquibase(updateDataBeforeIncrementalModel, target);
         saveLiquibase(incrementalLiquibaseModel, target);
         saveLiquibase(updateDataAfterIncrementalModel, target);
         saveLiquibase(afterIncrementalModel, target);
-        saveLiquibase(dbDropBackupLiquibaseModel, target);
+        saveLiquibase(dropBackupModel, target);
+    }
+
+    public LiquibaseModel resolve(RdbmsModel baseModel, RdbmsModel newModel, LiquibaseModel provided, URL providedUrl, ExecutionPhase phase) {
+        return ofNullable(provided).orElseGet(ThrowingSupplier.unchecked(() -> {
+
+            if (providedUrl != null) {
+                return loadLiquibaseModel(liquibaseLoadArgumentsBuilder()
+                        .inputStream(providedUrl.openStream()));
+            } else {
+                return buildLiquibaseModel().name(
+                        baseModel.getVersion() + "-" + newModel.getVersion() + "-" + phase.toString()).build();
+
+            }
+        }));
+
+
     }
 
     public boolean isApplyable() {

@@ -27,6 +27,7 @@
                             org.springframework.jdbc*;version="[4,6)",
                             *
                         </Import-Package>
+                        <Embed-Dependency>throwing-function</Embed-Dependency>
                     </instructions>
                 </configuration>
             </plugin>
@@ -93,6 +94,12 @@
             <artifactId>judo-perisstence-rdbms-schema-testhelpers</artifactId>
             <version>${project.version}</version>
             <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>com.pivovarit</groupId>
+            <artifactId>throwing-function</artifactId>
+            <version>1.5.1</version>
         </dependency>
 
     </dependencies>

@@ -17,7 +17,6 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 
-import static hu.blackbelt.judo.rdbms.schema.CheckRdbmsModelCompatibility.isRdbmsModelAutoApplyable;
 import static hu.blackbelt.judo.rdbms.schema.CheckRdbmsModelCompatibility.isRdbmsModelIdentical;
 import static hu.blackbelt.judo.rdbms.schema.IncrementalLiquibaseExecutor.getLiquibaseFromModel;
 import static hu.blackbelt.judo.rdbms.schema.IncrementalLiquibaseExecutor.loadRdbms;
@@ -109,12 +108,15 @@ public class IncrementalTest {
                 report));
         log.info(report.toString());
 
+        /*
         RdbmsIncrementalExecutionContext rdbmsIncrementalExecutionContext = new RdbmsIncrementalExecutionContext(
                 rdbmsModel,
                 newRdbmsModel,
                 datasourceFixture.getDialect(),
 
-        )
+        );
+
+         */
 
         /*
         assertEquals(true, isRdbmsModelAutoApplyable(rdbmsModel,
