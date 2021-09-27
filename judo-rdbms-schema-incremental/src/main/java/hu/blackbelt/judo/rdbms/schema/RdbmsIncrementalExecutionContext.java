@@ -98,26 +98,9 @@ public class RdbmsIncrementalExecutionContext {
         dropBackupModel = resolve(parameter.baseModel, parameter.newModel, parameter.dropBackupModel, parameter.dropBackupModelUrl, dropBackup);
 
 
-//        RdbmsModel incrementalModel = buildRdbmsModel().name(originalModel.getVersion() + "-" + newModel.getVersion() + "-IncrementalModel").build();
-//        transformRdbmsIncrementalModel(originalModel, newModel, incrementalModel, dialect, true);
+        RdbmsModel incrementalModel = buildRdbmsModel().name(parameter.baseModel.getVersion() + "-" + parameter.newModel.getVersion() + "-IncrementalModel").build();
+        transformRdbmsIncrementalModel(parameter.baseModel, parameter.newModel, incrementalModel, dialect, true);
 
-        /* For newer vesion
-        missingScripts = executeRdbms2LiquibaseIncrementalTransformation(rdbms2LiquibaseIncrementalParameter()
-                .incrementalRdbmsModel(incrementalModel)
-                .dbCheckupLiquibaseModel(dbCheckupModel)
-                .dbBackupLiquibaseModel(dbBackupLiquibaseModel)
-                .beforeIncrementalLiquibaseModel(beforeIncrementalModel)
-                .updateDataBeforeIncrementalLiquibaseModel(updateDataBeforeIncrementalModel)
-                .incrementalLiquibaseModel(incrementalLiquibaseModel)
-                .updateDataAfterIncrementalLiquibaseModel(updateDataAfterIncrementalModel)
-                .afterIncrementalLiquibaseModel(afterIncrementalModel)
-                .dbDropBackupLiquibaseModel(dbDropBackupLiquibaseModel)
-                .dialect(dialect)
-                .sqlOutput(sqlOutput)
-                .sqlScriptPath(sqlScriptPath));
-         */
-        missingScripts = new HashMap<>();
-        /*
         missingScripts = executeRdbms2LiquibaseIncrementalTransformation(
                 incrementalModel,
                 checkModel,
@@ -129,11 +112,9 @@ public class RdbmsIncrementalExecutionContext {
                 afterIncrementalModel,
                 dropBackupModel,
                 dialect,
-                sqlOutput,
-                sqlScriptPath);
+                parameter.sqlOutput.getAbsolutePath(),
+                parameter.sqlScriptPath.getAbsolutePath());
 
-
-         */
     }
 
     public Map<ExecutionPhase, InputStream> getStreams() throws IOException {
