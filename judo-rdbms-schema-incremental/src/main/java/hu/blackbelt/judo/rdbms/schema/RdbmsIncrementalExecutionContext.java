@@ -1,13 +1,13 @@
 package hu.blackbelt.judo.rdbms.schema;
 
 import com.pivovarit.function.ThrowingSupplier;
+import com.vdurmont.semver4j.Semver;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseNamespaceFixUriHandler;
 import hu.blackbelt.judo.meta.rdbms.RdbmsOperationMeta;
-import hu.blackbelt.judo.meta.rdbms.RdbmsPackage;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
-import hu.blackbelt.judo.meta.rdbms.util.builder.RdbmsBuilders;
+import hu.blackbelt.judo.meta.rdbms.support.RdbmsModelResourceSupport;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.FileSystemReviewResolver;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.ReviewResolver;
 import lombok.Builder;
@@ -16,9 +16,12 @@ import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.*;
+import java.math.BigInteger;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.security.MessageDigest;
+import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -28,7 +31,9 @@ import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.SaveArgume
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.buildLiquibaseModel;
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.loadLiquibaseModel;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsIncremental.transformRdbmsIncrementalModel;
+import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.SaveArguments.rdbmsSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.buildRdbmsModel;
+import static hu.blackbelt.judo.rdbms.schema.RdbmsCloneUtil.cloneRdbms;
 import static hu.blackbelt.judo.rdbms.schema.RdbmsIncrementalExecutionContext.ExecutionPhase.*;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase.calculateRdbms2LiquibaseTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseIncremental.executeRdbms2LiquibaseIncrementalTransformation;
@@ -48,6 +53,13 @@ public class RdbmsIncrementalExecutionContext {
         aferIncremental,
         dropBackup,
     }
+
+    final RdbmsModel baseModel;
+    final RdbmsModel newModel;
+    final RdbmsModel incrementalModel;
+
+    final Semver baseVersion;
+    final Semver newVersion;
 
     final LiquibaseModel checkModel;
     final LiquibaseModel backupModel;
@@ -77,6 +89,8 @@ public class RdbmsIncrementalExecutionContext {
         @NonNull
         String dialect;
 
+        String newVersion;
+
         LiquibaseModel checkupModel;
         LiquibaseModel backupModel;
         LiquibaseModel beforeIncrementalModel;
@@ -98,7 +112,6 @@ public class RdbmsIncrementalExecutionContext {
         URL dropBackupModelUrl;
 
         ReviewResolver reviewResolver;
-
     }
 
     public static RdbmsIncrementalExecutionContext createRdbmsIncrementalExecutionContext(RdbmsIncrementalExecutionContextParameter.RdbmsIncrementalExecutionContextParameterBuilder builder) throws Exception {
@@ -108,14 +121,57 @@ public class RdbmsIncrementalExecutionContext {
     private RdbmsIncrementalExecutionContext(RdbmsIncrementalExecutionContextParameter parameter) throws Exception {
         this.dialect = parameter.dialect;
 
-        checkModel = resolve(parameter.baseModel, parameter.newModel, parameter.checkupModel, parameter.checkupModelUrl, check);
-        backupModel = resolve(parameter.baseModel, parameter.newModel, parameter.backupModel, parameter.backupModelUrl, backup);
-        beforeIncrementalModel = resolve(parameter.baseModel, parameter.newModel, parameter.beforeIncrementalModel, parameter.beforeIncrementalModelUrl, beforeIncremental);
-        updateDataBeforeIncrementalModel = resolve(parameter.baseModel, parameter.newModel, parameter.updateDataBeforeIncrementalModel, parameter.updateDataBeforeIncrementalModelUrl, updateDataBeforeIncremental);
-        incrementalLiquibaseModel = resolve(parameter.baseModel, parameter.newModel, parameter.incrementalModel, parameter.incrementalModelUrl, incremental);
-        updateDataAfterIncrementalModel = resolve(parameter.baseModel, parameter.newModel, parameter.updateDataAfterIncrementalModel, parameter.updateDataAfterIncrementalModelUrl, updateDataAfterIncremental);
-        afterIncrementalModel = resolve(parameter.baseModel, parameter.newModel, parameter.afterIncrementalModel, parameter.afterIncrementalModelUrl, aferIncremental);
-        dropBackupModel = resolve(parameter.baseModel, parameter.newModel, parameter.dropBackupModel, parameter.dropBackupModelUrl, dropBackup);
+        RdbmsModel baseModelForVersion = cloneRdbms(parameter.baseModel, null);
+        RdbmsModel newModelForVersion = cloneRdbms(parameter.newModel, null);
+
+        baseVersion = new Semver(baseModelForVersion.getVersion());
+        Semver calculatedNewVersion = new Semver(newModelForVersion.getVersion());
+        if (parameter.newVersion != null && parameter.newVersion.trim() != "") {
+            calculatedNewVersion = new Semver(parameter.newVersion);
+        }
+
+        if (baseVersion.isEqualTo(calculatedNewVersion)) {
+            final ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+            newModelForVersion.saveRdbmsModel(rdbmsSaveArgumentsBuilder()
+                    .outputStream(byteArrayOutputStream)
+                    .build());
+            MessageDigest digest = MessageDigest.getInstance("SHA-1");
+            String sha1 = new BigInteger(1,
+                    digest.digest(byteArrayOutputStream.toByteArray())).toString(16);
+            newVersion = calculatedNewVersion.nextPatch().withSuffix(sha1);
+        } else {
+            newVersion = calculatedNewVersion;
+        }
+
+        baseModel = buildRdbmsModel()
+                .name(baseModelForVersion.getName())
+                .version(baseVersion.toString())
+                .resourceSet(cloneRdbms(baseModelForVersion, baseVersion.toString()).getResourceSet())
+                .build();
+
+        newModel = buildRdbmsModel()
+                .name(newModelForVersion.getName())
+                .version(newVersion.toString())
+                .resourceSet(cloneRdbms(newModelForVersion, newVersion.toString()).getResourceSet())
+                .build();
+        RdbmsModelResourceSupport.rdbmsModelResourceSupportBuilder()
+                .resourceSet(newModel.getResourceSet())
+                .uri(newModel.getUri()).build().getStreamOfRdbmsRdbmsModel().findFirst().get().setVersion(newVersion.toString());
+
+        checkModel = resolve(baseModel, newModel, parameter.checkupModel, parameter.checkupModelUrl, check);
+        backupModel = resolve(baseModel, newModel, parameter.backupModel, parameter.backupModelUrl, backup);
+        beforeIncrementalModel = resolve(baseModel, newModel, parameter.beforeIncrementalModel,
+                parameter.beforeIncrementalModelUrl, beforeIncremental);
+        updateDataBeforeIncrementalModel = resolve(baseModel, newModel, parameter.updateDataBeforeIncrementalModel,
+                parameter.updateDataBeforeIncrementalModelUrl, updateDataBeforeIncremental);
+        incrementalLiquibaseModel = resolve(baseModel, newModel, parameter.incrementalModel,
+                parameter.incrementalModelUrl, incremental);
+        updateDataAfterIncrementalModel = resolve(baseModel, newModel, parameter.updateDataAfterIncrementalModel,
+                parameter.updateDataAfterIncrementalModelUrl, updateDataAfterIncremental);
+        afterIncrementalModel = resolve(baseModel, newModel, parameter.afterIncrementalModel,
+                parameter.afterIncrementalModelUrl, aferIncremental);
+        dropBackupModel = resolve(baseModel, newModel, parameter.dropBackupModel, parameter.dropBackupModelUrl,
+                dropBackup);
 
         reviewResolver = Optional.ofNullable(parameter.reviewResolver).orElseGet(() ->
                 new FileSystemReviewResolver(
@@ -125,8 +181,9 @@ public class RdbmsIncrementalExecutionContext {
         schemaSqlScriptsDirectory = parameter.schemaScripts;
         dataScriptsSqlDirectory = parameter.schemaScripts;
 
-        RdbmsModel incrementalModel = buildRdbmsModel().name(parameter.baseModel.getVersion() + "-" + parameter.newModel.getVersion() + "-IncrementalModel").build();
-        transformRdbmsIncrementalModel(parameter.baseModel, parameter.newModel, incrementalModel, dialect, true);
+        incrementalModel = buildRdbmsModel().name("IncrementalModel").build();
+
+        transformRdbmsIncrementalModel(baseModel, newModel, incrementalModel, dialect, true);
 
         missingSqlScripts = new HashMap<>();
         backupDataScripts = new HashMap<>();
@@ -176,6 +233,16 @@ public class RdbmsIncrementalExecutionContext {
         saveLiquibase(dropBackupModel, target);
     }
 
+    public void saveIncrementalRdbmsModel(File target) throws IOException {
+        target.mkdirs();
+        saveRdbms(incrementalModel, target);
+    }
+
+    public File getSaveDirectory(File target) throws IOException {
+        return new File(target, baseVersion.toString() + "_to_" + newVersion.toString());
+    }
+
+
     public LiquibaseModel resolve(RdbmsModel baseModel, RdbmsModel newModel, LiquibaseModel provided, URL providedUrl, ExecutionPhase phase) {
         return ofNullable(provided).orElseGet(ThrowingSupplier.unchecked(() -> {
 
@@ -183,8 +250,7 @@ public class RdbmsIncrementalExecutionContext {
                 return loadLiquibaseModel(liquibaseLoadArgumentsBuilder()
                         .inputStream(providedUrl.openStream()));
             } else {
-                return buildLiquibaseModel().name(
-                        baseModel.getVersion() + "-" + newModel.getVersion() + "-" + phase.toString()).build();
+                return buildLiquibaseModel().name(String.format("%02d", phase.ordinal()) + "_" + phase.toString()).build();
 
             }
         }));
@@ -221,6 +287,11 @@ public class RdbmsIncrementalExecutionContext {
     private String getLiquibaseFileName(final LiquibaseModel liquibaseModel) {
         return liquibaseModel.getName() + "_" + dialect + ".changeset.xml";
     }
+
+    private String getRdbmsFileName(final RdbmsModel rdbmsModel) {
+        return rdbmsModel.getName() + "-rdbms.model";
+    }
+
     private ByteArrayInputStream getStreamOf(LiquibaseModel liquibaseModel) throws IOException {
         return new ByteArrayInputStream(saveLiquibase(liquibaseModel).toByteArray());
     }
@@ -241,4 +312,43 @@ public class RdbmsIncrementalExecutionContext {
         ByteArrayOutputStream stream = saveLiquibase(liquibaseModel);
         stream.writeTo(new FileOutputStream(new File(target, getLiquibaseFileName(liquibaseModel))));
     }
+
+    private ByteArrayOutputStream saveRdbms(RdbmsModel rdbmsModel) throws IOException {
+        ByteArrayOutputStream stream = new ByteArrayOutputStream();
+        try {
+            rdbmsModel.saveRdbmsModel(
+                    rdbmsSaveArgumentsBuilder()
+                            .outputStream(LiquibaseNamespaceFixUriHandler.fixUriOutputStream(stream)));
+        } catch (IOException | RdbmsModel.RdbmsValidationException ex) {
+            throw new IOException(format("Model:\n%s\nDiagnostic:\n%s", rdbmsModel.asString(), rdbmsModel.getDiagnosticsAsString()));
+        }
+        return stream;
+    }
+
+    private void saveRdbms(RdbmsModel rdbmsModel, File target) throws IOException {
+        ByteArrayOutputStream stream = saveRdbms(rdbmsModel);
+        stream.writeTo(new FileOutputStream(new File(target, getRdbmsFileName(rdbmsModel))));
+    }
+
+    public boolean isIdentical(StringBuilder reportBuilder) throws SQLException {
+
+        RdbmsModelResourceSupport incremental = RdbmsModelResourceSupport.rdbmsModelResourceSupportBuilder()
+                .resourceSet(incrementalModel.getResourceSet())
+                .build();
+
+        // Make diff and check there is any change in model. It there is have to stop the run.
+        RdbmsOperationMeta rdbmsOperation = incremental.getStreamOfRdbmsRdbmsOperationMeta()
+                .findFirst().orElseThrow(() -> new IllegalStateException("Could not get RDBMS Operation meta"));
+
+        StringBuilder sb = reportBuilder;
+        if (sb == null) {
+            sb = new StringBuilder();
+        }
+        printReport(rdbmsOperation, sb);
+        if (reportBuilder == null && sb.toString().length() > 0) {
+            log.error(sb.toString());
+        }
+        return rdbmsOperation.getIncrementalModel().getTableOperations().size() == 0;
+    }
+
 }

@@ -27,7 +27,10 @@
                             org.springframework.jdbc*;version="[4,6)",
                             *
                         </Import-Package>
-                        <Embed-Dependency>throwing-function</Embed-Dependency>
+                        <Embed-Dependency>
+                            throwing-function,
+                            semver4j
+                        </Embed-Dependency>
                     </instructions>
                 </configuration>
             </plugin>
@@ -100,6 +103,12 @@
             <groupId>com.pivovarit</groupId>
             <artifactId>throwing-function</artifactId>
             <version>1.5.1</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.vdurmont</groupId>
+            <artifactId>semver4j</artifactId>
+            <version>3.1.0</version>
         </dependency>
 
     </dependencies>

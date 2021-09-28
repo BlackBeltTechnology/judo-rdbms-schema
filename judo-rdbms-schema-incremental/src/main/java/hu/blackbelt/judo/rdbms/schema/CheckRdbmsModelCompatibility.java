@@ -11,6 +11,7 @@ import java.sql.SQLException;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsIncremental.transformRdbmsIncrementalModel;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.buildRdbmsModel;
 import static hu.blackbelt.judo.meta.rdbms.support.RdbmsModelResourceSupport.rdbmsModelResourceSupportBuilder;
+import static hu.blackbelt.judo.rdbms.schema.RdbmsCloneUtil.cloneRdbms;
 
 @Slf4j
 public class CheckRdbmsModelCompatibility {
@@ -18,24 +19,25 @@ public class CheckRdbmsModelCompatibility {
     }
 
     private static RdbmsModelResourceSupport getIncremental(RdbmsModel current, RdbmsModel candidate, String dialect) throws SQLException {
-            RdbmsModel incrementalRdbmsModel = buildRdbmsModel().name("Incremental").build();
+        RdbmsModel incrementalRdbmsModel = buildRdbmsModel().name("Incremental").build();
 
-            try {
-                transformRdbmsIncrementalModel(current, candidate, incrementalRdbmsModel, dialect, false);
-            } catch (IOException e) {
-                throw new IllegalStateException("Could not load RDBMS model", e);
-            } catch (RdbmsModel.RdbmsValidationException e) {
-                throw new IllegalStateException("Invalid RDBMS model", e);
-            } catch (Exception e) {
-                throw new IllegalStateException("Error on execution", e);
-            }
+        try {
+            transformRdbmsIncrementalModel(cloneRdbms(current, "base"),
+                    cloneRdbms(candidate, "new"), incrementalRdbmsModel, dialect, false);
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not load RDBMS model", e);
+        } catch (RdbmsModel.RdbmsValidationException e) {
+            throw new IllegalStateException("Invalid RDBMS model", e);
+        } catch (Exception e) {
+            throw new IllegalStateException("Error on execution", e);
+        }
 
-            RdbmsModelResourceSupport incremental = rdbmsModelResourceSupportBuilder()
-                    .resourceSet(incrementalRdbmsModel.getResourceSet())
-                    .uri(org.eclipse.emf.common.util.URI.createURI("rdbms-incremental"))
-                    .build();
+        RdbmsModelResourceSupport incremental = rdbmsModelResourceSupportBuilder()
+                .resourceSet(incrementalRdbmsModel.getResourceSet())
+                .uri(org.eclipse.emf.common.util.URI.createURI("rdbms-incremental"))
+                .build();
 
-            return incremental;
+        return incremental;
     }
 
     private static void printReport(RdbmsOperationMeta rdbmsOperation, StringBuilder sb) {
@@ -87,7 +89,7 @@ public class CheckRdbmsModelCompatibility {
 
         // Make diff and check there is any change in model. It there is have to stop the run.
         RdbmsOperationMeta rdbmsOperation = incremental.getStreamOfRdbmsRdbmsOperationMeta()
-                .findFirst().orElseThrow(() -> new IllegalStateException("Could not get RDBM Operation meta"));
+                .findFirst().orElseThrow(() -> new IllegalStateException("Could not get RDBMS Operation meta"));
 
         StringBuilder sb = reportBuilder;
         if (sb == null) {
@@ -99,23 +101,4 @@ public class CheckRdbmsModelCompatibility {
         }
         return rdbmsOperation.getIncrementalModel().getTableOperations().size() == 0;
     }
-
-    /*
-    public static boolean isRdbmsModelAutoApplyable(RdbmsModel current, RdbmsModel candidate, String dialect, StringBuilder reportBuilder) throws SQLException {
-        RdbmsModelResourceSupport incremental = getIncremental(current, candidate, dialect);
-
-        // Make diff and check there is any change in model. It there is have to stop the run.
-        RdbmsOperationMeta rdbmsOperation = incremental.getStreamOfRdbmsRdbmsOperationMeta()
-                .findFirst().orElseThrow(() -> new IllegalStateException("Could not get RDBM Operation meta"));
-
-        StringBuilder sb = reportBuilder;
-        if (sb == null) {
-            sb = new StringBuilder();
-        }
-        printReport(rdbmsOperation, sb);
-        if (reportBuilder == null && sb.toString().length() > 0) {
-            log.error(sb.toString());
-        }
-        return rdbmsOperation.getIncrementalModel().getTableOperations().size() == 0;
-    } */
 }
