@@ -16,8 +16,7 @@ import static hu.blackbelt.judo.rdbms.schema.CheckRdbmsModelCompatibility.isRdbm
 import static hu.blackbelt.judo.rdbms.schema.IncrementalLiquibaseExecutor.getLiquibaseFromModel;
 import static hu.blackbelt.judo.rdbms.schema.IncrementalLiquibaseExecutor.loadRdbms;
 import static hu.blackbelt.judo.rdbms.schema.LiquibaseVersionUpdate.executeLiquibase;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
 @ExtendWith(RdbmsDatasourceSingetonExtension.class)
@@ -49,6 +48,29 @@ public class IncrementalIdenticalTest extends AbstractIncrementalTest {
                 report));
 
         executeLiquibase("initial", liquibase, datasourceFixture.getDataSource());
+    }
+
+    @Test
+    void testIdenticalIncremental(final RdbmsDatasourceFixture datasourceFixture) throws Exception {
+        RdbmsModel rdbmsModel = loadRdbms("test",
+                new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
+
+        RdbmsModel newRdbmsModel = loadRdbms("test",
+                new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
+
+        RdbmsIncrementalExecutor rdbmsIncrementalExecutor =
+                RdbmsIncrementalExecutor.createRdbmsIncrementalExecutionContext(RdbmsIncrementalExecutor.RdbmsIncrementalExecutionContextParameter.builder()
+                        .baseModel(rdbmsModel)
+                        .updatedModel(newRdbmsModel)
+                        .schemaScripts(new File(TARGET_TEST_CLASSES))
+                        .dialect(datasourceFixture.getDialect())
+                );
+
+        File saveDirectory = rdbmsIncrementalExecutor.getSaveDirectory(new File(TARGET_TEST_CLASSES, "identical"));
+
+        rdbmsIncrementalExecutor.save(saveDirectory);
+
+        assertTrue(rdbmsIncrementalExecutor.isApplyable());
     }
 
 }

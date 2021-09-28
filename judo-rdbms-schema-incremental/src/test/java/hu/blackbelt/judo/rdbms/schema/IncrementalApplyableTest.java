@@ -4,25 +4,18 @@ import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.rdbms.schema.test.fixtures.RdbmsDatasourceFixture;
 import hu.blackbelt.judo.rdbms.schema.test.fixtures.RdbmsDatasourceSingetonExtension;
 import liquibase.Liquibase;
-import liquibase.exception.DatabaseException;
-import liquibase.exception.LockException;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.IOException;
 
 import static hu.blackbelt.judo.rdbms.schema.CheckRdbmsModelCompatibility.isRdbmsModelIdentical;
 import static hu.blackbelt.judo.rdbms.schema.IncrementalLiquibaseExecutor.getLiquibaseFromModel;
 import static hu.blackbelt.judo.rdbms.schema.IncrementalLiquibaseExecutor.loadRdbms;
-import static hu.blackbelt.judo.rdbms.schema.LiquibaseVersionUpdate.executeLiquibase;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
 @ExtendWith(RdbmsDatasourceSingetonExtension.class)
@@ -30,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class IncrementalApplyableTest  extends AbstractIncrementalTest {
 
     @Test
-    void testApplayable(final RdbmsDatasourceFixture datasourceFixture) throws Exception {
+    void testIdentical(final RdbmsDatasourceFixture datasourceFixture) throws Exception {
         RdbmsModel rdbmsModel = loadRdbms("test",
                 new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
 
@@ -46,27 +39,33 @@ public class IncrementalApplyableTest  extends AbstractIncrementalTest {
         newLiquibase.getDatabase().close();
 
         StringBuilder report = new StringBuilder();
-        assertEquals(false, isRdbmsModelIdentical(rdbmsModel,
+        assertFalse(isRdbmsModelIdentical(rdbmsModel,
                 newRdbmsModel,
                 datasourceFixture.getDialect(),
                 report));
-        log.info(report.toString());
+        log.warn(report.toString());
+    }
 
-        RdbmsIncrementalExecutionContext rdbmsIncrementalExecutionContext =
-                RdbmsIncrementalExecutionContext.createRdbmsIncrementalExecutionContext(RdbmsIncrementalExecutionContext.RdbmsIncrementalExecutionContextParameter.builder()
+    @Test
+    void testApplayable(final RdbmsDatasourceFixture datasourceFixture) throws Exception {
+        RdbmsModel rdbmsModel = loadRdbms("test",
+                new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
+
+        RdbmsModel newRdbmsModel = loadRdbms("test",
+                new FileInputStream(new File(TARGET_TEST_CLASSES, "auto_applyable.model")));
+
+        RdbmsIncrementalExecutor rdbmsIncrementalExecutor =
+                RdbmsIncrementalExecutor.createRdbmsIncrementalExecutionContext(RdbmsIncrementalExecutor.RdbmsIncrementalExecutionContextParameter.builder()
                         .baseModel(rdbmsModel)
-                        .newModel(newRdbmsModel)
+                        .updatedModel(newRdbmsModel)
                         .schemaScripts(new File(TARGET_TEST_CLASSES))
                         .dialect(datasourceFixture.getDialect())
                 );
 
-        File saveDirectory = rdbmsIncrementalExecutionContext.getSaveDirectory(new File(TARGET_TEST_CLASSES, "applyable"));
+        File saveDirectory = rdbmsIncrementalExecutor.getSaveDirectory(new File(TARGET_TEST_CLASSES, "applyable"));
 
-        rdbmsIncrementalExecutionContext.saveIncrementalRdbmsModel(saveDirectory);
-        rdbmsIncrementalExecutionContext.saveChangeSets(saveDirectory);
-        rdbmsIncrementalExecutionContext.createMissingScripts(saveDirectory);
-        rdbmsIncrementalExecutionContext.createBackupDataScripts(saveDirectory);
+        rdbmsIncrementalExecutor.save(saveDirectory);
 
-        assertTrue(rdbmsIncrementalExecutionContext.isApplyable());
+        assertTrue(rdbmsIncrementalExecutor.isApplyable());
     }
 }

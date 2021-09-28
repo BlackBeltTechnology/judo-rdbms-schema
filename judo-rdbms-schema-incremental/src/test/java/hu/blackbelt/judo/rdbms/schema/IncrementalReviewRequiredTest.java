@@ -3,6 +3,7 @@ package hu.blackbelt.judo.rdbms.schema;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.rdbms.schema.test.fixtures.RdbmsDatasourceFixture;
 import hu.blackbelt.judo.rdbms.schema.test.fixtures.RdbmsDatasourceSingetonExtension;
+import hu.blackbelt.judo.tatami.rdbms2liquibase.FileSystemReviewResolver;
 import liquibase.Liquibase;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
@@ -23,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class IncrementalReviewRequiredTest extends AbstractIncrementalTest {
 
     @Test
-    void testReviewRequiredAndNotPresented(final RdbmsDatasourceFixture datasourceFixture) throws Exception {
+    void testIdentical(final RdbmsDatasourceFixture datasourceFixture) throws Exception {
         RdbmsModel rdbmsModel = loadRdbms("test",
                 new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
 
@@ -46,22 +47,54 @@ public class IncrementalReviewRequiredTest extends AbstractIncrementalTest {
                 report));
 
         log.warn(report.toString());
+    }
 
-        RdbmsIncrementalExecutionContext rdbmsIncrementalExecutionContext =
-                RdbmsIncrementalExecutionContext.createRdbmsIncrementalExecutionContext(RdbmsIncrementalExecutionContext.RdbmsIncrementalExecutionContextParameter.builder()
+    @Test
+    void testReviewRequiredAndNotPresented(final RdbmsDatasourceFixture datasourceFixture) throws Exception {
+        RdbmsModel rdbmsModel = loadRdbms("test",
+                new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
+
+        RdbmsModel newRdbmsModel = loadRdbms("test",
+                new FileInputStream(new File(TARGET_TEST_CLASSES, "review_required.model")));
+
+        RdbmsIncrementalExecutor rdbmsIncrementalExecutor =
+                RdbmsIncrementalExecutor.createRdbmsIncrementalExecutionContext(RdbmsIncrementalExecutor.RdbmsIncrementalExecutionContextParameter.builder()
                         .baseModel(rdbmsModel)
-                        .newModel(newRdbmsModel)
+                        .updatedModel(newRdbmsModel)
                         .schemaScripts(new File(TARGET_TEST_CLASSES))
                         .dialect(datasourceFixture.getDialect())
                 );
 
-        File saveDirectory = rdbmsIncrementalExecutionContext.getSaveDirectory(new File(TARGET_TEST_CLASSES, "review_required_not_presented"));
+        File saveDirectory = rdbmsIncrementalExecutor.getSaveDirectory(new File(TARGET_TEST_CLASSES, "review_required_not_presented"));
 
-        rdbmsIncrementalExecutionContext.saveIncrementalRdbmsModel(saveDirectory);
-        rdbmsIncrementalExecutionContext.saveChangeSets(saveDirectory);
-        rdbmsIncrementalExecutionContext.createMissingScripts(saveDirectory);
-        rdbmsIncrementalExecutionContext.createBackupDataScripts(saveDirectory);
+        rdbmsIncrementalExecutor.save(saveDirectory);
 
-        assertFalse(rdbmsIncrementalExecutionContext.isApplyable());
+        assertFalse(rdbmsIncrementalExecutor.isApplyable());
     }
+
+    @Test
+    void testReviewRequiredAndPresented(final RdbmsDatasourceFixture datasourceFixture) throws Exception {
+        RdbmsModel rdbmsModel = loadRdbms("test",
+                new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
+
+        RdbmsModel newRdbmsModel = loadRdbms("test",
+                new FileInputStream(new File(TARGET_TEST_CLASSES, "review_required.model")));
+
+        RdbmsIncrementalExecutor rdbmsIncrementalExecutor =
+                RdbmsIncrementalExecutor.createRdbmsIncrementalExecutionContext(RdbmsIncrementalExecutor.RdbmsIncrementalExecutionContextParameter.builder()
+                        .baseModel(rdbmsModel)
+                        .updatedModel(newRdbmsModel)
+                        .schemaScripts(new File(TARGET_TEST_CLASSES))
+                        .reviewResolver(new FileSystemReviewResolver(new File(TARGET_TEST_CLASSES, "review")))
+                        .dialect(datasourceFixture.getDialect())
+                );
+
+        File saveDirectory = rdbmsIncrementalExecutor.getSaveDirectory(new File(TARGET_TEST_CLASSES, "review_required_presented"));
+
+        rdbmsIncrementalExecutor.save(saveDirectory);
+
+        assertTrue(rdbmsIncrementalExecutor.isApplyable());
+    }
+
+
 }

@@ -40,7 +40,7 @@ public class CheckRdbmsModelCompatibility {
         return incremental;
     }
 
-    private static void printReport(RdbmsOperationMeta rdbmsOperation, StringBuilder sb) {
+    public static void printReport(RdbmsOperationMeta rdbmsOperation, StringBuilder sb) {
         if (rdbmsOperation.getIncrementalModel().getTableOperations().size() > 0) {
             sb.append("DATABASE HAVE TO BE UPDATED!\n\n");
             for (RdbmsTableOperation operation : rdbmsOperation.getIncrementalModel().getTableOperations()) {
