@@ -22,6 +22,7 @@ import static hu.blackbelt.judo.rdbms.schema.IncrementalLiquibaseExecutor.getLiq
 import static hu.blackbelt.judo.rdbms.schema.IncrementalLiquibaseExecutor.loadRdbms;
 import static hu.blackbelt.judo.rdbms.schema.LiquibaseVersionUpdate.executeLiquibase;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
 @ExtendWith(RdbmsDatasourceSingetonExtension.class)
@@ -101,44 +102,26 @@ public class IncrementalTest {
                 datasourceFixture.getDataSource());
         newLiquibase.getDatabase().close();
 
-        StringBuilder report = new StringBuilder();
-        assertEquals(false, isRdbmsModelIdentical(rdbmsModel,
-                newRdbmsModel,
-                datasourceFixture.getDialect(),
-                report));
-        log.info(report.toString());
+//        StringBuilder report = new StringBuilder();
+//        assertEquals(false, isRdbmsModelIdentical(rdbmsModel,
+//                newRdbmsModel,
+//                datasourceFixture.getDialect(),
+//                report));
+//        log.info(report.toString());
 
-        /*
-        RdbmsIncrementalExecutionContext rdbmsIncrementalExecutionContext = new RdbmsIncrementalExecutionContext(
-                rdbmsModel,
-                newRdbmsModel,
-                datasourceFixture.getDialect(),
+        RdbmsIncrementalExecutionContext rdbmsIncrementalExecutionContext =
+                RdbmsIncrementalExecutionContext.createRdbmsIncrementalExecutionContext(RdbmsIncrementalExecutionContext.RdbmsIncrementalExecutionContextParameter.builder()
+                        .baseModel(rdbmsModel)
+                        .newModel(newRdbmsModel)
+                        .schemaScripts(new File(TARGET_TEST_CLASSES))
+                        .dialect(datasourceFixture.getDialect())
+                );
 
-        );
+        rdbmsIncrementalExecutionContext.saveChangeSets(new File(TARGET_TEST_CLASSES, "changesetApplayable"));
+        rdbmsIncrementalExecutionContext.createMissingScripts(new File(TARGET_TEST_CLASSES, "missingApplayable"));
+        rdbmsIncrementalExecutionContext.createBackupDataScripts(new File(TARGET_TEST_CLASSES, "backupApplayable"));
 
-         */
-
-         */
-
-        /*
-        assertEquals(true, isRdbmsModelAutoApplyable(rdbmsModel,
-                newRdbmsModel,
-                datasourceFixture.getDialect(),
-                report));
-        log.info(report.toString()); */
-
-
-        /*
-        executeLiquibase("initial",
-                liquibase,
-                datasourceFixture.getDataSource());
-
-         */
-
-//        executeLiquibase("1.0.0", newLiquibase, datasourceFixture.getDataSource());
-
-        //RdbmsModel incrementalModel = buildRdbmsModel().name("IncrementalModel").build();
-        //transformRdbmsIncrementalModel(rdbmsModel, newRdbmsModel, incrementalModel, datasourceFixture.getDialect(), true);
+        assertTrue(rdbmsIncrementalExecutionContext.isApplyable());
 
     }
 }

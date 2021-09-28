@@ -1,17 +1,27 @@
 package hu.blackbelt.judo.rdbms.schema;
 
 import com.pivovarit.function.ThrowingSupplier;
+import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseNamespaceFixUriHandler;
+import hu.blackbelt.judo.meta.rdbms.RdbmsOperationMeta;
+import hu.blackbelt.judo.meta.rdbms.RdbmsPackage;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
+import hu.blackbelt.judo.meta.rdbms.util.builder.RdbmsBuilders;
+import hu.blackbelt.judo.tatami.rdbms2liquibase.FileSystemReviewResolver;
+import hu.blackbelt.judo.tatami.rdbms2liquibase.ReviewResolver;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.*;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.LoadArguments.liquibaseLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.SaveArguments.liquibaseSaveArgumentsBuilder;
@@ -20,11 +30,13 @@ import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.loadLiquib
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsIncremental.transformRdbmsIncrementalModel;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.buildRdbmsModel;
 import static hu.blackbelt.judo.rdbms.schema.RdbmsIncrementalExecutionContext.ExecutionPhase.*;
+import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase.calculateRdbms2LiquibaseTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseIncremental.executeRdbms2LiquibaseIncrementalTransformation;
 import static java.lang.String.format;
 import static java.util.Optional.ofNullable;
 
 @Getter
+@Slf4j
 public class RdbmsIncrementalExecutionContext {
     public enum ExecutionPhase {
         check,
@@ -45,9 +57,14 @@ public class RdbmsIncrementalExecutionContext {
     final LiquibaseModel updateDataAfterIncrementalModel;
     final LiquibaseModel afterIncrementalModel;
     final LiquibaseModel dropBackupModel;
+    final ReviewResolver reviewResolver;
 
     final String dialect;
-    final Map<String, String> missingScripts;
+    final Map<String, String> missingSqlScripts;
+    final File schemaSqlScriptsDirectory;
+    final Map<String, String> backupDataScripts;
+    final File dataScriptsSqlDirectory;
+
 
     @Builder
     public static class RdbmsIncrementalExecutionContextParameter {
@@ -60,12 +77,6 @@ public class RdbmsIncrementalExecutionContext {
         @NonNull
         String dialect;
 
-        @NonNull
-        File sqlOutput;
-
-        @NonNull
-        File sqlScriptPath;
-
         LiquibaseModel checkupModel;
         LiquibaseModel backupModel;
         LiquibaseModel beforeIncrementalModel;
@@ -74,6 +85,8 @@ public class RdbmsIncrementalExecutionContext {
         LiquibaseModel updateDataAfterIncrementalModel;
         LiquibaseModel afterIncrementalModel;
         LiquibaseModel dropBackupModel;
+        File schemaScripts;
+        File dataScripts;
 
         URL checkupModelUrl;
         URL backupModelUrl;
@@ -83,6 +96,13 @@ public class RdbmsIncrementalExecutionContext {
         URL updateDataAfterIncrementalModelUrl;
         URL afterIncrementalModelUrl;
         URL dropBackupModelUrl;
+
+        ReviewResolver reviewResolver;
+
+    }
+
+    public static RdbmsIncrementalExecutionContext createRdbmsIncrementalExecutionContext(RdbmsIncrementalExecutionContextParameter.RdbmsIncrementalExecutionContextParameterBuilder builder) throws Exception {
+        return new RdbmsIncrementalExecutionContext(builder.build());
     }
 
     private RdbmsIncrementalExecutionContext(RdbmsIncrementalExecutionContextParameter parameter) throws Exception {
@@ -94,14 +114,24 @@ public class RdbmsIncrementalExecutionContext {
         updateDataBeforeIncrementalModel = resolve(parameter.baseModel, parameter.newModel, parameter.updateDataBeforeIncrementalModel, parameter.updateDataBeforeIncrementalModelUrl, updateDataBeforeIncremental);
         incrementalLiquibaseModel = resolve(parameter.baseModel, parameter.newModel, parameter.incrementalModel, parameter.incrementalModelUrl, incremental);
         updateDataAfterIncrementalModel = resolve(parameter.baseModel, parameter.newModel, parameter.updateDataAfterIncrementalModel, parameter.updateDataAfterIncrementalModelUrl, updateDataAfterIncremental);
-        afterIncrementalModel = resolve(parameter.baseModel, parameter.newModel, parameter.afterIncrementalModel, parameter.updateDataAfterIncrementalModelUrl, updateDataAfterIncremental);
+        afterIncrementalModel = resolve(parameter.baseModel, parameter.newModel, parameter.afterIncrementalModel, parameter.afterIncrementalModelUrl, aferIncremental);
         dropBackupModel = resolve(parameter.baseModel, parameter.newModel, parameter.dropBackupModel, parameter.dropBackupModelUrl, dropBackup);
 
+        reviewResolver = Optional.ofNullable(parameter.reviewResolver).orElseGet(() ->
+                new FileSystemReviewResolver(
+                        Optional.ofNullable(parameter.schemaScripts)
+                                .orElseThrow(() -> new IllegalArgumentException("ReviewResolver or SchemaScripts have to be defined"))));
+
+        schemaSqlScriptsDirectory = parameter.schemaScripts;
+        dataScriptsSqlDirectory = parameter.schemaScripts;
 
         RdbmsModel incrementalModel = buildRdbmsModel().name(parameter.baseModel.getVersion() + "-" + parameter.newModel.getVersion() + "-IncrementalModel").build();
         transformRdbmsIncrementalModel(parameter.baseModel, parameter.newModel, incrementalModel, dialect, true);
 
-        missingScripts = executeRdbms2LiquibaseIncrementalTransformation(
+        missingSqlScripts = new HashMap<>();
+        backupDataScripts = new HashMap<>();
+
+        executeRdbms2LiquibaseIncrementalTransformation(
                 incrementalModel,
                 checkModel,
                 backupModel,
@@ -111,9 +141,13 @@ public class RdbmsIncrementalExecutionContext {
                 updateDataAfterIncrementalModel,
                 afterIncrementalModel,
                 dropBackupModel,
+                new Slf4jLog(log),
+                calculateRdbms2LiquibaseTransformationScriptURI(),
                 dialect,
-                parameter.sqlOutput.getAbsolutePath(),
-                parameter.sqlScriptPath.getAbsolutePath());
+                missingSqlScripts,
+                reviewResolver,
+                backupDataScripts
+        );
 
     }
 
@@ -131,6 +165,7 @@ public class RdbmsIncrementalExecutionContext {
     }
 
     public void saveChangeSets(File target) throws IOException {
+        target.mkdirs();
         saveLiquibase(checkModel, target);
         saveLiquibase(backupModel, target);
         saveLiquibase(beforeIncrementalModel, target);
@@ -153,16 +188,38 @@ public class RdbmsIncrementalExecutionContext {
 
             }
         }));
-
-
     }
 
     public boolean isApplyable() {
-        return missingScripts.size() == 0;
+        return missingSqlScripts.size() == 0;
+    }
+
+    public void createBackupDataScripts(File target) {
+        target.mkdirs();
+        Optional.ofNullable(target).orElseThrow(() -> new IllegalArgumentException("DataScripts have to be defined"));
+        backupDataScripts.forEach((name, contant) -> {
+            try {
+                Files.write(new File(target, name).toPath(), contant.getBytes(StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                throw new IllegalStateException("Could not create file: " + name, e);
+            }
+        });
+    }
+
+    public void createMissingScripts(File target) {
+        target.mkdirs();
+        Optional.ofNullable(target).orElseThrow(() -> new IllegalArgumentException("SchemaScripts have to be defined"));
+        missingSqlScripts.forEach((name, message) -> {
+            try {
+                Files.write(new File(target, name).toPath(), ("// " + message).getBytes(StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                throw new IllegalStateException("Could not create file: " + name, e);
+            }
+        });
     }
 
     private String getLiquibaseFileName(final LiquibaseModel liquibaseModel) {
-        return liquibaseModel.getName() + dialect + ".changeset.xml";
+        return liquibaseModel.getName() + "_" + dialect + ".changeset.xml";
     }
     private ByteArrayInputStream getStreamOf(LiquibaseModel liquibaseModel) throws IOException {
         return new ByteArrayInputStream(saveLiquibase(liquibaseModel).toByteArray());
