@@ -1,9 +1,12 @@
 package hu.blackbelt.judo.rdbms.schema;
 
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
+import hu.blackbelt.judo.rdbms.schema.test.fixtures.RdbmsDatasourceByClassExtension;
 import hu.blackbelt.judo.rdbms.schema.test.fixtures.RdbmsDatasourceFixture;
 import hu.blackbelt.judo.rdbms.schema.test.fixtures.RdbmsDatasourceSingetonExtension;
 import liquibase.Liquibase;
+import liquibase.database.Database;
+import liquibase.resource.FileSystemResourceAccessor;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,13 +16,12 @@ import java.io.File;
 import java.io.FileInputStream;
 
 import static hu.blackbelt.judo.rdbms.schema.CheckRdbmsModelCompatibility.isRdbmsModelIdentical;
-import static hu.blackbelt.judo.rdbms.schema.IncrementalLiquibaseExecutor.getLiquibaseFromModel;
-import static hu.blackbelt.judo.rdbms.schema.IncrementalLiquibaseExecutor.loadRdbms;
+import static hu.blackbelt.judo.rdbms.schema.IncrementalLiquibaseExecutor.*;
 import static hu.blackbelt.judo.rdbms.schema.LiquibaseVersionUpdate.executeLiquibase;
 import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
-@ExtendWith(RdbmsDatasourceSingetonExtension.class)
+@ExtendWith(RdbmsDatasourceByClassExtension.class)
 @Slf4j
 public class IncrementalIdenticalTest extends AbstractIncrementalTest {
 
@@ -28,17 +30,9 @@ public class IncrementalIdenticalTest extends AbstractIncrementalTest {
         RdbmsModel rdbmsModel = loadRdbms("test",
                 new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
 
-        liquibase = getLiquibaseFromModel(rdbmsModel,
-                datasourceFixture.getDialect(),
-                datasourceFixture.getDataSource());
-
         RdbmsModel newRdbmsModel = loadRdbms("test",
                 new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
 
-        Liquibase newLiquibase = getLiquibaseFromModel(newRdbmsModel,
-                datasourceFixture.getDialect(),
-                datasourceFixture.getDataSource());
-        newLiquibase.getDatabase().close();
 
         StringBuilder report = new StringBuilder();
 
@@ -46,8 +40,6 @@ public class IncrementalIdenticalTest extends AbstractIncrementalTest {
                 newRdbmsModel,
                 datasourceFixture.getDialect(),
                 report));
-
-        executeLiquibase("initial", liquibase, datasourceFixture.getDataSource());
     }
 
     @Test
@@ -71,6 +63,13 @@ public class IncrementalIdenticalTest extends AbstractIncrementalTest {
         rdbmsIncrementalGenerator.save(saveDirectory);
 
         assertTrue(rdbmsIncrementalGenerator.isApplyable());
+
+        executeInitState(datasourceFixture, rdbmsModel);
+
+        rdbmsIncrementalGenerator.executeIncremental(
+                new FileSystemResourceAccessor(saveDirectory),
+                datasourceFixture.getDataSource());
+
     }
 
 }

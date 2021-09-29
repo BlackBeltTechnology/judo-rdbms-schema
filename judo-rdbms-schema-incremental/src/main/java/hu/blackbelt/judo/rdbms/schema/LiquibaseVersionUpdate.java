@@ -53,15 +53,10 @@ public class LiquibaseVersionUpdate {
         }
     }
 
-    public static void executeLiquibase(String name, Liquibase liquibase, DataSource dataSource) throws SQLException {
-        try (Connection connection = dataSource.getConnection()) {
-
-            JdbcConnection jdbcConnection = new JdbcConnection(connection);
-            Database database = DatabaseFactory.getInstance().findCorrectDatabaseImplementation(jdbcConnection);
-            database.setConnection(jdbcConnection);
-
+    public static void executeLiquibase(String name, Liquibase liquibase, Database database) throws SQLException {
+        try {
             log.info("Executing liquibase: " + name);
-            synchronized (dataSource) {
+            synchronized (database) {
                 liquibase.update((String) null);
             }
 

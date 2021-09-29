@@ -282,9 +282,6 @@ public class RdbmsIncrementalGenerator {
                 .withInclude(newIncludeBuilder()
                         .withFile(getLiquibaseFileName(afterIncrementalModel))
                         .build())
-                .withInclude(newIncludeBuilder()
-                        .withFile(getLiquibaseFileName(dropBackupModel))
-                        .build())
                 .build();
 
         aggregated.addContent(changeLog);
@@ -374,9 +371,9 @@ public class RdbmsIncrementalGenerator {
     public void saveReviewScripts(File target) {
         target.mkdirs();
         Optional.ofNullable(target).orElseThrow(() -> new IllegalArgumentException("SchemaScripts have to be defined"));
-        reviewCollector.getReviewScripts().forEach((name, message) -> {
+        reviewCollector.getReviewScripts().forEach((name, content) -> {
             try {
-                Files.write(new File(target, name).toPath(), ("// " + message).getBytes(StandardCharsets.UTF_8));
+                Files.write(new File(target, name).toPath(), content.getBytes(StandardCharsets.UTF_8));
             } catch (IOException e) {
                 throw new IllegalStateException("Could not create file: " + name, e);
             }
@@ -471,6 +468,7 @@ public class RdbmsIncrementalGenerator {
 
 
             RdbmsModel rdbmsModel = RdbmsModel.loadRdbmsModel(RdbmsModel.LoadArguments.rdbmsLoadArgumentsBuilder()
+                            .name(baseModel.getName())
                             .inputStream(modelVersion.getEntryByModelType(RDBMS_MODEL_TYPE).getData())
                             .uri(org.eclipse.emf.common.util.URI.createURI("base"))
                     .build());
@@ -497,6 +495,11 @@ public class RdbmsIncrementalGenerator {
                 liquibase.update((String) null);
             }
 
+            Liquibase dropBackup = new Liquibase(getLiquibaseFileName(dropBackupModel), resourceAccessor, database);
+            log.info("Executing liquibase: " + baseModel.getName());
+            synchronized (dataSource) {
+                dropBackup.update((String) null);
+            }
         }
     }
 }

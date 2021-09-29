@@ -16,6 +16,9 @@ import org.testcontainers.containers.PostgreSQLContainer;
 
 import javax.sql.DataSource;
 import javax.transaction.*;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.Duration;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -49,7 +52,7 @@ public class RdbmsDatasourceFixture {
         if (dialect.equals(DIALECT_POSTGRESQL)) {
             if (container.equals(CONTAINER_NONE) || container.equals(CONTAINER_POSTGRESQL)) {
                 sqlContainer =
-                        (PostgreSQLContainer) new PostgreSQLContainer().withStartupTimeout(Duration.ofSeconds(600));
+                        (PostgreSQLContainer) new PostgreSQLContainer("postgres:latest").withStartupTimeout(Duration.ofSeconds(600));
             } else if (container.equals(CONTAINER_YUGABYTEDB)) {
                 sqlContainer =
                         (YugabytedbSQLContainer) new YugabytedbSQLContainer().withStartupTimeout(Duration.ofSeconds(600));
@@ -63,6 +66,21 @@ public class RdbmsDatasourceFixture {
         }
     }
 
+    public void dropSchema() {
+        try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
+            if (dialect.equals(DIALECT_POSTGRESQL)) {
+                statement.execute("SELECT\n" +
+                        "  'DROP TABLE IF EXISTS \"' || tablename || '\" CASCADE;' \n" +
+                        "from\n" +
+                        "  pg_tables WHERE schemaname = 'public';");
+            } else if (dialect.equals(DIALECT_HSQLDB)) {
+                statement.execute("DROP SCHEMA PUBLIC CASCADE");
+            }
+        } catch (SQLException throwables) {
+            throw new RuntimeException("Could not drop schema", throwables);
+        }
+
+    }
 
     @SneakyThrows
     public void prepareDatasources() {
@@ -75,11 +93,11 @@ public class RdbmsDatasourceFixture {
         AtomikosNonXADataSourceBean ds = new AtomikosNonXADataSourceBean();
         ds.setPoolSize(10);
         ds.setLocalTransactionMode(true);
-        ds.setUniqueResourceName("db");
+        ds.setUniqueResourceName("db" + UUID.randomUUID());
 
 
         if (dialect.equals(DIALECT_HSQLDB)) {
-            ds.setUniqueResourceName("hsqldb");
+            ds.setUniqueResourceName("hsqldb" + UUID.randomUUID());
             ds.setDriverClassName("org.hsqldb.jdbcDriver");
             ds.setUrl("jdbc:hsqldb:mem:memdb");
             ds.setUser("sa");

@@ -30,13 +30,28 @@ public class IncrementalLiquibaseExecutor {
     private IncrementalLiquibaseExecutor() {
     }
 
-    public static Liquibase getLiquibaseFromModel(RdbmsModel rdbmsModel, String dialect, DataSource dataSource) {
+    public static Database getDatabase(DataSource dataSource) {
         Database liquibaseDb = null;
         try {
             Connection connection = dataSource.getConnection();
             JdbcConnection jdbcConnection = new JdbcConnection(connection);
             liquibaseDb = DatabaseFactory.getInstance().findCorrectDatabaseImplementation(jdbcConnection);
+            return liquibaseDb;
+        } catch (Exception e) {
+            if (liquibaseDb != null) {
+                log.error("DROP DATABASE", e);
+                try {
+                    liquibaseDb.close();
+                } catch (DatabaseException e2) {
+                    throw new RuntimeException(e2);
+                }
+            }
+            throw new RuntimeException(e);
+        }
+    }
 
+    public static Liquibase getLiquibaseFromModel(RdbmsModel rdbmsModel, String dialect, Database database) {
+        try {
             LiquibaseModel liquibaseModel = buildLiquibaseModel().name(rdbmsModel.getName()).build();
 
             Rdbms2Liquibase.executeRdbms2LiquibaseTransformation(rdbmsModel, liquibaseModel, dialect);
@@ -46,13 +61,14 @@ public class IncrementalLiquibaseExecutor {
                     .outputStream(fixUriOutputStream(liquibaseStream)));
 
             final Liquibase liquibase = new Liquibase(rdbmsModel.getName() + ".changelog.xml",
-                    new StreamResourceAccessor(Collections.singletonMap(rdbmsModel.getName() + ".changelog.xml", new ByteArrayInputStream(liquibaseStream.toByteArray()))), liquibaseDb);
+                    new StreamResourceAccessor(Collections.singletonMap(rdbmsModel.getName() + ".changelog.xml",
+                            new ByteArrayInputStream(liquibaseStream.toByteArray()))), database);
             return liquibase;
         } catch (Exception e) {
-            if (liquibaseDb != null) {
+            if (database != null) {
                 log.error("DROP DATABASE", e);
                 try {
-                    liquibaseDb.close();
+                    database.close();
                 } catch (DatabaseException e2) {
                     throw new RuntimeException(e2);
                 }

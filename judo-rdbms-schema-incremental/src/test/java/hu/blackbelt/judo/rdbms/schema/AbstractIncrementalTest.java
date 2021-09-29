@@ -19,6 +19,7 @@ import liquibase.resource.FileSystemResourceAccessor;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -30,8 +31,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 import static hu.blackbelt.judo.rdbms.schema.CheckRdbmsModelCompatibility.isRdbmsModelIdentical;
-import static hu.blackbelt.judo.rdbms.schema.IncrementalLiquibaseExecutor.getLiquibaseFromModel;
-import static hu.blackbelt.judo.rdbms.schema.IncrementalLiquibaseExecutor.loadRdbms;
+import static hu.blackbelt.judo.rdbms.schema.IncrementalLiquibaseExecutor.*;
 import static hu.blackbelt.judo.rdbms.schema.LiquibaseVersionUpdate.executeLiquibase;
 import static hu.blackbelt.judo.rdbms.schema.RdbmsIncrementalGenerator.JUDO_MODEL_VERSIONS;
 import static hu.blackbelt.judo.rdbms.schema.RdbmsIncrementalGenerator.RDBMS_MODEL_TYPE;
@@ -44,19 +44,43 @@ public abstract class AbstractIncrementalTest {
 
     Liquibase liquibase;
     Liquibase store;
+    Database database;
+    ModelStoreRepository modelStoreRepository;
+
+    @BeforeEach
+    public void initLiquibaseDatabase(final RdbmsDatasourceFixture datasourceFixture) throws LiquibaseException {
+        database = getDatabase(datasourceFixture.getDataSource());
+        database.getConnection().setAutoCommit(false);
+        modelStoreRepository = new ModelStoreRepository(datasourceFixture.getDataSource(), JUDO_MODEL_VERSIONS);
+        store = new Liquibase("liquibase/" + datasourceFixture.getDialect() + "-model-store-changelog.xml",
+                new ClassLoaderResourceAccessor(this.getClass().getClassLoader()), database);
+        ImmutableMap.of("table-name", JUDO_MODEL_VERSIONS).entrySet().stream().forEach(e ->
+                store.setChangeLogParameter(e.getKey(), e.getValue()));
+
+        store.update((String) null);
+
+    }
 
     @AfterEach
     public void purgeDb(final RdbmsDatasourceFixture datasourceFixture) throws LockException, DatabaseException {
-        if (liquibase != null && !liquibase.getDatabase().getConnection().isClosed()) {
+        if (liquibase != null) {
             liquibase.dropAll();
         }
-        if (store != null && !store.getDatabase().getConnection().isClosed()) {
+        if (store != null) {
             store.dropAll();
+        }
+        if (database != null) {
+            database.commit();
+        }
+        datasourceFixture.dropSchema();
+        if (database != null && !database.getConnection().isClosed()) {
+            database.close();
         }
     }
 
     @AfterAll
     public static void killDb(final RdbmsDatasourceFixture datasourceFixture) throws Exception {
+        datasourceFixture.dropSchema();
         datasourceFixture.teardownDatasource();
     }
 
@@ -73,28 +97,12 @@ public abstract class AbstractIncrementalTest {
     protected void executeInitState(final RdbmsDatasourceFixture datasourceFixture, RdbmsModel rdbmsModel) throws SQLException, LiquibaseException {
         liquibase = getLiquibaseFromModel(rdbmsModel,
                 datasourceFixture.getDialect(),
-                datasourceFixture.getDataSource());
-
-        try (Connection connection = datasourceFixture.getDataSource().getConnection()) {
-
-            JdbcConnection jdbcConnection = new JdbcConnection(connection);
-            Database database = DatabaseFactory.getInstance().findCorrectDatabaseImplementation(jdbcConnection);
-            database.setConnection(jdbcConnection);
-
-            store = new Liquibase("liquibase/" + datasourceFixture.getDialect() + "-model-store-changelog.xml",
-                new ClassLoaderResourceAccessor(this.getClass().getClassLoader()), database);
-
-            ImmutableMap.of("table-name", JUDO_MODEL_VERSIONS).entrySet().stream().forEach(e ->
-                    store.setChangeLogParameter(e.getKey(), e.getValue()));
-
-            store.update((String) null);
-        };
+                database);
 
         executeLiquibase("initial",
                 liquibase,
-                datasourceFixture.getDataSource());
-        ModelStoreRepository modelStoreRepository =
-                new ModelStoreRepository(datasourceFixture.getDataSource(), JUDO_MODEL_VERSIONS);
+                database);
+
         modelStoreRepository.addVersion(
                 ModelVersion.buildVersion()
                         .modelName(rdbmsModel.getName())
