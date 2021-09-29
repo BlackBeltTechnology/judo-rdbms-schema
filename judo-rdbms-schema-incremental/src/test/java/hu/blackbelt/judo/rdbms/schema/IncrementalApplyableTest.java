@@ -1,9 +1,12 @@
 package hu.blackbelt.judo.rdbms.schema;
 
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
+import hu.blackbelt.judo.rdbms.schema.modelstore.ModelStoreRepository;
+import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
 import hu.blackbelt.judo.rdbms.schema.test.fixtures.RdbmsDatasourceFixture;
 import hu.blackbelt.judo.rdbms.schema.test.fixtures.RdbmsDatasourceSingetonExtension;
 import liquibase.Liquibase;
+import liquibase.resource.FileSystemResourceAccessor;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -15,6 +18,8 @@ import java.io.FileInputStream;
 import static hu.blackbelt.judo.rdbms.schema.CheckRdbmsModelCompatibility.isRdbmsModelIdentical;
 import static hu.blackbelt.judo.rdbms.schema.IncrementalLiquibaseExecutor.getLiquibaseFromModel;
 import static hu.blackbelt.judo.rdbms.schema.IncrementalLiquibaseExecutor.loadRdbms;
+import static hu.blackbelt.judo.rdbms.schema.LiquibaseVersionUpdate.executeLiquibase;
+import static hu.blackbelt.judo.rdbms.schema.RdbmsIncrementalGenerator.JUDO_MODEL_VERSIONS;
 import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -51,21 +56,27 @@ public class IncrementalApplyableTest  extends AbstractIncrementalTest {
         RdbmsModel rdbmsModel = loadRdbms("test",
                 new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
 
+        executeInitState(datasourceFixture, rdbmsModel);
+
         RdbmsModel newRdbmsModel = loadRdbms("test",
                 new FileInputStream(new File(TARGET_TEST_CLASSES, "auto_applyable.model")));
 
-        RdbmsIncrementalExecutor rdbmsIncrementalExecutor =
-                RdbmsIncrementalExecutor.createRdbmsIncrementalExecutionContext(RdbmsIncrementalExecutor.RdbmsIncrementalExecutionContextParameter.builder()
+        RdbmsIncrementalGenerator rdbmsIncrementalGenerator =
+                RdbmsIncrementalGenerator.createRdbmsIncrementalExecutionContext(RdbmsIncrementalGenerator.RdbmsIncrementalExecutionContextParameter.builder()
                         .baseModel(rdbmsModel)
                         .updatedModel(newRdbmsModel)
                         .schemaScripts(new File(TARGET_TEST_CLASSES))
                         .dialect(datasourceFixture.getDialect())
                 );
 
-        File saveDirectory = rdbmsIncrementalExecutor.getSaveDirectory(new File(TARGET_TEST_CLASSES, "applyable"));
+        File saveDirectory = rdbmsIncrementalGenerator.getSaveDirectory(new File(TARGET_TEST_CLASSES, "applyable"));
 
-        rdbmsIncrementalExecutor.save(saveDirectory);
+        rdbmsIncrementalGenerator.save(saveDirectory);
 
-        assertTrue(rdbmsIncrementalExecutor.isApplyable());
+        assertTrue(rdbmsIncrementalGenerator.isApplyable());
+
+        rdbmsIncrementalGenerator.executeIncremental(
+                new FileSystemResourceAccessor(new File(TARGET_TEST_CLASSES, "applyable")),
+                datasourceFixture.getDataSource());
     }
 }

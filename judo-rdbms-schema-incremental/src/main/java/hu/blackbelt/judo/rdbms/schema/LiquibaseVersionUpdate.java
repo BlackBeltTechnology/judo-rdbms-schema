@@ -22,7 +22,6 @@ import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModelStreamProvi
 @Slf4j
 public class LiquibaseVersionUpdate {
     public static final String INIT_CHANGELOG_XML = "init.changelog.xml";
-    private static final Pattern standardUrlPattern = Pattern.compile("liquibase/parser/core/xml/(dbchangelog-[\\d\\.]+.xsd)");
 
     public static void executeModel(LiquibaseModel liquibaseModel, DataSource dataSource) throws SQLException {
         try (Connection connection = dataSource.getConnection()) {

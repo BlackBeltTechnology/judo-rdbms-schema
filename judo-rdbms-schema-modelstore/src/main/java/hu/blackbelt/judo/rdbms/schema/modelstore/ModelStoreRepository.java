@@ -42,8 +42,7 @@ public class ModelStoreRepository {
 
         for (ModelVersion.ModelEntry entry : modelVersion.getEntries()) {
             jdbcTemplate.execute(insertStatement(table),
-                    insertPreparedStatementCallback(modelVersion, entry, lobHandler)
-);
+                    insertPreparedStatementCallback(modelVersion, entry, lobHandler));
         }
         return readVersion(modelVersion.getModelName(), modelVersion.getVersion());
     }

@@ -1,40 +1,63 @@
 package hu.blackbelt.judo.rdbms.schema;
 
+import com.diogonunes.jcolor.Ansi;
+import com.diogonunes.jcolor.Attribute;
 import com.pivovarit.function.ThrowingSupplier;
 import com.vdurmont.semver4j.Semver;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.judo.meta.liquibase.databaseChangeLog;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseNamespaceFixUriHandler;
 import hu.blackbelt.judo.meta.rdbms.RdbmsOperationMeta;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.meta.rdbms.support.RdbmsModelResourceSupport;
+import hu.blackbelt.judo.rdbms.schema.modelstore.ModelStoreRepository;
+import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.FileSystemReviewResolver;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.ReviewResolver;
+import liquibase.Liquibase;
+import liquibase.database.Database;
+import liquibase.database.DatabaseFactory;
+import liquibase.database.jvm.JdbcConnection;
+import liquibase.exception.LiquibaseException;
+import liquibase.resource.ClassLoaderResourceAccessor;
+import liquibase.resource.InputStreamList;
+import liquibase.resource.ResourceAccessor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.sql.DataSource;
 import java.io.*;
 import java.math.BigInteger;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
+import static com.diogonunes.jcolor.Ansi.colorize;
+import static com.diogonunes.jcolor.Attribute.*;
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.LoadArguments.liquibaseLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.SaveArguments.liquibaseSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.buildLiquibaseModel;
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.loadLiquibaseModel;
+import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModelStreamProvider.getStreamFromLiquibaseModel;
+import static hu.blackbelt.judo.meta.liquibase.util.builder.LiquibaseBuilders.newIncludeBuilder;
+import static hu.blackbelt.judo.meta.liquibase.util.builder.LiquibaseBuilders.newdatabaseChangeLogBuilder;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsIncremental.transformRdbmsIncrementalModel;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.SaveArguments.rdbmsSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.buildRdbmsModel;
 import static hu.blackbelt.judo.rdbms.schema.RdbmsCloneUtil.cloneRdbms;
-import static hu.blackbelt.judo.rdbms.schema.RdbmsIncrementalExecutor.ExecutionPhase.*;
+import static hu.blackbelt.judo.rdbms.schema.RdbmsIncrementalGenerator.ExecutionPhase.*;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase.calculateRdbms2LiquibaseTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseIncremental.executeRdbms2LiquibaseIncrementalTransformation;
 import static java.lang.String.format;
@@ -42,7 +65,10 @@ import static java.util.Optional.ofNullable;
 
 @Getter
 @Slf4j
-public class RdbmsIncrementalExecutor {
+public class RdbmsIncrementalGenerator {
+    public static final String JUDO_MODEL_VERSIONS = "JUDO_MODEL_VERSIONS";
+    public static final String RDBMS_MODEL_TYPE = "rdbms";
+
     public enum ExecutionPhase {
         check,
         backup,
@@ -71,6 +97,8 @@ public class RdbmsIncrementalExecutor {
     final LiquibaseModel dropBackupModel;
     final ReviewResolver reviewResolver;
 
+    final LiquibaseModel aggregated;
+
     final String dialect;
     final Map<String, String> missingSqlScripts;
     final File schemaSqlScriptsDirectory;
@@ -90,6 +118,9 @@ public class RdbmsIncrementalExecutor {
 
         @NonNull
         String dialect;
+
+        @Builder.Default
+        String modelStoreName = JUDO_MODEL_VERSIONS;
 
         String updatedVersion;
 
@@ -116,13 +147,24 @@ public class RdbmsIncrementalExecutor {
         ReviewResolver reviewResolver;
     }
 
-    public static RdbmsIncrementalExecutor createRdbmsIncrementalExecutionContext(
+    public static RdbmsIncrementalGenerator createRdbmsIncrementalExecutionContext(
             RdbmsIncrementalExecutionContextParameter.RdbmsIncrementalExecutionContextParameterBuilder builder)
             throws Exception {
-        return new RdbmsIncrementalExecutor(builder.build());
+        return new RdbmsIncrementalGenerator(builder.build());
     }
 
-    private RdbmsIncrementalExecutor(RdbmsIncrementalExecutionContextParameter parameter) throws Exception {
+    private String getModelDigest(RdbmsModel rdbms) throws RdbmsModel.RdbmsValidationException, IOException, NoSuchAlgorithmException {
+        final ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+        rdbms.saveRdbmsModel(rdbmsSaveArgumentsBuilder()
+                .outputStream(byteArrayOutputStream)
+                .build());
+        MessageDigest digest = MessageDigest.getInstance("SHA-1");
+        String sha1 = new BigInteger(1,
+                digest.digest(byteArrayOutputStream.toByteArray())).toString(16);
+        return sha1;
+    }
+
+    private RdbmsIncrementalGenerator(RdbmsIncrementalExecutionContextParameter parameter) throws Exception {
         this.dialect = parameter.dialect;
         this.parameter = parameter;
 
@@ -135,15 +177,12 @@ public class RdbmsIncrementalExecutor {
             calculatedUpdatedVersion = new Semver(parameter.updatedVersion);
         }
 
-        if (baseVersion.isEqualTo(calculatedUpdatedVersion)) {
-            final ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-            updatedModelForVersion.saveRdbmsModel(rdbmsSaveArgumentsBuilder()
-                    .outputStream(byteArrayOutputStream)
-                    .build());
-            MessageDigest digest = MessageDigest.getInstance("SHA-1");
-            String sha1 = new BigInteger(1,
-                    digest.digest(byteArrayOutputStream.toByteArray())).toString(16);
-            updatedVersion = calculatedUpdatedVersion.nextPatch().withSuffix(sha1);
+        if (baseVersion.isEquivalentTo(calculatedUpdatedVersion)) {
+            updatedVersion = calculatedUpdatedVersion.nextPatch()
+                    .withSuffix(getModelDigest(updatedModelForVersion));
+        } else if (baseVersion.isGreaterThan(calculatedUpdatedVersion)) {
+            updatedVersion = baseVersion.nextPatch()
+                    .withSuffix(getModelDigest(updatedModelForVersion));
         } else {
             updatedVersion = calculatedUpdatedVersion;
         }
@@ -215,8 +254,44 @@ public class RdbmsIncrementalExecutor {
                 backupDataScripts
         );
 
+        aggregated = buildLiquibaseModel()
+                .name("00_" + baseModel.getName() + "_incremental")
+                .version(baseVersion.toString() + "_to_" + updatedVersion.toString())
+                .build();
+
+
+        databaseChangeLog changeLog = newdatabaseChangeLogBuilder()
+                .withInclude(newIncludeBuilder()
+                        .withFile(getLiquibaseFileName(checkModel))
+                        .build())
+                .withInclude(newIncludeBuilder()
+                        .withFile(getLiquibaseFileName(backupModel))
+                        .build())
+                .withInclude(newIncludeBuilder()
+                        .withFile(getLiquibaseFileName(beforeIncrementalModel))
+                        .build())
+                .withInclude(newIncludeBuilder()
+                        .withFile(getLiquibaseFileName(updateDataBeforeIncrementalModel))
+                        .build())
+                .withInclude(newIncludeBuilder()
+                        .withFile(getLiquibaseFileName(incrementalLiquibaseModel))
+                        .build())
+                .withInclude(newIncludeBuilder()
+                        .withFile(getLiquibaseFileName(updateDataAfterIncrementalModel))
+                        .build())
+                .withInclude(newIncludeBuilder()
+                        .withFile(getLiquibaseFileName(afterIncrementalModel))
+                        .build())
+                .withInclude(newIncludeBuilder()
+                        .withFile(getLiquibaseFileName(dropBackupModel))
+                        .build())
+                .build();
+
+        aggregated.addContent(changeLog);
+
     }
 
+    /*
     public Map<ExecutionPhase, InputStream> getStreams() throws IOException {
         Map<ExecutionPhase, InputStream> ret = new HashMap<>();
         ret.put(check, getStreamOf(checkModel));
@@ -228,7 +303,7 @@ public class RdbmsIncrementalExecutor {
         ret.put(aferIncremental, getStreamOf(afterIncrementalModel));
         ret.put(dropBackup, getStreamOf(dropBackupModel));
         return ret;
-    }
+    } */
 
     public void saveChangeSets(File target) throws IOException {
         target.mkdirs();
@@ -240,6 +315,7 @@ public class RdbmsIncrementalExecutor {
         saveLiquibase(updateDataAfterIncrementalModel, target);
         saveLiquibase(afterIncrementalModel, target);
         saveLiquibase(dropBackupModel, target);
+        saveLiquibase(aggregated, target);
     }
 
     public void saveIncrementalRdbmsModel(File target) throws IOException {
@@ -261,7 +337,7 @@ public class RdbmsIncrementalExecutor {
                 return loadLiquibaseModel(liquibaseLoadArgumentsBuilder()
                         .inputStream(providedUrl.openStream()));
             } else {
-                return buildLiquibaseModel().name(String.format("%02d", phase.ordinal()) + "_" + phase.toString()).build();
+                return buildLiquibaseModel().name(String.format("%02d", phase.ordinal() + 1) + "_" + phase.toString()).build();
 
             }
         }));
@@ -360,7 +436,6 @@ public class RdbmsIncrementalExecutor {
         createMissingReviewScripts(target);
         saveReviewScripts(target);
         createBackupDataScripts(target);
-
     }
 
     public boolean isIdentical(StringBuilder reportBuilder) {
@@ -385,4 +460,43 @@ public class RdbmsIncrementalExecutor {
         return rdbmsOperation.getIncrementalModel().getTableOperations().size() == 0;
     }
 
+    public void executeIncremental(ResourceAccessor resourceAccessor, DataSource dataSource) throws SQLException,
+            RdbmsModel.RdbmsValidationException, IOException, LiquibaseException, URISyntaxException {
+        try (Connection connection = dataSource.getConnection()) {
+
+            ModelStoreRepository modelStoreRepository = new ModelStoreRepository(dataSource, JUDO_MODEL_VERSIONS);
+            ModelVersion modelVersion =
+                    modelStoreRepository.getLatestVersion(baseModel.getName()).orElseThrow(() ->
+                            new IllegalStateException("No version is loaded to database"));
+
+
+            RdbmsModel rdbmsModel = RdbmsModel.loadRdbmsModel(RdbmsModel.LoadArguments.rdbmsLoadArgumentsBuilder()
+                            .inputStream(modelVersion.getEntryByModelType(RDBMS_MODEL_TYPE).getData())
+                            .uri(org.eclipse.emf.common.util.URI.createURI("base"))
+                    .build());
+
+            Attribute[] VERSION_LAVBEL_COLOR = new Attribute[]{YELLOW_TEXT(), NONE(), BOLD()};
+            Attribute[] RED_COLOR = new Attribute[]{RED_TEXT(), NONE(), BOLD()};
+
+            StringBuilder report = new StringBuilder();
+            if (!CheckRdbmsModelCompatibility.isRdbmsModelIdentical(rdbmsModel, baseModel, dialect, report)) {
+                throw new IllegalStateException("Model in DataBase not compatible with the Incremental's base model: \n" + colorize(report.toString(), RED_COLOR));
+            }
+
+            log.info(colorize("Version in database: ", VERSION_LAVBEL_COLOR) + colorize(modelVersion.getVersion(), RED_COLOR));
+            log.info(colorize("Base model version: ", VERSION_LAVBEL_COLOR) + colorize(baseVersion.toString(), RED_COLOR));
+            log.info(colorize("Update model version: ", VERSION_LAVBEL_COLOR) + colorize(updatedVersion.toString(), RED_COLOR));
+
+            JdbcConnection jdbcConnection = new JdbcConnection(connection);
+            Database database = DatabaseFactory.getInstance().findCorrectDatabaseImplementation(jdbcConnection);
+            database.setConnection(jdbcConnection);
+
+            Liquibase liquibase = new Liquibase(getLiquibaseFileName(aggregated), resourceAccessor, database);
+            log.info("Executing liquibase: " + baseModel.getName());
+            synchronized (dataSource) {
+                liquibase.update((String) null);
+            }
+
+        }
+    }
 }

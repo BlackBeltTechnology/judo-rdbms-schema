@@ -29,7 +29,8 @@
                         </Import-Package>
                         <Embed-Dependency>
                             throwing-function,
-                            semver4j
+                            semver4j,
+                            JColor
                         </Embed-Dependency>
                     </instructions>
                 </configuration>
@@ -109,6 +110,17 @@
             <groupId>com.vdurmont</groupId>
             <artifactId>semver4j</artifactId>
             <version>3.1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>hu.blackbelt.judo</groupId>
+            <artifactId>judo-perisstence-rdbms-schema-store</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.diogonunes</groupId>
+            <artifactId>JColor</artifactId>
+            <version>5.2.0</version>
         </dependency>
 
     </dependencies>

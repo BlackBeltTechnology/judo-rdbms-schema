@@ -58,19 +58,19 @@ public class IncrementalIdenticalTest extends AbstractIncrementalTest {
         RdbmsModel newRdbmsModel = loadRdbms("test",
                 new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
 
-        RdbmsIncrementalExecutor rdbmsIncrementalExecutor =
-                RdbmsIncrementalExecutor.createRdbmsIncrementalExecutionContext(RdbmsIncrementalExecutor.RdbmsIncrementalExecutionContextParameter.builder()
+        RdbmsIncrementalGenerator rdbmsIncrementalGenerator =
+                RdbmsIncrementalGenerator.createRdbmsIncrementalExecutionContext(RdbmsIncrementalGenerator.RdbmsIncrementalExecutionContextParameter.builder()
                         .baseModel(rdbmsModel)
                         .updatedModel(newRdbmsModel)
                         .schemaScripts(new File(TARGET_TEST_CLASSES))
                         .dialect(datasourceFixture.getDialect())
                 );
 
-        File saveDirectory = rdbmsIncrementalExecutor.getSaveDirectory(new File(TARGET_TEST_CLASSES, "identical"));
+        File saveDirectory = rdbmsIncrementalGenerator.getSaveDirectory(new File(TARGET_TEST_CLASSES, "identical"));
 
-        rdbmsIncrementalExecutor.save(saveDirectory);
+        rdbmsIncrementalGenerator.save(saveDirectory);
 
-        assertTrue(rdbmsIncrementalExecutor.isApplyable());
+        assertTrue(rdbmsIncrementalGenerator.isApplyable());
     }
 
 }

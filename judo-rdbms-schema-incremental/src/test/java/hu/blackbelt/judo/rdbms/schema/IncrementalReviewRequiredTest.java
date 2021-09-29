@@ -57,19 +57,19 @@ public class IncrementalReviewRequiredTest extends AbstractIncrementalTest {
         RdbmsModel newRdbmsModel = loadRdbms("test",
                 new FileInputStream(new File(TARGET_TEST_CLASSES, "review_required.model")));
 
-        RdbmsIncrementalExecutor rdbmsIncrementalExecutor =
-                RdbmsIncrementalExecutor.createRdbmsIncrementalExecutionContext(RdbmsIncrementalExecutor.RdbmsIncrementalExecutionContextParameter.builder()
+        RdbmsIncrementalGenerator rdbmsIncrementalGenerator =
+                RdbmsIncrementalGenerator.createRdbmsIncrementalExecutionContext(RdbmsIncrementalGenerator.RdbmsIncrementalExecutionContextParameter.builder()
                         .baseModel(rdbmsModel)
                         .updatedModel(newRdbmsModel)
                         .schemaScripts(new File(TARGET_TEST_CLASSES))
                         .dialect(datasourceFixture.getDialect())
                 );
 
-        File saveDirectory = rdbmsIncrementalExecutor.getSaveDirectory(new File(TARGET_TEST_CLASSES, "review_required_not_presented"));
+        File saveDirectory = rdbmsIncrementalGenerator.getSaveDirectory(new File(TARGET_TEST_CLASSES, "review_required_not_presented"));
 
-        rdbmsIncrementalExecutor.save(saveDirectory);
+        rdbmsIncrementalGenerator.save(saveDirectory);
 
-        assertFalse(rdbmsIncrementalExecutor.isApplyable());
+        assertFalse(rdbmsIncrementalGenerator.isApplyable());
     }
 
     @Test
@@ -80,8 +80,8 @@ public class IncrementalReviewRequiredTest extends AbstractIncrementalTest {
         RdbmsModel newRdbmsModel = loadRdbms("test",
                 new FileInputStream(new File(TARGET_TEST_CLASSES, "review_required.model")));
 
-        RdbmsIncrementalExecutor rdbmsIncrementalExecutor =
-                RdbmsIncrementalExecutor.createRdbmsIncrementalExecutionContext(RdbmsIncrementalExecutor.RdbmsIncrementalExecutionContextParameter.builder()
+        RdbmsIncrementalGenerator rdbmsIncrementalGenerator =
+                RdbmsIncrementalGenerator.createRdbmsIncrementalExecutionContext(RdbmsIncrementalGenerator.RdbmsIncrementalExecutionContextParameter.builder()
                         .baseModel(rdbmsModel)
                         .updatedModel(newRdbmsModel)
                         .schemaScripts(new File(TARGET_TEST_CLASSES))
@@ -89,11 +89,11 @@ public class IncrementalReviewRequiredTest extends AbstractIncrementalTest {
                         .dialect(datasourceFixture.getDialect())
                 );
 
-        File saveDirectory = rdbmsIncrementalExecutor.getSaveDirectory(new File(TARGET_TEST_CLASSES, "review_required_presented"));
+        File saveDirectory = rdbmsIncrementalGenerator.getSaveDirectory(new File(TARGET_TEST_CLASSES, "review_required_presented"));
 
-        rdbmsIncrementalExecutor.save(saveDirectory);
+        rdbmsIncrementalGenerator.save(saveDirectory);
 
-        assertTrue(rdbmsIncrementalExecutor.isApplyable());
+        assertTrue(rdbmsIncrementalGenerator.isApplyable());
     }
 
 
