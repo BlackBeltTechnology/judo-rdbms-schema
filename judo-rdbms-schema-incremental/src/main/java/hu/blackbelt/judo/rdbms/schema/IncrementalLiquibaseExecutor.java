@@ -1,7 +1,11 @@
 package hu.blackbelt.judo.rdbms.schema;
 
+import com.diogonunes.jcolor.Attribute;
+import com.vdurmont.semver4j.Semver;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
+import hu.blackbelt.judo.rdbms.schema.modelstore.ModelStoreRepository;
+import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase;
 import hu.blackbelt.osgi.liquibase.StreamResourceAccessor;
 import liquibase.Liquibase;
@@ -9,13 +13,19 @@ import liquibase.database.Database;
 import liquibase.database.DatabaseFactory;
 import liquibase.database.jvm.JdbcConnection;
 import liquibase.exception.DatabaseException;
+import liquibase.exception.LiquibaseException;
+import liquibase.resource.ResourceAccessor;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.sql.DataSource;
 import java.io.*;
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.Collections;
 
+import static com.diogonunes.jcolor.Ansi.colorize;
+import static com.diogonunes.jcolor.Attribute.*;
+import static com.diogonunes.jcolor.Attribute.BOLD;
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.SaveArguments.liquibaseSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.buildLiquibaseModel;
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseNamespaceFixUriHandler.fixUriOutputStream;
@@ -23,9 +33,13 @@ import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.LoadArguments.rdbm
 import static hu.blackbelt.judo.meta.rdbmsDataTypes.support.RdbmsDataTypesModelResourceSupport.registerRdbmsDataTypesMetamodel;
 import static hu.blackbelt.judo.meta.rdbmsNameMapping.support.RdbmsNameMappingModelResourceSupport.registerRdbmsNameMappingMetamodel;
 import static hu.blackbelt.judo.meta.rdbmsRules.support.RdbmsTableMappingRulesModelResourceSupport.registerRdbmsTableMappingRulesMetamodel;
+import static hu.blackbelt.judo.rdbms.schema.CheckRdbmsModelCompatibility.isRdbmsModelIdentical;
 
 @Slf4j
 public class IncrementalLiquibaseExecutor {
+
+    public static final String JUDO_MODEL_VERSIONS = "JUDO_MODEL_VERSIONS";
+    public static final String RDBMS_MODEL_TYPE = "rdbms";
 
     private IncrementalLiquibaseExecutor() {
     }
@@ -93,6 +107,78 @@ public class IncrementalLiquibaseExecutor {
                 .build());
 
         return rdbmsModel;
+    }
+
+    public static String getLiquibaseFileName(final LiquibaseModel liquibaseModel, String dialect) {
+        return liquibaseModel.getName() + "_" + dialect + ".changeset.xml";
+    }
+
+    public static String getRdbmsFileName(final RdbmsModel rdbmsModel, String dialect) {
+        return rdbmsModel.getName() + "-rdbms_" + rdbmsModel.getVersion() + "_" + dialect + ".model";
+    }
+
+    public static ModelVersion getCurrentRdbmsModelVersion(String modelName, DataSource dataSource) throws SQLException {
+        ModelStoreRepository modelStoreRepository = new ModelStoreRepository(dataSource, JUDO_MODEL_VERSIONS);
+        ModelVersion modelVersion =
+                modelStoreRepository.getLatestVersion(modelName).orElseThrow(() ->
+                        new IllegalStateException("No version is loaded to database"));
+        return modelVersion;
+    }
+
+
+    public static RdbmsModel getRdbmsModelFromModelVersion(ModelVersion modelVersion) throws
+            RdbmsModel.RdbmsValidationException, IOException {
+
+        RdbmsModel rdbmsModel = RdbmsModel.loadRdbmsModel(RdbmsModel.LoadArguments.rdbmsLoadArgumentsBuilder()
+                .name(modelVersion.getModelName())
+                .inputStream(modelVersion.getEntryByModelType(RDBMS_MODEL_TYPE).getData())
+                .uri(org.eclipse.emf.common.util.URI.createURI("base"))
+                .build());
+        return rdbmsModel;
+    }
+
+    public static void executeIncremental(RdbmsModel baseModel, ResourceAccessor resourceAccessor,
+                                          DataSource dataSource, String dialect, Semver baseVersion, Semver updatedVersion,
+                                          LiquibaseModel executedModel, LiquibaseModel dropBackupModel) throws SQLException,
+            RdbmsModel.RdbmsValidationException, IOException, LiquibaseException {
+
+        ModelVersion modelVersion = getCurrentRdbmsModelVersion(baseModel.getName(), dataSource);
+        RdbmsModel databaseModel = getRdbmsModelFromModelVersion(modelVersion);
+
+        Attribute[] VERSION_LAVBEL_COLOR = new Attribute[]{BRIGHT_BLUE_TEXT(), NONE(), BOLD()};
+        Attribute[] VERSION_VALUE = new Attribute[]{RED_TEXT(), NONE(), NONE()};
+        Attribute[] DECORATOR = new Attribute[]{RED_TEXT(), YELLOW_BACK(), BOLD()};
+
+        StringBuilder report = new StringBuilder();
+        if (!isRdbmsModelIdentical(databaseModel, baseModel, dialect, report)) {
+            throw new IllegalStateException("Model in DataBase not compatible with the Incremental's base model: \n" + colorize(report.toString(), VERSION_VALUE));
+        }
+
+        log.info("\n" +
+                colorize("=========================================================================", DECORATOR) + "\n" +
+                colorize("Version in database: ", VERSION_LAVBEL_COLOR) + colorize(modelVersion.getVersion(), VERSION_VALUE) + "\n" +
+                colorize("Base model version: ", VERSION_LAVBEL_COLOR) + colorize(baseVersion.toString(), VERSION_VALUE) + "\n" +
+                colorize("Update model version: ", VERSION_LAVBEL_COLOR) + colorize(updatedVersion.toString(), VERSION_VALUE) + "\n" +
+                colorize("=========================================================================", DECORATOR) + "\n");
+
+        try (Connection connection = dataSource.getConnection()) {
+
+            JdbcConnection jdbcConnection = new JdbcConnection(connection);
+            Database database = DatabaseFactory.getInstance().findCorrectDatabaseImplementation(jdbcConnection);
+            database.setConnection(jdbcConnection);
+
+            Liquibase liquibase = new Liquibase(getLiquibaseFileName(executedModel, dialect), resourceAccessor, database);
+            log.info("Executing liquibase: " + baseModel.getName());
+            synchronized (dataSource) {
+                liquibase.update((String) null);
+            }
+
+            Liquibase dropBackup = new Liquibase(getLiquibaseFileName(dropBackupModel, dialect), resourceAccessor, database);
+            log.info("Executing liquibase: " + baseModel.getName());
+            synchronized (dataSource) {
+                dropBackup.update((String) null);
+            }
+        }
     }
 
 }

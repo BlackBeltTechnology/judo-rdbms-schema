@@ -1,13 +1,8 @@
 package hu.blackbelt.judo.rdbms.schema;
 
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
-import hu.blackbelt.judo.rdbms.schema.modelstore.ModelStoreRepository;
-import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
 import hu.blackbelt.judo.rdbms.schema.test.fixtures.RdbmsDatasourceByClassExtension;
 import hu.blackbelt.judo.rdbms.schema.test.fixtures.RdbmsDatasourceFixture;
-import hu.blackbelt.judo.rdbms.schema.test.fixtures.RdbmsDatasourceSingetonExtension;
-import liquibase.Liquibase;
-import liquibase.database.Database;
 import liquibase.resource.FileSystemResourceAccessor;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
@@ -19,8 +14,6 @@ import java.io.FileInputStream;
 
 import static hu.blackbelt.judo.rdbms.schema.CheckRdbmsModelCompatibility.isRdbmsModelIdentical;
 import static hu.blackbelt.judo.rdbms.schema.IncrementalLiquibaseExecutor.*;
-import static hu.blackbelt.judo.rdbms.schema.LiquibaseVersionUpdate.executeLiquibase;
-import static hu.blackbelt.judo.rdbms.schema.RdbmsIncrementalGenerator.JUDO_MODEL_VERSIONS;
 import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)

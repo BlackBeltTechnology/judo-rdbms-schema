@@ -1,0 +1,1081 @@
+<?xml version="1.0" encoding="UTF-8"?><databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+      
+    <preConditions>
+            
+        <not>
+                  
+            <tableExists tableName="BACKUP_T_ENTITIES_CONTRACT"/>
+                  
+            <tableExists tableName="BACKUP_T_ENTITIES_COMPANY"/>
+                
+        </not>
+            
+        <tableExists tableName="T_ENTITIES_EMPLOYEE"/>
+            
+        <tableExists tableName="T_ENTITIES_CONTRACT"/>
+            
+        <tableExists tableName="T_ENTITIES_COMPANY"/>
+            
+        <tableExists tableName="T_ENTITIES_CONTRACTTYPE"/>
+            
+        <tableExists tableName="T_ENTITIES_PARTNER"/>
+            
+        <tableExists tableName="T_ENTITIES_VAT"/>
+            
+        <tableExists tableName="T_ENTITIES_CONTRACTLOG"/>
+            
+        <tableExists tableName="T_ENTITIES_POSITION"/>
+            
+        <tableExists tableName="T_ENTITIES_BANKACCOUNT"/>
+            
+        <tableExists tableName="T_ENTITIES_COMMENT"/>
+            
+        <tableExists tableName="T_ENTITIES_STAGE"/>
+            
+        <tableExists tableName="T_ENTITIES_INITIALIZER"/>
+            
+        <tableExists tableName="T_ENTITIES_CONTRACTSTAGE"/>
+            
+        <tableExists tableName="T_ENTITIES_DIVISION"/>
+            
+        <tableExists tableName="T_ENTITIES_ROLE"/>
+            
+        <tableExists tableName="T_ENTITIES_BANK"/>
+            
+        <tableExists tableName="T_ENTITIES_WORKFLOW"/>
+            
+        <tableExists tableName="T_ENTITIES_WORKFLOWSTAGE"/>
+            
+        <tableExists tableName="T_ENTITIES_LEGALGROUP"/>
+            
+        <tableExists tableName="T_ENTITIES_LEGALCATEGORY"/>
+            
+        <tableExists tableName="T_ENTITIES_FINANCIALCATGORY"/>
+            
+        <tableExists tableName="T_ENTITIES_CONTRACT_AE99"/>
+            
+        <tableExists tableName="T_ENTITIES_REJECTINPUT"/>
+            
+        <tableExists tableName="T_ENTITIES_UPLOADFILEINPUT"/>
+            
+        <tableExists tableName="T_ENTITIES_UPLDSIGNDFILNPUT"/>
+            
+        <tableExists tableName="T_EMPLOYEE_CREATECONTRACT"/>
+            
+        <tableExists tableName="T_ENTITIS_COMPANY_TRUSTDSIGNDCMPNS_ENTITIS_EMPLOY_TRUSTDSIGNRS"/>
+            
+        <tableExists tableName="T_ENTITIES_EMPLOYEE_EMPLOYEES_ENTITIES_POSITION_POSITIONS"/>
+            
+        <tableExists tableName="T_ENTITIS_CONTRACTSTG_OPNSTGS_ENTITIS_POSITION_RSPNSIBLPSITINS"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_EMPLOYEE"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_EMPLOYEE"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_EMPLOYEE"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_EMPLOYEE"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_EMPLOYEE"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_EMPLOYEE"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_EMPLOYEE"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_EMPLOYEE"/>
+            
+        <columnExists columnName="C_NAME" tableName="T_ENTITIES_EMPLOYEE"/>
+            
+        <columnExists columnName="C_EMAIL" tableName="T_ENTITIES_EMPLOYEE"/>
+            
+        <columnExists columnName="C_PHONE" tableName="T_ENTITIES_EMPLOYEE"/>
+            
+        <columnExists columnName="C_JOB" tableName="T_ENTITIES_EMPLOYEE"/>
+            
+        <columnExists columnName="C_ACTIVE" tableName="T_ENTITIES_EMPLOYEE"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_NOTICEPERIOD" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_INVOICINGFRQUNCY" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_SIGNPLACE" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_EXTRACT" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_TOPIC" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_IRRGLRCNTCTDDRSS" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_IRRGULRCNTCTCITY" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_IRRGLRCNTCTCNTRY" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_IRRGULRCONTCTMIL" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_IRRGULARCONTCTNM" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_IRRGULRCNTCTZPCD" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_IRRGLRPRRCCDDRSS" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_IRRGLRPRTNRCNCCY" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_IRRGLRPRNRCNCCRY" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_IRRGLRPRTNRCNCML" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_IRRGLRPRTNRCNCNM" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_IRRGLRPRNRCCZPCD" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_REGULRCNTCTDDRSS" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_REGULRCONTCTCITY" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_REGULRCNTCTCNTRY" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_REGULARCONTCTMIL" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_REGULARCONTACTNM" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_REGULRCNTCTZIPCD" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_REGLRPRNRCCDDRSS" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_REGLRPRTNRCNTCCY" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_REGLRPRNRCNCCNRY" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_REGLRPRTNRCNTCML" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_REGLRPRTNRCNTCNM" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_REGLRPRNRCNCZPCD" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_CONTRACTORCODE" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_DOCUMENTTYPE" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_DIVISIONCODE" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_TYPECODE" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_CONTRACTORNAME" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_LEGALGROUPNAME" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_LEGALCATEGORYNAM" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_FINANCILCTGORYNM" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_PARTNERNAME" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_PARTNERTAXNUMBER" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_PARTNERADDRESS" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_FILE" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_CONTRACTTYPENAME" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_CONTRACTORADDRSS" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_CCITY" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_CONTRACTORZIPCOD" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_CONTRCTORCOUNTRY" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_CONTRCTORTXNUMBR" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_CONTRCRRGSRNNMBR" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_CONRCRBNKCCNNMBR" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_CONTRACTORBANKNM" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_CONTRCTORSIGNRNM" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_OFFICERNAME" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_PCITY" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_PARTNERZIPCODE" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_PARTNERCOUNTRY" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_PARTNRRGSTRNNMBR" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_PARTNRBNKCCNNMBR" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_PARTNERBANKNAME" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_PARTNRRPRSNTATIV" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_REGISTRTIONNUMBR" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_VATNAME" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_FINANCIALAPRVNAM" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_LEGALAPRVNAME" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_SIGNEDFILE" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_NETVALUE" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_SEQUENCE" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_YEAR" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_VERSION" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_VATPERCENTAGE" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_CURRENCY" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_KIND" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_ISFRAMECONTRACT" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_ISPUBLICPRCURMNT" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_PERIOD" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_EXPIRYDATE" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_EXPIRYWARNINGDAT" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_ISTERMINABLE" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_ISFNCLPRFRMCRQRD" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_ROLE" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_PERFORMANCE" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_SIGNDATE" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_EFFECTIVEDATE" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_ISSUITBLFRGNRTIN" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_STATUS" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_CREATIONDATE" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_ISSPECIAL" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_ISFINANCIALSPCIL" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_ISLEGALSPECIAL" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_ISTEMPLATEBASED" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_FINANCIALAPRVDAT" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_LEGALAPRVDATE" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_COMPANY"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_COMPANY"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_COMPANY"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_COMPANY"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_COMPANY"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_COMPANY"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_COMPANY"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_COMPANY"/>
+            
+        <columnExists columnName="C_NAME" tableName="T_ENTITIES_COMPANY"/>
+            
+        <columnExists columnName="C_CODE" tableName="T_ENTITIES_COMPANY"/>
+            
+        <columnExists columnName="C_SHORTNAME" tableName="T_ENTITIES_COMPANY"/>
+            
+        <columnExists columnName="C_ZIPCODE" tableName="T_ENTITIES_COMPANY"/>
+            
+        <columnExists columnName="C_CITY" tableName="T_ENTITIES_COMPANY"/>
+            
+        <columnExists columnName="C_REGISTRTIONNUMBR" tableName="T_ENTITIES_COMPANY"/>
+            
+        <columnExists columnName="C_EMAIL" tableName="T_ENTITIES_COMPANY"/>
+            
+        <columnExists columnName="C_PHONE" tableName="T_ENTITIES_COMPANY"/>
+            
+        <columnExists columnName="C_WEBSITE" tableName="T_ENTITIES_COMPANY"/>
+            
+        <columnExists columnName="C_ADDRESS" tableName="T_ENTITIES_COMPANY"/>
+            
+        <columnExists columnName="C_COUNTRY" tableName="T_ENTITIES_COMPANY"/>
+            
+        <columnExists columnName="C_TAXNUMBER" tableName="T_ENTITIES_COMPANY"/>
+            
+        <columnExists columnName="C_SUBSIDIARY" tableName="T_ENTITIES_COMPANY"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_CONTRACTTYPE"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_CONTRACTTYPE"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_CONTRACTTYPE"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_CONTRACTTYPE"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_CONTRACTTYPE"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_CONTRACTTYPE"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_CONTRACTTYPE"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_CONTRACTTYPE"/>
+            
+        <columnExists columnName="C_CODE" tableName="T_ENTITIES_CONTRACTTYPE"/>
+            
+        <columnExists columnName="C_TEMPLATE" tableName="T_ENTITIES_CONTRACTTYPE"/>
+            
+        <columnExists columnName="C_ISSPECIAL" tableName="T_ENTITIES_CONTRACTTYPE"/>
+            
+        <columnExists columnName="C_ISFINACIALSPCIAL" tableName="T_ENTITIES_CONTRACTTYPE"/>
+            
+        <columnExists columnName="C_ISLEGALSPECIAL" tableName="T_ENTITIES_CONTRACTTYPE"/>
+            
+        <columnExists columnName="C_ISTEMPLATEBASED" tableName="T_ENTITIES_CONTRACTTYPE"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="C_NAME" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="C_COUNTRY" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="C_ZIPCODE" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="C_CITY" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="C_ADDRESS" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="C_REGISTRTIONNUMBR" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="C_TAXNUMBER" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="C_EUTAXNUMBER" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="C_REPRESENTATIVE" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="C_EMAIL" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="C_PHONE" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="C_POSTCOUNTRY" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="C_POSTZIPCODE" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="C_POSTCITY" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="C_POSTADDRESS" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="C_PARTNERTYPE" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_VAT"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_VAT"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_VAT"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_VAT"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_VAT"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_VAT"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_VAT"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_VAT"/>
+            
+        <columnExists columnName="C_NAME" tableName="T_ENTITIES_VAT"/>
+            
+        <columnExists columnName="C_PERCENTAGE" tableName="T_ENTITIES_VAT"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_CONTRACTLOG"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_CONTRACTLOG"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_CONTRACTLOG"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_CONTRACTLOG"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_CONTRACTLOG"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_CONTRACTLOG"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_CONTRACTLOG"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_CONTRACTLOG"/>
+            
+        <columnExists columnName="C_USER" tableName="T_ENTITIES_CONTRACTLOG"/>
+            
+        <columnExists columnName="C_CONTRACTVERSION" tableName="T_ENTITIES_CONTRACTLOG"/>
+            
+        <columnExists columnName="C_SIGNDCNTRCTVRSIN" tableName="T_ENTITIES_CONTRACTLOG"/>
+            
+        <columnExists columnName="C_SEQUENCE" tableName="T_ENTITIES_CONTRACTLOG"/>
+            
+        <columnExists columnName="C_TIMESTAMP" tableName="T_ENTITIES_CONTRACTLOG"/>
+            
+        <columnExists columnName="C_EVENT" tableName="T_ENTITIES_CONTRACTLOG"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_POSITION"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_POSITION"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_POSITION"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_POSITION"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_POSITION"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_POSITION"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_POSITION"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_POSITION"/>
+            
+        <columnExists columnName="C_ASSIGNMNTUPPRLMT" tableName="T_ENTITIES_POSITION"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_BANKACCOUNT"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_BANKACCOUNT"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_BANKACCOUNT"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_BANKACCOUNT"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_BANKACCOUNT"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_BANKACCOUNT"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_BANKACCOUNT"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_BANKACCOUNT"/>
+            
+        <columnExists columnName="C_ACCOUNTNUMBER" tableName="T_ENTITIES_BANKACCOUNT"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_COMMENT"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_COMMENT"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_COMMENT"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_COMMENT"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_COMMENT"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_COMMENT"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_COMMENT"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_COMMENT"/>
+            
+        <columnExists columnName="C_USER" tableName="T_ENTITIES_COMMENT"/>
+            
+        <columnExists columnName="C_TEXT" tableName="T_ENTITIES_COMMENT"/>
+            
+        <columnExists columnName="C_TIMESTAMP" tableName="T_ENTITIES_COMMENT"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_STAGE"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_STAGE"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_STAGE"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_STAGE"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_STAGE"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_STAGE"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_STAGE"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_STAGE"/>
+            
+        <columnExists columnName="C_NAME" tableName="T_ENTITIES_STAGE"/>
+            
+        <columnExists columnName="C_ORDER" tableName="T_ENTITIES_STAGE"/>
+            
+        <columnExists columnName="C_CONDTNNTVLLWRLMT" tableName="T_ENTITIES_STAGE"/>
+            
+        <columnExists columnName="C_CONDTNNTVLPPRLMT" tableName="T_ENTITIES_STAGE"/>
+            
+        <columnExists columnName="C_ACTIVITYTYPE" tableName="T_ENTITIES_STAGE"/>
+            
+        <columnExists columnName="C_CONDITINTMPLTBSD" tableName="T_ENTITIES_STAGE"/>
+            
+        <columnExists columnName="C_CONDITIONSPECIAL" tableName="T_ENTITIES_STAGE"/>
+            
+        <columnExists columnName="C_CONDITNFNNCLSPCL" tableName="T_ENTITIES_STAGE"/>
+            
+        <columnExists columnName="C_CONDITINLGLSPCIL" tableName="T_ENTITIES_STAGE"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_INITIALIZER"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_INITIALIZER"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_INITIALIZER"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_INITIALIZER"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_INITIALIZER"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_INITIALIZER"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_INITIALIZER"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_INITIALIZER"/>
+            
+        <columnExists columnName="C_EXCUTDINITILIZTN" tableName="T_ENTITIES_INITIALIZER"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_CONTRACTSTAGE"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_CONTRACTSTAGE"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_CONTRACTSTAGE"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_CONTRACTSTAGE"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_CONTRACTSTAGE"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_CONTRACTSTAGE"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_CONTRACTSTAGE"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_CONTRACTSTAGE"/>
+            
+        <columnExists columnName="C_COMMENT" tableName="T_ENTITIES_CONTRACTSTAGE"/>
+            
+        <columnExists columnName="C_COMPLETED" tableName="T_ENTITIES_CONTRACTSTAGE"/>
+            
+        <columnExists columnName="C_REJECTED" tableName="T_ENTITIES_CONTRACTSTAGE"/>
+            
+        <columnExists columnName="C_AUTOAPPROVED" tableName="T_ENTITIES_CONTRACTSTAGE"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_DIVISION"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_DIVISION"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_DIVISION"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_DIVISION"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_DIVISION"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_DIVISION"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_DIVISION"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_DIVISION"/>
+            
+        <columnExists columnName="C_NAME" tableName="T_ENTITIES_DIVISION"/>
+            
+        <columnExists columnName="C_CODE" tableName="T_ENTITIES_DIVISION"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_ROLE"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_ROLE"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_ROLE"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_ROLE"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_ROLE"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_ROLE"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_ROLE"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_ROLE"/>
+            
+        <columnExists columnName="C_NAME" tableName="T_ENTITIES_ROLE"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_BANK"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_BANK"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_BANK"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_BANK"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_BANK"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_BANK"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_BANK"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_BANK"/>
+            
+        <columnExists columnName="C_NAME" tableName="T_ENTITIES_BANK"/>
+            
+        <columnExists columnName="C_GIROCODE" tableName="T_ENTITIES_BANK"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_WORKFLOW"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_WORKFLOW"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_WORKFLOW"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_WORKFLOW"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_WORKFLOW"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_WORKFLOW"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_WORKFLOW"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_WORKFLOW"/>
+            
+        <columnExists columnName="C_NAME" tableName="T_ENTITIES_WORKFLOW"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_WORKFLOWSTAGE"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_WORKFLOWSTAGE"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_WORKFLOWSTAGE"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_WORKFLOWSTAGE"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_WORKFLOWSTAGE"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_WORKFLOWSTAGE"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_WORKFLOWSTAGE"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_WORKFLOWSTAGE"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_LEGALGROUP"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_LEGALGROUP"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_LEGALGROUP"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_LEGALGROUP"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_LEGALGROUP"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_LEGALGROUP"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_LEGALGROUP"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_LEGALGROUP"/>
+            
+        <columnExists columnName="C_NAME" tableName="T_ENTITIES_LEGALGROUP"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_LEGALCATEGORY"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_LEGALCATEGORY"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_LEGALCATEGORY"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_LEGALCATEGORY"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_LEGALCATEGORY"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_LEGALCATEGORY"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_LEGALCATEGORY"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_LEGALCATEGORY"/>
+            
+        <columnExists columnName="C_NAME" tableName="T_ENTITIES_LEGALCATEGORY"/>
+            
+        <columnExists columnName="C_CODE" tableName="T_ENTITIES_LEGALCATEGORY"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_FINANCIALCATGORY"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_FINANCIALCATGORY"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_FINANCIALCATGORY"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_FINANCIALCATGORY"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_FINANCIALCATGORY"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_FINANCIALCATGORY"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_FINANCIALCATGORY"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_FINANCIALCATGORY"/>
+            
+        <columnExists columnName="C_NAME" tableName="T_ENTITIES_FINANCIALCATGORY"/>
+            
+        <columnExists columnName="C_CODE" tableName="T_ENTITIES_FINANCIALCATGORY"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_CONTRACT_AE99"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_CONTRACT_AE99"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_CONTRACT_AE99"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_CONTRACT_AE99"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_CONTRACT_AE99"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_CONTRACT_AE99"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_CONTRACT_AE99"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_CONTRACT_AE99"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_REJECTINPUT"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_REJECTINPUT"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_REJECTINPUT"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_REJECTINPUT"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_REJECTINPUT"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_REJECTINPUT"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_REJECTINPUT"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_REJECTINPUT"/>
+            
+        <columnExists columnName="C_TEXT" tableName="T_ENTITIES_REJECTINPUT"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_UPLOADFILEINPUT"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_UPLOADFILEINPUT"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_UPLOADFILEINPUT"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_UPLOADFILEINPUT"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_UPLOADFILEINPUT"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_UPLOADFILEINPUT"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_UPLOADFILEINPUT"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_UPLOADFILEINPUT"/>
+            
+        <columnExists columnName="C_FILE" tableName="T_ENTITIES_UPLOADFILEINPUT"/>
+            
+        <columnExists columnName="TYPE" tableName="T_ENTITIES_UPLDSIGNDFILNPUT"/>
+            
+        <columnExists columnName="VERSION" tableName="T_ENTITIES_UPLDSIGNDFILNPUT"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_ENTITIES_UPLDSIGNDFILNPUT"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_ENTITIES_UPLDSIGNDFILNPUT"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_ENTITIES_UPLDSIGNDFILNPUT"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_ENTITIES_UPLDSIGNDFILNPUT"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_ENTITIES_UPLDSIGNDFILNPUT"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_ENTITIES_UPLDSIGNDFILNPUT"/>
+            
+        <columnExists columnName="C_FILE" tableName="T_ENTITIES_UPLDSIGNDFILNPUT"/>
+            
+        <columnExists columnName="TYPE" tableName="T_EMPLOYEE_CREATECONTRACT"/>
+            
+        <columnExists columnName="VERSION" tableName="T_EMPLOYEE_CREATECONTRACT"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_EMPLOYEE_CREATECONTRACT"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_EMPLOYEE_CREATECONTRACT"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_EMPLOYEE_CREATECONTRACT"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_EMPLOYEE_CREATECONTRACT"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_EMPLOYEE_CREATECONTRACT"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_EMPLOYEE_CREATECONTRACT"/>
+            
+        <columnExists columnName="C_TOPIC" tableName="T_EMPLOYEE_CREATECONTRACT"/>
+            
+        <columnExists columnName="C_PERIOD" tableName="T_EMPLOYEE_CREATECONTRACT"/>
+            
+        <columnExists columnName="C_KIND" tableName="T_EMPLOYEE_CREATECONTRACT"/>
+            
+        <columnExists columnName="C_ROLE" tableName="T_EMPLOYEE_CREATECONTRACT"/>
+            
+        <columnExists columnName="C_ISFRAMECONTRACT" tableName="T_EMPLOYEE_CREATECONTRACT"/>
+            
+        <columnExists columnName="C_ISPUBLICPRCURMNT" tableName="T_EMPLOYEE_CREATECONTRACT"/>
+            
+        <columnExists columnName="C_ISFNCLPRFRMCRQRD" tableName="T_EMPLOYEE_CREATECONTRACT"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_EMPLOYEE"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_COMPANY"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_CONTRACTTYPE"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_VAT"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_CONTRACTLOG"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_POSITION"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_BANKACCOUNT"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_COMMENT"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_STAGE"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_INITIALIZER"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_CONTRACTSTAGE"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_DIVISION"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_ROLE"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_BANK"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_WORKFLOW"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_WORKFLOWSTAGE"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_LEGALGROUP"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_LEGALCATEGORY"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_FINANCIALCATGORY"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_CONTRACT_AE99"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_REJECTINPUT"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_UPLOADFILEINPUT"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_UPLDSIGNDFILNPUT"/>
+            
+        <columnExists columnName="ID" tableName="T_EMPLOYEE_CREATECONTRACT"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIS_COMPANY_TRUSTDSIGNDCMPNS_ENTITIS_EMPLOY_TRUSTDSIGNRS"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIES_EMPLOYEE_EMPLOYEES_ENTITIES_POSITION_POSITIONS"/>
+            
+        <columnExists columnName="ID" tableName="T_ENTITIS_CONTRACTSTG_OPNSTGS_ENTITIS_POSITION_RSPNSIBLPSITINS"/>
+            
+        <columnExists columnName="C_SIGNEE_ID" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_OFFICER_ID" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_PARTNER_ID" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_VAT_ID" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_CONTRACTTYPE_ID" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_CONTRACTOR_ID" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_DIVISION_ID" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_WORKFLOW_ID" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_LASTAPPROVER_ID" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_OPENSTAGE_ID" tableName="T_ENTITIES_CONTRACT"/>
+            
+        <columnExists columnName="C_SIGNER_ID" tableName="T_ENTITIES_COMPANY"/>
+            
+        <columnExists columnName="C_LEGALCATEGORY_ID" tableName="T_ENTITIES_CONTRACTTYPE"/>
+            
+        <columnExists columnName="C_FINANCIALCATGORY_ID" tableName="T_ENTITIES_CONTRACTTYPE"/>
+            
+        <columnExists columnName="C_MAINBANKACCOUNT_ID" tableName="T_ENTITIES_PARTNER"/>
+            
+        <columnExists columnName="C_ENTITIES_CONTRACT_CONTRACTLOGS_ID" tableName="T_ENTITIES_CONTRACTLOG"/>
+            
+        <columnExists columnName="C_ROLE_ID" tableName="T_ENTITIES_POSITION"/>
+            
+        <columnExists columnName="C_DIVISION_ID" tableName="T_ENTITIES_POSITION"/>
+            
+        <columnExists columnName="C_ASSIGNEE_ID" tableName="T_ENTITIES_POSITION"/>
+            
+        <columnExists columnName="C_COMPANY_ID" tableName="T_ENTITIES_BANKACCOUNT"/>
+            
+        <columnExists columnName="C_BANK_ID" tableName="T_ENTITIES_BANKACCOUNT"/>
+            
+        <columnExists columnName="C_ENTITIES_COMPANY_BANKACCOUNTS_ID" tableName="T_ENTITIES_BANKACCOUNT"/>
+            
+        <columnExists columnName="C_ENTITIES_PARTNER_BANKACCOUNTS_ID" tableName="T_ENTITIES_BANKACCOUNT"/>
+            
+        <columnExists columnName="C_ENTITIES_CONTRACT_COMMENTS_ID" tableName="T_ENTITIES_COMMENT"/>
+            
+        <columnExists columnName="C_RESPONSIBLE_ID" tableName="T_ENTITIES_STAGE"/>
+            
+        <columnExists columnName="C_ENTITIES_CONTRACT_STAGES_ID" tableName="T_ENTITIES_CONTRACTSTAGE"/>
+            
+        <columnExists columnName="C_ENTITIES_WORKFLOW_STAGES_ID" tableName="T_ENTITIES_WORKFLOWSTAGE"/>
+            
+        <columnExists columnName="C_GROUP_ID" tableName="T_ENTITIES_LEGALCATEGORY"/>
+            
+        <columnExists columnName="C_ENTITIES_CONTRACT_CONTRACT_AE99_ID" tableName="T_ENTITIES_CONTRACT_AE99"/>
+            
+        <columnExists columnName="C_CONTRACTOR_ID" tableName="T_EMPLOYEE_CREATECONTRACT"/>
+            
+        <columnExists columnName="C_PARTNER_ID" tableName="T_EMPLOYEE_CREATECONTRACT"/>
+            
+        <columnExists columnName="C_WORKFLOW_ID" tableName="T_EMPLOYEE_CREATECONTRACT"/>
+            
+        <columnExists columnName="C_TRUSTDSIGNDCMPNS_ID" tableName="T_ENTITIS_COMPANY_TRUSTDSIGNDCMPNS_ENTITIS_EMPLOY_TRUSTDSIGNRS"/>
+            
+        <columnExists columnName="C_TRUSTEDSIGNERS_ID" tableName="T_ENTITIS_COMPANY_TRUSTDSIGNDCMPNS_ENTITIS_EMPLOY_TRUSTDSIGNRS"/>
+            
+        <columnExists columnName="C_POSITIONS_ID" tableName="T_ENTITIES_EMPLOYEE_EMPLOYEES_ENTITIES_POSITION_POSITIONS"/>
+            
+        <columnExists columnName="C_EMPLOYEES_ID" tableName="T_ENTITIES_EMPLOYEE_EMPLOYEES_ENTITIES_POSITION_POSITIONS"/>
+            
+        <columnExists columnName="C_OPENSTAGES_ID" tableName="T_ENTITIS_CONTRACTSTG_OPNSTGS_ENTITIS_POSITION_RSPNSIBLPSITINS"/>
+            
+        <columnExists columnName="C_RESPNSIBLPSITINS_ID" tableName="T_ENTITIS_CONTRACTSTG_OPNSTGS_ENTITIS_POSITION_RSPNSIBLPSITINS"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_CONTRACT_SIGNEE" foreignKeyTableName="T_ENTITIES_CONTRACT"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_CONTRACT_OFFICER" foreignKeyTableName="T_ENTITIES_CONTRACT"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_CONTRACT_PARTNER" foreignKeyTableName="T_ENTITIES_CONTRACT"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_CONTRACT_VAT" foreignKeyTableName="T_ENTITIES_CONTRACT"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_CONTRACT_CONTRACTTYPE" foreignKeyTableName="T_ENTITIES_CONTRACT"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_CONTRACT_CONTRACTOR" foreignKeyTableName="T_ENTITIES_CONTRACT"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_CONTRACT_DIVISION" foreignKeyTableName="T_ENTITIES_CONTRACT"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_CONTRACT_WORKFLOW" foreignKeyTableName="T_ENTITIES_CONTRACT"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_CONTRACT_LASTAPPROVER" foreignKeyTableName="T_ENTITIES_CONTRACT"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_CONTRACT_OPENSTAGE" foreignKeyTableName="T_ENTITIES_CONTRACT"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_COMPANY_SIGNER" foreignKeyTableName="T_ENTITIES_COMPANY"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_CONTRACTTYPE_LEGALCATEGORY" foreignKeyTableName="T_ENTITIES_CONTRACTTYPE"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_CONTRACTTYPE_FINANCIALCATGORY" foreignKeyTableName="T_ENTITIES_CONTRACTTYPE"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_PARTNER_MAINBANKACCOUNT" foreignKeyTableName="T_ENTITIES_PARTNER"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_INV_ENTITIES_CONTRACT_CONTRACTLOGS" foreignKeyTableName="T_ENTITIES_CONTRACTLOG"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_POSITION_ROLE" foreignKeyTableName="T_ENTITIES_POSITION"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_POSITION_DIVISION" foreignKeyTableName="T_ENTITIES_POSITION"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_POSITION_ASSIGNEE" foreignKeyTableName="T_ENTITIES_POSITION"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_BANKACCOUNT_COMPANY" foreignKeyTableName="T_ENTITIES_BANKACCOUNT"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_BANKACCOUNT_BANK" foreignKeyTableName="T_ENTITIES_BANKACCOUNT"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_INV_ENTITIES_COMPANY_BANKACCOUNTS" foreignKeyTableName="T_ENTITIES_BANKACCOUNT"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_INV_ENTITIES_PARTNER_BANKACCOUNTS" foreignKeyTableName="T_ENTITIES_BANKACCOUNT"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_INV_ENTITIES_CONTRACT_COMMENTS" foreignKeyTableName="T_ENTITIES_COMMENT"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_STAGE_RESPONSIBLE" foreignKeyTableName="T_ENTITIES_STAGE"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_INV_ENTITIES_CONTRACT_STAGES" foreignKeyTableName="T_ENTITIES_CONTRACTSTAGE"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_INV_ENTITIES_WORKFLOW_STAGES" foreignKeyTableName="T_ENTITIES_WORKFLOWSTAGE"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_LEGALCATEGORY_GROUP" foreignKeyTableName="T_ENTITIES_LEGALCATEGORY"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_INV_ENTITIES_CONTRACT_CONTRACT_AE99" foreignKeyTableName="T_ENTITIES_CONTRACT_AE99"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_EMPLOYEE_CREATECONTRACT_CONTRACTOR" foreignKeyTableName="T_EMPLOYEE_CREATECONTRACT"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_EMPLOYEE_CREATECONTRACT_PARTNER" foreignKeyTableName="T_EMPLOYEE_CREATECONTRACT"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_EMPLOYEE_CREATECONTRACT_WORKFLOW" foreignKeyTableName="T_EMPLOYEE_CREATECONTRACT"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_EMPLOYEE_TRUSTDSIGNDCMPNS" foreignKeyTableName="T_ENTITIS_COMPANY_TRUSTDSIGNDCMPNS_ENTITIS_EMPLOY_TRUSTDSIGNRS"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_COMPANY_TRUSTEDSIGNERS" foreignKeyTableName="T_ENTITIS_COMPANY_TRUSTDSIGNDCMPNS_ENTITIS_EMPLOY_TRUSTDSIGNRS"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_EMPLOYEE_POSITIONS" foreignKeyTableName="T_ENTITIES_EMPLOYEE_EMPLOYEES_ENTITIES_POSITION_POSITIONS"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_POSITION_EMPLOYEES" foreignKeyTableName="T_ENTITIES_EMPLOYEE_EMPLOYEES_ENTITIES_POSITION_POSITIONS"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_POSITION_OPENSTAGES" foreignKeyTableName="T_ENTITIS_CONTRACTSTG_OPNSTGS_ENTITIS_POSITION_RSPNSIBLPSITINS"/>
+            
+        <foreignKeyConstraintExists foreignKeyName="FK_ENTITIES_CONTRACTSTAGE_RESPNSIBLPSITINS" foreignKeyTableName="T_ENTITIS_CONTRACTSTG_OPNSTGS_ENTITIS_POSITION_RSPNSIBLPSITINS"/>
+            
+        <indexExists columnNames="C_EMAIL" indexName="IDX_6caa0cc80db59a84e3dfb54b83c8385b" tableName="T_ENTITIES_EMPLOYEE"/>
+            
+        <indexExists columnNames="C_NAME" indexName="IDX_e8398343f82ec1d9af65345355b3596d" tableName="T_ENTITIES_COMPANY"/>
+            
+        <indexExists columnNames="C_CODE" indexName="IDX_b8094fe46eab12b67d4eab6b67d7d87d" tableName="T_ENTITIES_COMPANY"/>
+            
+        <indexExists columnNames="C_NAME" indexName="IDX_ab493d74d0ec3219b60a989675c63f7b" tableName="T_ENTITIES_PARTNER"/>
+            
+        <indexExists columnNames="C_ACCOUNTNUMBER" indexName="IDX_07d7bb0f63fe55708c693f27b48ba20f" tableName="T_ENTITIES_BANKACCOUNT"/>
+            
+        <indexExists columnNames="C_NAME" indexName="IDX_e5ea628315c30d3f45b1a1196b79c9e0" tableName="T_ENTITIES_DIVISION"/>
+            
+        <indexExists columnNames="C_CODE" indexName="IDX_8388337599fc1ee28dddc459d065eabf" tableName="T_ENTITIES_DIVISION"/>
+            
+        <indexExists columnNames="C_NAME" indexName="IDX_9951bfcfd05606204bcceb5d8bcfd2d3" tableName="T_ENTITIES_BANK"/>
+            
+        <indexExists columnNames="C_GIROCODE" indexName="IDX_398cf1e423760e575ce8461413d36861" tableName="T_ENTITIES_BANK"/>
+            
+        <indexExists columnNames="C_NAME" indexName="IDX_65aea5a8c3b9a5fe3070b1e472f66eb8" tableName="T_ENTITIES_LEGALGROUP"/>
+            
+        <indexExists columnNames="C_NAME" indexName="IDX_900a23df78fa6c79df0c7e9eb35acffd" tableName="T_ENTITIES_LEGALCATEGORY"/>
+            
+        <indexExists columnNames="C_CODE" indexName="IDX_12e21e8b164cd8fdad892b691754dcba" tableName="T_ENTITIES_LEGALCATEGORY"/>
+            
+        <indexExists columnNames="C_NAME" indexName="IDX_7acf211ebdb72e686fabbaba8bf232b1" tableName="T_ENTITIES_FINANCIALCATGORY"/>
+            
+        <indexExists columnNames="C_CODE" indexName="IDX_6af255af718c57c249ecac98da41749e" tableName="T_ENTITIES_FINANCIALCATGORY"/>
+          
+    </preConditions>
+    
+</databaseChangeLog>

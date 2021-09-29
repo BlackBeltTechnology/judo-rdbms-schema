@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="UTF-8"?><databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-indexes-from-T_ENTITIES_EMPLOYEE-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-indexes">
+            
+        <dropIndex indexName="IDX_6caa0cc80db59a84e3dfb54b83c8385b" tableName="T_ENTITIES_EMPLOYEE"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-indexes-from-T_ENTITIES_COMPANY-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-indexes">
+            
+        <dropIndex indexName="IDX_e8398343f82ec1d9af65345355b3596d" tableName="T_ENTITIES_COMPANY"/>
+            
+        <dropIndex indexName="IDX_b8094fe46eab12b67d4eab6b67d7d87d" tableName="T_ENTITIES_COMPANY"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-indexes-from-T_ENTITIES_PARTNER-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-indexes">
+            
+        <dropIndex indexName="IDX_ab493d74d0ec3219b60a989675c63f7b" tableName="T_ENTITIES_PARTNER"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-indexes-from-T_ENTITIES_BANKACCOUNT-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-indexes">
+            
+        <dropIndex indexName="IDX_07d7bb0f63fe55708c693f27b48ba20f" tableName="T_ENTITIES_BANKACCOUNT"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-indexes-from-T_ENTITIES_DIVISION-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-indexes">
+            
+        <dropIndex indexName="IDX_e5ea628315c30d3f45b1a1196b79c9e0" tableName="T_ENTITIES_DIVISION"/>
+            
+        <dropIndex indexName="IDX_8388337599fc1ee28dddc459d065eabf" tableName="T_ENTITIES_DIVISION"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-indexes-from-T_ENTITIES_BANK-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-indexes">
+            
+        <dropIndex indexName="IDX_9951bfcfd05606204bcceb5d8bcfd2d3" tableName="T_ENTITIES_BANK"/>
+            
+        <dropIndex indexName="IDX_398cf1e423760e575ce8461413d36861" tableName="T_ENTITIES_BANK"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-indexes-from-T_ENTITIES_LEGALGROUP-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-indexes">
+            
+        <dropIndex indexName="IDX_65aea5a8c3b9a5fe3070b1e472f66eb8" tableName="T_ENTITIES_LEGALGROUP"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-indexes-from-T_ENTITIES_LEGALCATEGORY-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-indexes">
+            
+        <dropIndex indexName="IDX_900a23df78fa6c79df0c7e9eb35acffd" tableName="T_ENTITIES_LEGALCATEGORY"/>
+            
+        <dropIndex indexName="IDX_12e21e8b164cd8fdad892b691754dcba" tableName="T_ENTITIES_LEGALCATEGORY"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-indexes-from-T_ENTITIES_FINANCIALCATGORY-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-indexes">
+            
+        <dropIndex indexName="IDX_7acf211ebdb72e686fabbaba8bf232b1" tableName="T_ENTITIES_FINANCIALCATGORY"/>
+            
+        <dropIndex indexName="IDX_6af255af718c57c249ecac98da41749e" tableName="T_ENTITIES_FINANCIALCATGORY"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_EMPLOYEE-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_EMPLOYEE"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_CONTRACT-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_CONTRACT"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_COMPANY-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_COMPANY"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_CONTRACTTYPE-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_CONTRACTTYPE"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_PARTNER-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_PARTNER"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_VAT-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_VAT"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_CONTRACTLOG-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_CONTRACTLOG"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_POSITION-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_POSITION"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_BANKACCOUNT-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_BANKACCOUNT"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_COMMENT-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_COMMENT"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_STAGE-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_STAGE"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_INITIALIZER-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_INITIALIZER"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_CONTRACTSTAGE-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_CONTRACTSTAGE"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_DIVISION-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_DIVISION"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_ROLE-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_ROLE"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_BANK-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_BANK"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_WORKFLOW-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_WORKFLOW"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_WORKFLOWSTAGE-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_WORKFLOWSTAGE"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_LEGALGROUP-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_LEGALGROUP"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_LEGALCATEGORY-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_LEGALCATEGORY"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_FINANCIALCATGORY-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_FINANCIALCATGORY"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_CONTRACT_AE99-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_CONTRACT_AE99"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_REJECTINPUT-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_REJECTINPUT"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_UPLOADFILEINPUT-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_UPLOADFILEINPUT"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_ENTITIES_UPLDSIGNDFILNPUT-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_ENTITIES_UPLDSIGNDFILNPUT"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-not-null-constraints-from-T_EMPLOYEE_CREATECONTRACT-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-not-null-constraints">
+            
+        <dropNotNullConstraint columnName="TYPE" tableName="T_EMPLOYEE_CREATECONTRACT"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-foreign-keys-from-T_ENTITIES_CONTRACT-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-foreign-keys">
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_CONTRACT" constraintName="FK_ENTITIES_CONTRACT_SIGNEE"/>
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_CONTRACT" constraintName="FK_ENTITIES_CONTRACT_OFFICER"/>
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_CONTRACT" constraintName="FK_ENTITIES_CONTRACT_PARTNER"/>
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_CONTRACT" constraintName="FK_ENTITIES_CONTRACT_VAT"/>
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_CONTRACT" constraintName="FK_ENTITIES_CONTRACT_CONTRACTTYPE"/>
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_CONTRACT" constraintName="FK_ENTITIES_CONTRACT_CONTRACTOR"/>
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_CONTRACT" constraintName="FK_ENTITIES_CONTRACT_DIVISION"/>
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_CONTRACT" constraintName="FK_ENTITIES_CONTRACT_WORKFLOW"/>
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_CONTRACT" constraintName="FK_ENTITIES_CONTRACT_LASTAPPROVER"/>
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_CONTRACT" constraintName="FK_ENTITIES_CONTRACT_OPENSTAGE"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-foreign-keys-from-T_ENTITIES_COMPANY-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-foreign-keys">
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_COMPANY" constraintName="FK_ENTITIES_COMPANY_SIGNER"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-foreign-keys-from-T_ENTITIES_CONTRACTTYPE-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-foreign-keys">
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_CONTRACTTYPE" constraintName="FK_ENTITIES_CONTRACTTYPE_LEGALCATEGORY"/>
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_CONTRACTTYPE" constraintName="FK_ENTITIES_CONTRACTTYPE_FINANCIALCATGORY"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-foreign-keys-from-T_ENTITIES_PARTNER-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-foreign-keys">
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_PARTNER" constraintName="FK_ENTITIES_PARTNER_MAINBANKACCOUNT"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-foreign-keys-from-T_ENTITIES_CONTRACTLOG-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-foreign-keys">
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_CONTRACTLOG" constraintName="FK_INV_ENTITIES_CONTRACT_CONTRACTLOGS"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-foreign-keys-from-T_ENTITIES_POSITION-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-foreign-keys">
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_POSITION" constraintName="FK_ENTITIES_POSITION_ROLE"/>
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_POSITION" constraintName="FK_ENTITIES_POSITION_DIVISION"/>
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_POSITION" constraintName="FK_ENTITIES_POSITION_ASSIGNEE"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-foreign-keys-from-T_ENTITIES_BANKACCOUNT-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-foreign-keys">
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_BANKACCOUNT" constraintName="FK_ENTITIES_BANKACCOUNT_COMPANY"/>
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_BANKACCOUNT" constraintName="FK_ENTITIES_BANKACCOUNT_BANK"/>
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_BANKACCOUNT" constraintName="FK_INV_ENTITIES_COMPANY_BANKACCOUNTS"/>
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_BANKACCOUNT" constraintName="FK_INV_ENTITIES_PARTNER_BANKACCOUNTS"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-foreign-keys-from-T_ENTITIES_COMMENT-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-foreign-keys">
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_COMMENT" constraintName="FK_INV_ENTITIES_CONTRACT_COMMENTS"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-foreign-keys-from-T_ENTITIES_STAGE-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-foreign-keys">
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_STAGE" constraintName="FK_ENTITIES_STAGE_RESPONSIBLE"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-foreign-keys-from-T_ENTITIES_CONTRACTSTAGE-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-foreign-keys">
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_CONTRACTSTAGE" constraintName="FK_INV_ENTITIES_CONTRACT_STAGES"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-foreign-keys-from-T_ENTITIES_WORKFLOWSTAGE-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-foreign-keys">
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_WORKFLOWSTAGE" constraintName="FK_INV_ENTITIES_WORKFLOW_STAGES"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-foreign-keys-from-T_ENTITIES_LEGALCATEGORY-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-foreign-keys">
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_LEGALCATEGORY" constraintName="FK_ENTITIES_LEGALCATEGORY_GROUP"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-foreign-keys-from-T_ENTITIES_CONTRACT_AE99-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-foreign-keys">
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_CONTRACT_AE99" constraintName="FK_INV_ENTITIES_CONTRACT_CONTRACT_AE99"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-foreign-keys-from-T_EMPLOYEE_CREATECONTRACT-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-foreign-keys">
+            
+        <dropForeignKeyConstraint baseTableName="T_EMPLOYEE_CREATECONTRACT" constraintName="FK_EMPLOYEE_CREATECONTRACT_CONTRACTOR"/>
+            
+        <dropForeignKeyConstraint baseTableName="T_EMPLOYEE_CREATECONTRACT" constraintName="FK_EMPLOYEE_CREATECONTRACT_PARTNER"/>
+            
+        <dropForeignKeyConstraint baseTableName="T_EMPLOYEE_CREATECONTRACT" constraintName="FK_EMPLOYEE_CREATECONTRACT_WORKFLOW"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-foreign-keys-from-T_ENTITIS_COMPANY_TRUSTDSIGNDCMPNS_ENTITIS_EMPLOY_TRUSTDSIGNRS-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-foreign-keys">
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIS_COMPANY_TRUSTDSIGNDCMPNS_ENTITIS_EMPLOY_TRUSTDSIGNRS" constraintName="FK_ENTITIES_EMPLOYEE_TRUSTDSIGNDCMPNS"/>
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIS_COMPANY_TRUSTDSIGNDCMPNS_ENTITIS_EMPLOY_TRUSTDSIGNRS" constraintName="FK_ENTITIES_COMPANY_TRUSTEDSIGNERS"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-foreign-keys-from-T_ENTITIES_EMPLOYEE_EMPLOYEES_ENTITIES_POSITION_POSITIONS-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-foreign-keys">
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_EMPLOYEE_EMPLOYEES_ENTITIES_POSITION_POSITIONS" constraintName="FK_ENTITIES_EMPLOYEE_POSITIONS"/>
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIES_EMPLOYEE_EMPLOYEES_ENTITIES_POSITION_POSITIONS" constraintName="FK_ENTITIES_POSITION_EMPLOYEES"/>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" dbms="hsqldb" id="drop-foreign-keys-from-T_ENTITIS_CONTRACTSTG_OPNSTGS_ENTITIS_POSITION_RSPNSIBLPSITINS-1.0.0_1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b" logicalFilePath="drop-foreign-keys">
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIS_CONTRACTSTG_OPNSTGS_ENTITIS_POSITION_RSPNSIBLPSITINS" constraintName="FK_ENTITIES_POSITION_OPENSTAGES"/>
+            
+        <dropForeignKeyConstraint baseTableName="T_ENTITIS_CONTRACTSTG_OPNSTGS_ENTITIS_POSITION_RSPNSIBLPSITINS" constraintName="FK_ENTITIES_CONTRACTSTAGE_RESPNSIBLPSITINS"/>
+          
+    </changeSet>
+    
+</databaseChangeLog>

@@ -13,7 +13,7 @@ import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.SaveArguments.rdbm
 @Slf4j
 public class RdbmsModelStreamProvider {
 
-    static InputStream getStreamsFromRdbmsModel(RdbmsModel rdbmsModelModel) {
+    public static InputStream getStreamsFromRdbmsModel(RdbmsModel rdbmsModelModel) {
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
         try {
             rdbmsModelModel.saveRdbmsModel(rdbmsSaveArgumentsBuilder()
