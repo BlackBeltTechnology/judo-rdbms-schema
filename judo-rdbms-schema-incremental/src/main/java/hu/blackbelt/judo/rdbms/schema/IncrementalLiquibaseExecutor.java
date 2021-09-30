@@ -111,7 +111,7 @@ public class IncrementalLiquibaseExecutor {
                 .resourceSet(rdbmsModel.getResourceSet())
                 .build();
         String modelVersion = rdbmsModelResourceSupport.getStreamOfRdbmsRdbmsModel().findFirst().get().getVersion();
-        
+
         RdbmsModel ret = RdbmsModel.buildRdbmsModel()
                 .name(name)
                 .resourceSet(rdbmsModel.getResourceSet())
