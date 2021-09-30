@@ -187,7 +187,6 @@
             <version>${judo-tatami-core-version}</version>
             <scope>compile</scope>
         </dependency>
-        createIncrementalOperationModel.etl
         <dependency>
             <groupId>hu.blackbelt.judo.tatami</groupId>
             <artifactId>judo-tatami-rdbms2liquibase</artifactId>

@@ -36,6 +36,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class SchemaCliHsqldbIncrementalTest {
     public static final String TARGET_TEST_CLASSES = "target/test-classes";
+    public static final String MODEL_NAME = "TestUpdateAction";
+    public static final String BASE_VERSION = "1.0.0";
+    public static final String UPDATE_VERSION = "1.0.1-eaac34784fdb39e0ea9a84d0d317a80a0094c877";
 
     private Server server;
     int port = 0;
@@ -80,11 +83,8 @@ public class SchemaCliHsqldbIncrementalTest {
         config.addDataSourceProperty("prepStmtCacheSize", "250");
         config.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
 
-//        DataSource dataSource =  new DriverManagerDataSource("jdbc:hsqldb:" + "hsql://" +
-//                "localhost" + ":" + Integer.toString(port) + "/" + databaseName, "sa", "");
 
         dataSource = new HikariDataSource(config);
-
         database = getDatabase(dataSource);
         database.getConnection().setAutoCommit(false);
         modelStoreRepository = new ModelStoreRepository(dataSource, JUDO_MODEL_VERSIONS);
@@ -92,22 +92,18 @@ public class SchemaCliHsqldbIncrementalTest {
                 new ClassLoaderResourceAccessor(this.getClass().getClassLoader()), database);
         ImmutableMap.of("table-name", JUDO_MODEL_VERSIONS).entrySet().stream().forEach(e ->
                 store.setChangeLogParameter(e.getKey(), e.getValue()));
-
         store.update((String) null);
 
 
-        //
-        RdbmsModel rdbmsModel = loadRdbms("test", new FileInputStream(new File(TARGET_TEST_CLASSES,
-                "1_0_0_to_1_0_1-5df84b3b91cbb73db7b580756b3b622bf463c26b/test-rdbms_1.0.0_hsqldb.model")));
-
+        RdbmsModel rdbmsModel = loadRdbms(MODEL_NAME, new FileInputStream(new File(TARGET_TEST_CLASSES,
+                (BASE_VERSION + "_to_" + UPDATE_VERSION).replaceAll("\\.", "_") +
+                        "/" + MODEL_NAME + "-rdbms_" + BASE_VERSION + "_hsqldb.model")));
         liquibase = getLiquibaseFromModel(rdbmsModel,
                 "hsqldb",
                 database);
-
         executeLiquibase("initial",
                 liquibase,
                 database);
-
         modelStoreRepository.addVersion(
                 ModelVersion.buildVersion()
                         .modelName(rdbmsModel.getName())
@@ -118,8 +114,6 @@ public class SchemaCliHsqldbIncrementalTest {
                                 .build())
                         .build()
         );
-
-
     }
 
     @AfterEach
@@ -131,42 +125,32 @@ public class SchemaCliHsqldbIncrementalTest {
 
     @Test
     void testHsqldbFromLocalDirectory() throws SQLException, RdbmsModel.RdbmsValidationException, IOException, LiquibaseException, LiquibaseModel.LiquibaseValidationException {
-
         String[] args = new String[] {
-                "--modelName","test",
-                "--baseVersion", "1.0.0",
-                "--updateVersion", "1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b",
+                "--modelName", MODEL_NAME,
+                "--baseVersion", BASE_VERSION,
+                "--updateVersion", UPDATE_VERSION,
                 "--directory", new File(TARGET_TEST_CLASSES).getAbsolutePath(),
                 "--dbType", "hsqldb",
                 "--dbHost", "localhost",
                 "--dbPort", Integer.toString(port),
                 "--dbName", databaseName
         };
-
         IncrementalSchemeCliParameters params = CliFactory.parseArguments(IncrementalSchemeCliParameters.class, args);
-
         IncrementalSchemaCli.execute(params, dataSource);
-
     }
-
 
     @Test
     void testHsqldbFromClassLoader() throws SQLException, RdbmsModel.RdbmsValidationException, IOException, LiquibaseException, LiquibaseModel.LiquibaseValidationException {
-
         String[] args = new String[] {
-                "--modelName","test",
-                "--baseVersion", "1.0.0",
-                "--updateVersion", "1.0.1-5df84b3b91cbb73db7b580756b3b622bf463c26b",
+                "--modelName", MODEL_NAME,
+                "--baseVersion", BASE_VERSION,
+                "--updateVersion", UPDATE_VERSION,
                 "--dbType", "hsqldb",
                 "--dbHost", "localhost",
                 "--dbPort", Integer.toString(port),
                 "--dbName", databaseName
         };
-
         IncrementalSchemeCliParameters params = CliFactory.parseArguments(IncrementalSchemeCliParameters.class, args);
-
         IncrementalSchemaCli.execute(params, dataSource);
-
     }
-
 }

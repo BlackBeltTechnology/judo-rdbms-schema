@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<features name="judo-platform-${project.version}"
+    xmlns="http://karaf.apache.org/xmlns/features/v1.5.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://karaf.apache.org/xmlns/features/v1.5.0 http://karaf.apache.org/xmlns/features/v1.5.0">
+
+    <repository>mvn:hu.blackbelt.judo.platform/judo-platform-karaf-features/${judo-platform-version}/xml/features</repository>
+    <repository>mvn:hu.blackbelt.judo.platform/judo-platform-karaf-features/${judo-platform-version}/xml/features-sdk</repository>
+    <repository>mvn:hu.blackbelt/osgi-asciidoc-converter-karaf-features/1.0.0.20210918_223303_9548d5d_develop/xml/features</repository>
+    <repository>mvn:hu.blackbelt.karaf.features/jxls-features/${osgi-jxls-version}/xml/features</repository>
+
+    <feature name="testupdateaction-backend-judo-platform-prototype" version="${project.version}" description="JUDO Platform - testupdateaction-backend" install="false">
+        <feature dependency="true" prerequisite="true">wrap</feature>
+
+        <feature>war</feature>
+        <feature>pax-cdi-weld</feature>
+        <feature>judo-platform-default-sdk</feature>
+
+        <!-- For Excel -->
+        <feature>jxls</feature>
+        <feature>tika</feature>
+        <feature>asciidoc-converter</feature>
+        <bundle>mvn:org.json/json/20170516</bundle>
+        <bundle>mvn:org.apache.sling/org.apache.sling.commons.johnzon/1.1.2</bundle>
+        <bundle>mvn:org.apache.sling/org.apache.sling.commons.mime/2.2.2</bundle>
+        <bundle>mvn:org.apache.sling/org.apache.sling.commons.osgi/2.4.2</bundle>
+
+        <bundle>mvn:hu.blackbelt.judo.tatami.itests/testupdateaction-backend-model/${project.version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.tatami.itests/testupdateaction-backend-model/${project.version}/jar/sdk</bundle>
+        <bundle>mvn:hu.blackbelt.judo.tatami.itests/testupdateaction-backend-model/${project.version}/jar/sdk-internal</bundle>
+        <bundle>mvn:hu.blackbelt.judo.tatami.itests/testupdateaction-backend-model/${project.version}/jar/script2operation</bundle>
+        <bundle>mvn:hu.blackbelt.judo.tatami.itests/testupdateaction-backend-model/${project.version}/jar/jaxrsapi</bundle>
+
+        <bundle>mvn:hu.blackbelt.judo.tatami.itests/testupdateaction-backend-app/${project.version}</bundle>
+
+    </feature>
+
+</features>

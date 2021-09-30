@@ -1,0 +1,12 @@
+java -jar ./judo-rdbms-schema-cli/target/judo-perisstence-rdbms-schema-cli-1.0.0-SNAPSHOT.jar \
+--dbName judo \
+--dbType postgresql \
+--modelName TestUpdateAction \
+--baseVersion 1.0.0 \
+--updateVersion 1.0.1-516266452b093fc6e8a02312f7fe897f2dc99865 \
+--dbHost localhost \
+--dbPort 5432 \
+--dbName judo \
+--dbUser judo \
+--dbPassword judo \
+--directory /Project/judo-ng/runtime/judo-rdbms-schema/judo-rdbms-schema-cli/src/test/resources/

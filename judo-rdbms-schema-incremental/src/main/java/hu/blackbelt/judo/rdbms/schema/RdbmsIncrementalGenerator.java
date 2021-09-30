@@ -209,8 +209,7 @@ public class RdbmsIncrementalGenerator {
 
         incrementalModel = buildRdbmsModel()
                 .name(baseModel.getName() + "_incremental")
-                .version((baseModel.getVersion() + "_to_" + updatedModel.getVersion())
-                        .replaceAll("\\.", "_")).build();
+                .version(baseModel.getVersion() + "_to_" + updatedModel.getVersion()).build();
 
         transformRdbmsIncrementalModel(cloneRdbms(baseModel, null),
                 cloneRdbms(updatedModel, null),
@@ -308,7 +307,7 @@ public class RdbmsIncrementalGenerator {
     }
 
     public File getSaveDirectory(File target) throws IOException {
-        return new File(target, baseVersion.toString() + "_to_" + updatedVersion.toString());
+        return new File(target, (baseVersion.toString() + "_to_" + updatedVersion.toString()).replaceAll("\\.", "_"));
     }
 
 
@@ -437,7 +436,7 @@ public class RdbmsIncrementalGenerator {
     public void executeIncremental(ResourceAccessor resourceAccessor, DataSource dataSource) throws SQLException,
             RdbmsModel.RdbmsValidationException, IOException, LiquibaseException, URISyntaxException {
 
-        IncrementalLiquibaseExecutor.executeIncremental(baseModel, resourceAccessor, dataSource, dialect,
+        IncrementalLiquibaseExecutor.executeIncremental(baseModel, updatedModel, resourceAccessor, dataSource, dialect,
                 baseVersion, updatedVersion, aggregated, dropBackupModel);
     }
 }

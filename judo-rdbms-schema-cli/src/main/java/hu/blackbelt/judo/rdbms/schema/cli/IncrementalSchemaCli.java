@@ -60,6 +60,8 @@ public final class IncrementalSchemaCli {
         Attribute[] DECORATOR = new Attribute[]{RED_TEXT(), YELLOW_BACK(), BOLD()};
 
         String baseModelPath = params.modelName() + "-rdbms_" + baseVersion.toString() + "_" + params.dbType() + ".model";
+        String updatedModelPath = params.modelName() + "-rdbms_" + updateVersion.toString() + "_" + params.dbType() + ".model";
+
         String aggregatedIncrementalLiquibaseModelPath =
                 "00_" + params.modelName() + "_incremental_" + params.dbType() + ".changeset.xml";
         String dropBackupLiquibaseModelPath =
@@ -68,13 +70,18 @@ public final class IncrementalSchemaCli {
         log.info("\n" +
                 colorize("=========================================================================", DECORATOR) + "\n" +
                 colorize("Version path: ", VERSION_LAVBEL_COLOR) + colorize(versionPath, VERSION_VALUE) + "\n" +
-                colorize("Base model path: ", VERSION_LAVBEL_COLOR) + colorize(baseModelPath, VERSION_VALUE) + "\n" +
+                colorize("Base RDBMS model path: ", VERSION_LAVBEL_COLOR) + colorize(baseModelPath, VERSION_VALUE) + "\n" +
+                colorize("Updated RDBMS model path: ", VERSION_LAVBEL_COLOR) + colorize(updatedModelPath, VERSION_VALUE) + "\n" +
                 colorize("Aggregated Incremental Liquibase Model Path: ", VERSION_LAVBEL_COLOR) + colorize(aggregatedIncrementalLiquibaseModelPath, VERSION_VALUE) + "\n" +
                 colorize("Drop Backup Liquibase Model Path: ", VERSION_LAVBEL_COLOR) + colorize(dropBackupLiquibaseModelPath, VERSION_VALUE) + "\n" +
                 colorize("=========================================================================", DECORATOR) + "\n");
 
         InputStream baseModelStream = Optional.ofNullable(resourceAccessor.openStream(null, baseModelPath))
                 .orElseThrow(() -> new IllegalStateException("Could not open: " + baseModelPath));
+
+        InputStream updatedModelStream = Optional.ofNullable(resourceAccessor.openStream(null, updatedModelPath))
+                .orElseThrow(() -> new IllegalStateException("Could not open: " + updatedModelPath));
+
         InputStream aggregatedIncrementalLiquibaseModelStream = Optional.ofNullable(resourceAccessor.openStream(null,
                 aggregatedIncrementalLiquibaseModelPath))
                 .orElseThrow(() -> new IllegalStateException("Could not open: " + aggregatedIncrementalLiquibaseModelPath));
@@ -83,14 +90,16 @@ public final class IncrementalSchemaCli {
                 .orElseThrow(() -> new IllegalStateException("Could not open: " + dropBackupLiquibaseModelPath));
 
         RdbmsModel rdbmsModel = loadRdbms(params.modelName(), baseModelStream);
+        RdbmsModel updatedModel = loadRdbms(params.modelName(), updatedModelStream);
+
         LiquibaseModel liquibaseModel = loadLiquibaseModel(liquibaseLoadArgumentsBuilder()
-                .name("00_test_incremental")
+                .name("00_" + rdbmsModel.getName() + "_incremental")
                 .inputStream(aggregatedIncrementalLiquibaseModelStream));
         LiquibaseModel dropBackupTablesLiquibaseModel = loadLiquibaseModel(liquibaseLoadArgumentsBuilder()
                 .name("08_dropBackup")
                 .inputStream(dropBackupLiquibaseModelStream));
 
-        IncrementalLiquibaseExecutor.executeIncremental(rdbmsModel, resourceAccessor,
+        IncrementalLiquibaseExecutor.executeIncremental(rdbmsModel, updatedModel, resourceAccessor,
                 dataSource, params.dbType(), baseVersion, updateVersion, liquibaseModel, dropBackupTablesLiquibaseModel);
 
     }

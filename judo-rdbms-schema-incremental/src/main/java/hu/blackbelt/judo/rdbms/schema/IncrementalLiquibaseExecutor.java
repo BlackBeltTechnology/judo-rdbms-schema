@@ -4,6 +4,7 @@ import com.diogonunes.jcolor.Attribute;
 import com.vdurmont.semver4j.Semver;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
+import hu.blackbelt.judo.meta.rdbms.support.RdbmsModelResourceSupport;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelStoreRepository;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase;
@@ -106,7 +107,18 @@ public class IncrementalLiquibaseExecutor {
                 .name(name)
                 .build());
 
-        return rdbmsModel;
+        RdbmsModelResourceSupport rdbmsModelResourceSupport = RdbmsModelResourceSupport.rdbmsModelResourceSupportBuilder()
+                .resourceSet(rdbmsModel.getResourceSet())
+                .build();
+        String modelVersion = rdbmsModelResourceSupport.getStreamOfRdbmsRdbmsModel().findFirst().get().getVersion();
+        
+        RdbmsModel ret = RdbmsModel.buildRdbmsModel()
+                .name(name)
+                .resourceSet(rdbmsModel.getResourceSet())
+                .version(modelVersion)
+                .build();
+
+        return ret;
     }
 
     public static String getLiquibaseFileName(final LiquibaseModel liquibaseModel, String dialect) {
@@ -137,46 +149,61 @@ public class IncrementalLiquibaseExecutor {
         return rdbmsModel;
     }
 
-    public static void executeIncremental(RdbmsModel baseModel, ResourceAccessor resourceAccessor,
+    public static void addNewModelVersion(RdbmsModel rdbmsModel, DataSource dataSource) {
+        ModelStoreRepository modelStoreRepository = new ModelStoreRepository(dataSource, JUDO_MODEL_VERSIONS);
+        modelStoreRepository.addVersion(
+                ModelVersion.buildVersion()
+                        .modelName(rdbmsModel.getName())
+                        .version(rdbmsModel.getVersion())
+                        .addEntry(ModelVersion.ModelEntry.buildEntry()
+                                .modelType(RDBMS_MODEL_TYPE)
+                                .data(RdbmsModelStreamProvider.getStreamsFromRdbmsModel(rdbmsModel))
+                                .build())
+                        .build()
+        );
+    }
+
+    public static void executeIncremental(RdbmsModel baseModel, RdbmsModel updatedModel, ResourceAccessor resourceAccessor,
                                           DataSource dataSource, String dialect, Semver baseVersion, Semver updatedVersion,
                                           LiquibaseModel executedModel, LiquibaseModel dropBackupModel) throws SQLException,
             RdbmsModel.RdbmsValidationException, IOException, LiquibaseException {
 
-        ModelVersion modelVersion = getCurrentRdbmsModelVersion(baseModel.getName(), dataSource);
-        RdbmsModel databaseModel = getRdbmsModelFromModelVersion(modelVersion);
+        synchronized (dataSource) {
 
-        Attribute[] VERSION_LAVBEL_COLOR = new Attribute[]{BRIGHT_BLUE_TEXT(), NONE(), BOLD()};
-        Attribute[] VERSION_VALUE = new Attribute[]{RED_TEXT(), NONE(), NONE()};
-        Attribute[] DECORATOR = new Attribute[]{RED_TEXT(), YELLOW_BACK(), BOLD()};
+            try (Connection connection = dataSource.getConnection()) {
 
-        StringBuilder report = new StringBuilder();
-        if (!isRdbmsModelIdentical(databaseModel, baseModel, dialect, report)) {
-            throw new IllegalStateException("Model in DataBase not compatible with the Incremental's base model: \n" + colorize(report.toString(), VERSION_VALUE));
-        }
+                ModelVersion modelVersion = getCurrentRdbmsModelVersion(baseModel.getName(), dataSource);
+                RdbmsModel databaseModel = getRdbmsModelFromModelVersion(modelVersion);
+                Attribute[] VERSION_LAVBEL_COLOR = new Attribute[]{BRIGHT_BLUE_TEXT(), NONE(), BOLD()};
+                Attribute[] VERSION_VALUE = new Attribute[]{RED_TEXT(), NONE(), NONE()};
+                Attribute[] DECORATOR = new Attribute[]{RED_TEXT(), YELLOW_BACK(), BOLD()};
 
-        log.info("\n" +
-                colorize("=========================================================================", DECORATOR) + "\n" +
-                colorize("Version in database: ", VERSION_LAVBEL_COLOR) + colorize(modelVersion.getVersion(), VERSION_VALUE) + "\n" +
-                colorize("Base model version: ", VERSION_LAVBEL_COLOR) + colorize(baseVersion.toString(), VERSION_VALUE) + "\n" +
-                colorize("Update model version: ", VERSION_LAVBEL_COLOR) + colorize(updatedVersion.toString(), VERSION_VALUE) + "\n" +
-                colorize("=========================================================================", DECORATOR) + "\n");
+                StringBuilder report = new StringBuilder();
+                if (!isRdbmsModelIdentical(databaseModel, baseModel, dialect, report)) {
+                    throw new IllegalStateException("Model in DataBase not compatible with the Incremental's base model: \n" + colorize(report.toString(), VERSION_VALUE));
+                }
 
-        try (Connection connection = dataSource.getConnection()) {
+                log.info("\n" +
+                        colorize("=========================================================================", DECORATOR) + "\n" +
+                        colorize("Version in database: ", VERSION_LAVBEL_COLOR) + colorize(modelVersion.getVersion(), VERSION_VALUE) + "\n" +
+                        colorize("Base model version: ", VERSION_LAVBEL_COLOR) + colorize(baseVersion.toString(), VERSION_VALUE) + "\n" +
+                        colorize("Update model version: ", VERSION_LAVBEL_COLOR) + colorize(updatedVersion.toString(), VERSION_VALUE) + "\n" +
+                        colorize("=========================================================================", DECORATOR) + "\n");
 
-            JdbcConnection jdbcConnection = new JdbcConnection(connection);
-            Database database = DatabaseFactory.getInstance().findCorrectDatabaseImplementation(jdbcConnection);
-            database.setConnection(jdbcConnection);
+                JdbcConnection jdbcConnection = new JdbcConnection(connection);
+                Database database = DatabaseFactory.getInstance().findCorrectDatabaseImplementation(jdbcConnection);
+                database.setConnection(jdbcConnection);
 
-            Liquibase liquibase = new Liquibase(getLiquibaseFileName(executedModel, dialect), resourceAccessor, database);
-            log.info("Executing liquibase: " + baseModel.getName());
-            synchronized (dataSource) {
+                Liquibase liquibase = new Liquibase(getLiquibaseFileName(executedModel, dialect), resourceAccessor, database);
+                log.info("Executing liquibase: " + baseModel.getName());
                 liquibase.update((String) null);
-            }
 
-            Liquibase dropBackup = new Liquibase(getLiquibaseFileName(dropBackupModel, dialect), resourceAccessor, database);
-            log.info("Executing liquibase: " + baseModel.getName());
-            synchronized (dataSource) {
+                Liquibase dropBackup = new Liquibase(getLiquibaseFileName(dropBackupModel, dialect), resourceAccessor, database);
+                log.info("Executing liquibase: " + baseModel.getName());
                 dropBackup.update((String) null);
+
+                addNewModelVersion(updatedModel, dataSource);
+
             }
         }
     }

@@ -21,13 +21,18 @@ import static org.junit.jupiter.api.Assertions.*;
 @Slf4j
 public class IncrementalIdenticalTest extends AbstractIncrementalTest {
 
+    public static final String MODEL_NAME = "TestUpdateAction";
+    public static final String INITIAL_RDBMS = "initial-rdbms_";
+    public static final String MODEL = ".model";
+    public static final String IDENTICAL = "identical";
+
     @Test
     void testIdentical(final RdbmsDatasourceFixture datasourceFixture) throws Exception {
-        RdbmsModel rdbmsModel = loadRdbms("test",
-                new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
+        RdbmsModel rdbmsModel = loadRdbms(MODEL_NAME,
+                new FileInputStream(new File(TARGET_TEST_CLASSES, INITIAL_RDBMS + datasourceFixture.getDialect() + MODEL)));
 
-        RdbmsModel newRdbmsModel = loadRdbms("test",
-                new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
+        RdbmsModel newRdbmsModel = loadRdbms(MODEL_NAME,
+                new FileInputStream(new File(TARGET_TEST_CLASSES, INITIAL_RDBMS + datasourceFixture.getDialect() + MODEL)));
 
 
         StringBuilder report = new StringBuilder();
@@ -40,11 +45,11 @@ public class IncrementalIdenticalTest extends AbstractIncrementalTest {
 
     @Test
     void testIdenticalIncremental(final RdbmsDatasourceFixture datasourceFixture) throws Exception {
-        RdbmsModel rdbmsModel = loadRdbms("test",
-                new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
+        RdbmsModel rdbmsModel = loadRdbms(MODEL_NAME,
+                new FileInputStream(new File(TARGET_TEST_CLASSES, INITIAL_RDBMS + datasourceFixture.getDialect() + MODEL)));
 
-        RdbmsModel newRdbmsModel = loadRdbms("test",
-                new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
+        RdbmsModel newRdbmsModel = loadRdbms(MODEL_NAME,
+                new FileInputStream(new File(TARGET_TEST_CLASSES, INITIAL_RDBMS + datasourceFixture.getDialect() + MODEL)));
 
         RdbmsIncrementalGenerator rdbmsIncrementalGenerator =
                 RdbmsIncrementalGenerator.createRdbmsIncrementalExecutionContext(RdbmsIncrementalGenerator.RdbmsIncrementalExecutionContextParameter.builder()
@@ -54,7 +59,7 @@ public class IncrementalIdenticalTest extends AbstractIncrementalTest {
                         .dialect(datasourceFixture.getDialect())
                 );
 
-        File saveDirectory = rdbmsIncrementalGenerator.getSaveDirectory(new File(TARGET_TEST_CLASSES, "identical"));
+        File saveDirectory = rdbmsIncrementalGenerator.getSaveDirectory(new File(TARGET_TEST_CLASSES, IDENTICAL));
 
         rdbmsIncrementalGenerator.save(saveDirectory);
 

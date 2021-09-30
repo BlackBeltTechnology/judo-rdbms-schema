@@ -21,13 +21,19 @@ import static org.junit.jupiter.api.Assertions.*;
 @Slf4j
 public class IncrementalApplyableTest  extends AbstractIncrementalTest {
 
+    public static final String MODEL_NAME = "TestUpdateAction";
+    public static final String INITIAL_RDBMS = "initial-rdbms_";
+    public static final String APPLYABLE_RDBMS = "applyable-rdbms_";
+    public static final String MODEL = ".model";
+    public static final String APPLYABLE = "applyable";
+
     @Test
     void testIdentical(final RdbmsDatasourceFixture datasourceFixture) throws Exception {
-        RdbmsModel rdbmsModel = loadRdbms("test",
-                new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
+        RdbmsModel rdbmsModel = loadRdbms(MODEL_NAME,
+                new FileInputStream(new File(TARGET_TEST_CLASSES, INITIAL_RDBMS + datasourceFixture.getDialect() + MODEL)));
 
-        RdbmsModel newRdbmsModel = loadRdbms("test",
-                new FileInputStream(new File(TARGET_TEST_CLASSES, "auto_applyable.model")));
+        RdbmsModel newRdbmsModel = loadRdbms(MODEL_NAME,
+                new FileInputStream(new File(TARGET_TEST_CLASSES, APPLYABLE_RDBMS + datasourceFixture.getDialect() + MODEL)));
 
         StringBuilder report = new StringBuilder();
         assertFalse(isRdbmsModelIdentical(rdbmsModel,
@@ -39,11 +45,11 @@ public class IncrementalApplyableTest  extends AbstractIncrementalTest {
 
     @Test
     void testApplayable(final RdbmsDatasourceFixture datasourceFixture) throws Exception {
-        RdbmsModel rdbmsModel = loadRdbms("test",
-                new FileInputStream(new File(TARGET_TEST_CLASSES, "initial_rdbms.model")));
+        RdbmsModel rdbmsModel = loadRdbms(MODEL_NAME,
+                new FileInputStream(new File(TARGET_TEST_CLASSES, INITIAL_RDBMS + datasourceFixture.getDialect() + MODEL)));
 
-        RdbmsModel newRdbmsModel = loadRdbms("test",
-                new FileInputStream(new File(TARGET_TEST_CLASSES, "auto_applyable.model")));
+        RdbmsModel newRdbmsModel = loadRdbms(MODEL_NAME,
+                new FileInputStream(new File(TARGET_TEST_CLASSES, APPLYABLE_RDBMS + datasourceFixture.getDialect() + MODEL)));
 
         RdbmsIncrementalGenerator rdbmsIncrementalGenerator =
                 RdbmsIncrementalGenerator.createRdbmsIncrementalExecutionContext(RdbmsIncrementalGenerator.RdbmsIncrementalExecutionContextParameter.builder()
@@ -53,7 +59,7 @@ public class IncrementalApplyableTest  extends AbstractIncrementalTest {
                         .dialect(datasourceFixture.getDialect())
                 );
 
-        File saveDirectory = rdbmsIncrementalGenerator.getSaveDirectory(new File(TARGET_TEST_CLASSES, "applyable"));
+        File saveDirectory = rdbmsIncrementalGenerator.getSaveDirectory(new File(TARGET_TEST_CLASSES, APPLYABLE));
 
         rdbmsIncrementalGenerator.save(saveDirectory);
 
