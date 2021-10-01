@@ -2,7 +2,7 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>hu.blackbelt.judo.tatami.itests</groupId>
+        <groupId>hu.blackbelt.judo.rdbms.schema</groupId>
         <artifactId>testupdateaction-backend</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
@@ -81,8 +81,7 @@
                                     <goal>default-workflow</goal>
                                 </goals>
                                 <configuration>
-                                    <esm>mvn:${project.groupId}:${model-artifactId}:${model-version}!model/${model-name}.model</esm>
-                                    <psm>mvn:${project.groupId}:${model-artifactId}:${model-version}!model/${model-name}-psm.model</psm>
+                                    <esm>${basedir}/${model-name}.model</esm>
                                     <modelName>${model-name}</modelName>
                                     <destination>${project.basedir}/models</destination>
                                     <dialectList>${dialectList}</dialectList>

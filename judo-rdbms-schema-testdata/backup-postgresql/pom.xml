@@ -1,0 +1,40 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>hu.blackbelt</groupId>
+    <artifactId>judo-rdbms-schema-export</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.liquibase</groupId>
+                <artifactId>liquibase-maven-plugin</artifactId>
+                <version>4.5.0</version>
+
+                <executions>
+                    <execution>
+                        <id>export-postgresql</id>
+                        <phase>compile</phase>
+                        <goals>
+                            <goal>generateChangeLog</goal>
+                        </goals>
+                        <configuration>
+                            <propertyFile>liquibase.properties</propertyFile>
+                            <changeLogFile>initial_data.changelog.xml</changeLogFile>
+                            <outputChangeLogFile>initial_data.changelog.xml</outputChangeLogFile>
+                            <diffTypes>tables,views,columns,indexes,foreignkeys,primarykeys,uniqueconstraints,data</diffTypes>
+                            <dataDir>data</dataDir>
+                        </configuration>        
+                    </execution>
+                </executions>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.postgresql</groupId>
+                        <artifactId>postgresql</artifactId>
+                        <version>42.2.24</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+        </plugins>
+    </build>
+</project>
