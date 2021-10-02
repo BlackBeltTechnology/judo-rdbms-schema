@@ -27,11 +27,6 @@
                             org.springframework.jdbc*;version="[4,6)",
                             *
                         </Import-Package>
-                        <Embed-Dependency>
-                            throwing-function,
-                            semver4j,
-                            JColor
-                        </Embed-Dependency>
                     </instructions>
                 </configuration>
             </plugin>

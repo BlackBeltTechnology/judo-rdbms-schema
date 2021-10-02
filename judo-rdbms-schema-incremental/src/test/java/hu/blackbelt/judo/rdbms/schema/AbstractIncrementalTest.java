@@ -1,6 +1,7 @@
 package hu.blackbelt.judo.rdbms.schema;
 
 import com.google.common.collect.ImmutableMap;
+import com.vdurmont.semver4j.Semver;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelStoreRepository;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
@@ -61,11 +62,11 @@ public abstract class AbstractIncrementalTest {
         }
     }
 
-    @AfterAll
-    public static void killDb(final RdbmsDatasourceFixture datasourceFixture) throws Exception {
-        datasourceFixture.dropSchema();
-        datasourceFixture.teardownDatasource();
-    }
+//    @AfterAll
+//    public static void killDb(final RdbmsDatasourceFixture datasourceFixture) throws Exception {
+//        datasourceFixture.dropSchema();
+//        datasourceFixture.teardownDatasource();
+//    }
 
     protected void executeInitState(final RdbmsDatasourceFixture datasourceFixture, RdbmsModel rdbmsModel) throws SQLException, LiquibaseException {
         liquibase = getLiquibaseFromModel(rdbmsModel,
@@ -79,7 +80,7 @@ public abstract class AbstractIncrementalTest {
         modelStoreRepository.addVersion(
                 ModelVersion.buildVersion()
                         .modelName(rdbmsModel.getName())
-                        .version(rdbmsModel.getVersion())
+                        .version(new Semver(rdbmsModel.getVersion()))
                         .addEntry(ModelVersion.ModelEntry.buildEntry()
                                 .modelType(RDBMS_MODEL_TYPE)
                                 .data(RdbmsModelStreamProvider.getStreamsFromRdbmsModel(rdbmsModel))

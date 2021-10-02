@@ -47,7 +47,7 @@ public class ModelStoreInsertPreparedStatementCallback extends AbstractLobCreati
     protected void setValues(PreparedStatement ps, LobCreator lobCreator) throws SQLException, DataAccessException {
         ps.setString(1, version.getModelName());
         ps.setString(2, entry.getModelType());
-        ps.setString(3, version.getVersion());
+        ps.setString(3, version.getVersion().getValue());
         ps.setLong(4, entry.getSize());
         ps.setTimestamp(5, version.getCreateTime());
         lobCreator.setBlobAsBinaryStream(ps, 6, entry.getData(), (int) entry.getSize());

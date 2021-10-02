@@ -1,10 +1,12 @@
 package hu.blackbelt.judo.rdbms.schema.modelstore;
 
+import com.vdurmont.semver4j.Semver;
 import lombok.*;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.sql.Timestamp;
+import java.text.SimpleDateFormat;
 import java.util.Collection;
 import java.util.Date;
 
@@ -15,7 +17,8 @@ public final class ModelVersion {
     private String modelName;
 
     @Getter @Builder.Default
-    private String version = Long.toString(System.currentTimeMillis());
+    private Semver version =
+            new Semver("1.0.0." + new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()));
 
     @Getter @Builder.Default
     private Timestamp createTime = new Timestamp(new Date().getTime());

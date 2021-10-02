@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import net.ttddyy.dsproxy.listener.logging.DefaultQueryLogEntryCreator;
 import net.ttddyy.dsproxy.listener.logging.SLF4JQueryLoggingListener;
 import net.ttddyy.dsproxy.support.ProxyDataSourceBuilder;
+import org.hsqldb.Server;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.function.Executable;
 import org.testcontainers.containers.JdbcDatabaseContainer;
@@ -16,6 +17,9 @@ import org.testcontainers.containers.PostgreSQLContainer;
 
 import javax.sql.DataSource;
 import javax.transaction.*;
+import java.io.File;
+import java.io.IOException;
+import java.net.ServerSocket;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -23,8 +27,14 @@ import java.time.Duration;
 import java.util.UUID;
 import java.util.function.Supplier;
 
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.greaterThan;
+import static org.hamcrest.Matchers.notNullValue;
+import static org.junit.jupiter.api.Assertions.fail;
+
 @Slf4j
 public class RdbmsDatasourceFixture {
+    public static final String TARGET_TEST_CLASSES = "target/test-classes";
 
     public static final String CONTAINER_NONE = "none";
     public static final String CONTAINER_POSTGRESQL = "postgresql";
@@ -46,7 +56,17 @@ public class RdbmsDatasourceFixture {
     @Getter
     TransactionManager transactionManager;
 
+    @Getter
+    String jdbcUrl;
+
+    @Getter
+    String userName;
+
+    @Getter
+    String password;
+
     public JdbcDatabaseContainer sqlContainer;
+    private Server server = null;
 
     public void setupDatasource() {
         if (dialect.equals(DIALECT_POSTGRESQL)) {
@@ -64,17 +84,18 @@ public class RdbmsDatasourceFixture {
         if (sqlContainer != null && sqlContainer.isRunning()) {
             sqlContainer.stop();
         }
+        if (server != null && !server.isNotRunning()) {
+            server.stop();
+        }
     }
 
     public void dropSchema() {
         try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
             if (dialect.equals(DIALECT_POSTGRESQL)) {
-                statement.execute("SELECT\n" +
-                        "  'DROP TABLE IF EXISTS \"' || tablename || '\" CASCADE;' \n" +
-                        "from\n" +
-                        "  pg_tables WHERE schemaname = 'public';");
+                statement.execute("select 'drop table \"' || tablename || '\" cascade;' from pg_tables;");
             } else if (dialect.equals(DIALECT_HSQLDB)) {
-                statement.execute("DROP SCHEMA PUBLIC CASCADE");
+                statement.execute("TRUNCATE SCHEMA PUBLIC RESTART IDENTITY AND COMMIT NO CHECK");
+                //statement.execute("DROP SCHEMA PUBLIC CASCADE");
             }
         } catch (SQLException throwables) {
             throw new RuntimeException("Could not drop schema", throwables);
@@ -95,19 +116,54 @@ public class RdbmsDatasourceFixture {
         ds.setLocalTransactionMode(true);
         ds.setUniqueResourceName("db" + UUID.randomUUID());
 
-
         if (dialect.equals(DIALECT_HSQLDB)) {
+            String databaseName;
+            int port = 0;
+            try (ServerSocket serverSocket = new ServerSocket(0)) {
+                assertThat(serverSocket, notNullValue());
+                assertThat(serverSocket.getLocalPort(), greaterThan(0));
+                port = serverSocket.getLocalPort();
+            } catch (IOException e) {
+                fail("Port is not available");
+            }
+
+            String id = UUID.randomUUID().toString();
+            databaseName = "test-" + id;
+
+            server = new Server();
+            //server.setLogWriter(new PrintWriter(new LogStream(log, LogStream.Level.INFO)));
+            //server.setErrWriter(new PrintWriter(new LogStream(log, LogStream.Level.ERROR)));
+            server.setTrace(false);
+            server.setSilent(true);
+            server.setDatabaseName(0, databaseName);
+            server.setDatabasePath(0, new File(TARGET_TEST_CLASSES, databaseName).getAbsolutePath());
+            server.setPort(port);
+            server.setNoSystemExit(true);
+            server.start();
+
+            jdbcUrl = "jdbc:hsqldb:" + "hsql://" +
+                    "localhost" + ":" + Integer.toString(port) + "/" + databaseName;
+
             ds.setUniqueResourceName("hsqldb" + UUID.randomUUID());
             ds.setDriverClassName("org.hsqldb.jdbcDriver");
-            ds.setUrl("jdbc:hsqldb:mem:memdb");
+            // ds.setUrl("jdbc:hsqldb:mem:memdb");
+            ds.setUrl(jdbcUrl);
             ds.setUser("sa");
-            ds.setPassword("saPassword");
+            ds.setPassword("");
+
+            userName = "sa";
+            password = "";
+
         } else if (dialect.equals(DIALECT_POSTGRESQL)) {
             sqlContainer.start();
             ds.setDriverClassName(sqlContainer.getDriverClassName());
             ds.setUrl(sqlContainer.getJdbcUrl());
             ds.setUser(sqlContainer.getUsername());
             ds.setPassword(sqlContainer.getPassword());
+            jdbcUrl = sqlContainer.getJdbcUrl();
+            userName = sqlContainer.getUsername();
+            password = sqlContainer.getPassword();
+
         } else {
             throw new IllegalStateException("Unsupported dialect: " + dialect);
         }
@@ -115,11 +171,13 @@ public class RdbmsDatasourceFixture {
         SLF4JQueryLoggingListener loggingListener = new SLF4JQueryLoggingListener();
         loggingListener.setQueryLogEntryCreator(new DefaultQueryLogEntryCreator());
 
+        /*
         dataSource = ProxyDataSourceBuilder
                 .create(ds)
                 .name("DATA_SOURCE_PROXY")
                 .listener(loggingListener)
-                .build();
+                .build(); */
+        dataSource = ds;
     }
 
 

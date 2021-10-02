@@ -61,7 +61,11 @@ public class RdbmsIncrementalGenerator {
         incremental,
         updateDataAfterIncremental,
         aferIncremental,
-        dropBackup,
+        dropBackup;
+
+        public String executionScriptName() {
+            return String.format("%02d",ordinal() + 1) + "_" + name();
+        }
     }
 
     final RdbmsModel baseModel;
@@ -318,7 +322,7 @@ public class RdbmsIncrementalGenerator {
                 return loadLiquibaseModel(liquibaseLoadArgumentsBuilder()
                         .inputStream(providedUrl.openStream()));
             } else {
-                return buildLiquibaseModel().name(String.format("%02d", phase.ordinal() + 1) + "_" + phase.toString()).build();
+                return buildLiquibaseModel().name(phase.executionScriptName()).build();
 
             }
         }));
@@ -433,8 +437,7 @@ public class RdbmsIncrementalGenerator {
         return rdbmsOperation.getIncrementalModel().getTableOperations().size() == 0;
     }
 
-    public void executeIncremental(ResourceAccessor resourceAccessor, DataSource dataSource) throws SQLException,
-            RdbmsModel.RdbmsValidationException, IOException, LiquibaseException, URISyntaxException {
+    public void executeIncremental(ResourceAccessor resourceAccessor, DataSource dataSource) throws Exception {
 
         IncrementalLiquibaseExecutor.executeIncremental(baseModel, updatedModel, resourceAccessor, dataSource, dialect,
                 baseVersion, updatedVersion, aggregated, dropBackupModel);

@@ -22,7 +22,7 @@
                                     <createDependencyReducedPom>false</createDependencyReducedPom>
                                     <transformers>
                                         <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                            <mainClass>hu.blackbelt.judo.rdbms.schema.cli.IncrementalSchemaCli</mainClass>
+                                            <mainClass>hu.blackbelt.judo.rdbms.schema.cli.SchemaCli</mainClass>
                                         </transformer>
                                     </transformers>
                                     <finalName>${app.name}-schema-cli</finalName>
