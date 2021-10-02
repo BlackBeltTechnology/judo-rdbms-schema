@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?><databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
       
-    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-eaac34784fdb39e0ea9a84d0d317a80a0094c877" dbms="hsqldb" id="drop-not-null-constraints-from-T_TESTUPDATEACTION_CONTRACT-1.0.0_1.0.1-eaac34784fdb39e0ea9a84d0d317a80a0094c877" logicalFilePath="drop-not-null-constraints">
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1" dbms="hsqldb" id="drop-not-null-constraints-from-T_TESTUPDATEACTION_CONTRACT-1.0.0_1.0.1" logicalFilePath="drop-not-null-constraints">
             
         <dropNotNullConstraint columnName="TYPE" tableName="T_TESTUPDATEACTION_CONTRACT"/>
           
     </changeSet>
       
-    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-eaac34784fdb39e0ea9a84d0d317a80a0094c877" dbms="hsqldb" id="drop-not-null-constraints-from-T_TESTUPDATEACTION_PARTNER-1.0.0_1.0.1-eaac34784fdb39e0ea9a84d0d317a80a0094c877" logicalFilePath="drop-not-null-constraints">
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1" dbms="hsqldb" id="drop-not-null-constraints-from-T_TESTUPDATEACTION_PARTNER-1.0.0_1.0.1" logicalFilePath="drop-not-null-constraints">
             
         <dropNotNullConstraint columnName="TYPE" tableName="T_TESTUPDATEACTION_PARTNER"/>
           

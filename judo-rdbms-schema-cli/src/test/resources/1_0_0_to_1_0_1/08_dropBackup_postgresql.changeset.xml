@@ -6,7 +6,7 @@
           
     </preConditions>
       
-    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1-516266452b093fc6e8a02312f7fe897f2dc99865" dbms="postgresql" id="drop-backup-tables-1.0.0_1.0.1-516266452b093fc6e8a02312f7fe897f2dc99865" logicalFilePath="drop-backup-tables">
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1" dbms="postgresql" id="drop-backup-tables-1.0.0_1.0.1" logicalFilePath="drop-backup-tables">
             
         <dropTable tableName="BACKUP_T_TESTUPDATEACTION_CONTRACT"/>
           
