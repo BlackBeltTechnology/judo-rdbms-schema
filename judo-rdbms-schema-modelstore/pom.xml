@@ -10,7 +10,7 @@
     <artifactId>judo-perisstence-rdbms-schema-store</artifactId>
     <packaging>bundle</packaging>
 
-    <name>JUDO RDBMS Persistence RDBMS Schema :: Store</name>
+    <name>Judo :: RDBMS :: Schema :: Maven :: Store</name>
 
     <build>
         <plugins>

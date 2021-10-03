@@ -1,0 +1,120 @@
+package hu.blackbelt.judo.rdbms.schema.maven.plugin;
+
+import com.diogonunes.jcolor.Attribute;
+import com.vdurmont.semver4j.Semver;
+import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
+import hu.blackbelt.judo.rdbms.schema.RdbmsIncrementalGenerator;
+import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
+import hu.blackbelt.judo.tatami.rdbms2liquibase.FileSystemReviewResolver;
+import org.apache.maven.plugin.MojoExecutionException;
+import org.apache.maven.plugin.MojoFailureException;
+import org.apache.maven.plugins.annotations.*;
+
+import javax.sql.DataSource;
+import java.io.File;
+import java.io.FileInputStream;
+import java.sql.SQLException;
+
+import static com.diogonunes.jcolor.Ansi.colorize;
+import static com.diogonunes.jcolor.Attribute.*;
+import static com.diogonunes.jcolor.Attribute.BRIGHT_BLUE_TEXT;
+import static hu.blackbelt.judo.rdbms.schema.IncrementalLiquibaseExecutor.*;
+
+@Mojo(name = "generate",
+        defaultPhase = LifecyclePhase.GENERATE_RESOURCES,
+        requiresDependencyResolution = ResolutionScope.COMPILE)
+public final class GenerationMojp extends AbstractSchemaMojp {
+
+    @Parameter(property = "modelName")
+    protected String modelName;
+
+    @Parameter(property = "baseModel")
+    protected String baseModel;
+
+    @Parameter(property = "updateModel")
+    protected String updateModel;
+
+    @Parameter(property = "reviewScriptDirectory")
+    protected File reviewScriptDirectory;
+
+    @Parameter(property = "outputDirectory", defaultValue = "${project.basedir}/target/classes/schema")
+    protected File outputDirectory;
+
+    @Override
+    public void execute() throws MojoExecutionException, MojoFailureException {
+        File baseModelFile = getArtifact(baseModel);
+        File updateModelFile = getArtifact(updateModel);
+
+        if (dbType == null) {
+            throw new IllegalArgumentException("When base mode file not defined, database parameters have to be defined.");
+        }
+
+        if (baseModelFile != null && !baseModelFile.exists()) {
+            throw new IllegalArgumentException("File does not exists: " + baseModelFile.getAbsolutePath());
+        }
+        if (!updateModelFile.exists()) {
+            throw new IllegalArgumentException("File does not exists: " + updateModelFile.getAbsolutePath());
+        }
+        if (reviewScriptDirectory != null && !reviewScriptDirectory.exists()) {
+            throw new IllegalArgumentException("Review script directory does not exists: " + reviewScriptDirectory.getAbsolutePath());
+        }
+
+        DataSource dataSource = null;
+        try {
+            dataSource = createDatasource();
+        } catch (SQLException e) {
+            throw new MojoExecutionException("Could not get datasource", e);
+        }
+
+        outputDirectory.mkdirs();
+
+        RdbmsModel baseRdbmsModel;
+
+        try {
+            if (baseModelFile != null) {
+                baseRdbmsModel = loadRdbms(modelName, new FileInputStream(baseModelFile));
+            } else {
+                ModelVersion modelVersion = getLatestRdbmsModelVersion(modelName, dataSource);
+                baseRdbmsModel = getRdbmsModelFromModelVersion(modelVersion);
+            }
+
+            RdbmsModel updateRdbmsModel = loadRdbms(modelName, new FileInputStream(updateModelFile));
+
+            Semver baseVersion = new Semver(baseRdbmsModel.getVersion());
+            // Semver updateVersion = new Semver(updateRdbmsModel.getVersion());
+
+            getLog().info("\n" +
+                    colorize("=========================================================================", new Attribute[]{RED_TEXT(), YELLOW_BACK(), BOLD()}) + "\n" +
+                    colorize("Output directory: ", BRIGHT_BLUE_TEXT()) + colorize(outputDirectory.getAbsolutePath(), RED_TEXT()) + "\n" +
+                    colorize("Base RDBMS model version: ", BRIGHT_BLUE_TEXT()) + colorize(baseVersion.toString(), RED_TEXT()) + "\n" +
+                    colorize("Updated RDBMS model path: ", BRIGHT_BLUE_TEXT()) + colorize(updateRdbmsModel.getVersion(), RED_TEXT()) + "\n" +
+                    colorize("Output Directory: ", BRIGHT_BLUE_TEXT()) + colorize(outputDirectory.getAbsolutePath(), RED_TEXT()) + "\n" +
+                    (reviewScriptDirectory == null ? "" : (colorize("Review Script Directory: ", BRIGHT_BLUE_TEXT()) + colorize(reviewScriptDirectory.getAbsolutePath(), RED_TEXT()) + "\n")) +
+                    colorize("=========================================================================", new Attribute[]{RED_TEXT(), YELLOW_BACK(), BOLD()}) + "\n");
+
+
+            FileSystemReviewResolver fileSystemReviewResolver;
+            if (reviewScriptDirectory != null) {
+                fileSystemReviewResolver = new FileSystemReviewResolver(reviewScriptDirectory);
+            } else {
+                fileSystemReviewResolver = new FileSystemReviewResolver(outputDirectory);
+            }
+            RdbmsIncrementalGenerator rdbmsIncrementalGenerator =
+                    RdbmsIncrementalGenerator.createRdbmsIncrementalExecutionContext(RdbmsIncrementalGenerator.RdbmsIncrementalExecutionContextParameter.builder()
+                            .baseModel(baseRdbmsModel)
+                            .updatedModel(updateRdbmsModel)
+                            .schemaScripts(outputDirectory)
+                            .dialect(dbType.toString())
+                            .reviewResolver(fileSystemReviewResolver)
+                    );
+
+            File saveDirectory = rdbmsIncrementalGenerator.getSaveDirectory(outputDirectory);
+
+            rdbmsIncrementalGenerator.save(saveDirectory);
+        } catch (Exception e) {
+            throw new MojoExecutionException("Could not generate model", e);
+        }
+
+    }
+}
+

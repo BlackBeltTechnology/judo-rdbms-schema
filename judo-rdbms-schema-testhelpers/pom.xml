@@ -10,7 +10,7 @@
     <artifactId>judo-perisstence-rdbms-schema-testhelpers</artifactId>
     <packaging>bundle</packaging>
 
-    <name>JUDO RDBMS Persistence RDBMS Schema :: Testhelpers</name>
+    <name>Judo :: RDBMS :: Schema :: Maven :: Testhelpers</name>
 
     <build>
         <plugins>

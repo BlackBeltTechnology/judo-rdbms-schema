@@ -10,7 +10,7 @@
     <artifactId>judo-perisstence-rdbms-schema-incremental</artifactId>
     <packaging>bundle</packaging>
 
-    <name>JUDO RDBMS Persistence RDBMS Schema :: Incremental</name>
+    <name>Judo :: RDBMS :: Schema :: Maven :: Incremental</name>
 
     <build>
         <plugins>

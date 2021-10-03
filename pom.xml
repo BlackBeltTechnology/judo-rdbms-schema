@@ -8,7 +8,7 @@
 
     <url>http://github.com/${project-repositoryId}</url>
 
-    <name>JUDO RDBMS Persistence RDBMS Schema :: Parent</name>
+    <name>Judo :: RDBMS :: Schema :: Maven :: Parent</name>
 
     <issueManagement>
         <url>https://github.com/${project-repositoryId}/issues</url>
@@ -58,19 +58,21 @@
         <judo-tatami-core-version>1.1.0.20210826_122535_00e8177_develop</judo-tatami-core-version>
         <judo-tatami-version>1.1.0.20211002_012431_1afb4fb8_feature_JNG_2524_SchemaDiff</judo-tatami-version>
     </properties>
-    
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${surefire-version}</version>
+            </plugin>
+        </plugins>
+    </build>
     <dependencies>
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <version>1.18.20</version>
-        </dependency>
-
-        <dependency>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-surefire-plugin</artifactId>
-            <version>${surefire-version}</version>
-            <scope>test</scope>
         </dependency>
 
         <dependency>
@@ -184,6 +186,7 @@
                 <module>judo-rdbms-schema-modelstore</module>
                 <module>judo-rdbms-schema-incremental</module>
                 <module>judo-rdbms-schema-cli</module>
+                <module>judo-rdbms-schema-maven-plugin</module>
             </modules>
         </profile>
 

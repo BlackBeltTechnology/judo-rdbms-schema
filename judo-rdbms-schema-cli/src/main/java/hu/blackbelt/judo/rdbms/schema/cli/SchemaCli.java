@@ -10,7 +10,6 @@ import hu.blackbelt.judo.rdbms.schema.IncrementalLiquibaseExecutor;
 import hu.blackbelt.judo.rdbms.schema.RdbmsIncrementalGenerator;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.FileSystemReviewResolver;
-import liquibase.exception.LiquibaseException;
 import liquibase.resource.ClassLoaderResourceAccessor;
 import liquibase.resource.FileSystemResourceAccessor;
 import liquibase.resource.InputStreamList;
@@ -143,7 +142,6 @@ public final class SchemaCli {
         RdbmsModel updateRdbmsModel = loadRdbms(generateParameters.modelName(), new FileInputStream(generateParameters.updateModelFile()));
 
         Semver baseVersion = new Semver(baseRdbmsModel.getVersion());
-        // Semver updateVersion = new Semver(updateRdbmsModel.getVersion());
 
         log.info("\n" +
                 colorize("=========================================================================", new Attribute[]{RED_TEXT(), YELLOW_BACK(), BOLD()}) + "\n" +
@@ -193,20 +191,7 @@ public final class SchemaCli {
             System.out.println("  Where command can be one of " + colorize(GENERATE, YELLOW_TEXT()) + " or " + colorize(EXECUTE, YELLOW_TEXT()));
             System.out.println("\n-----------------------\n" + colorize(GENERATE, YELLOW_TEXT()) + " command: \n-----------------------\n" + CliFactory.createCli(GenerateParameters.class).getHelpMessage());
             System.out.println("\n-----------------------\n" +colorize(EXECUTE, YELLOW_TEXT()) + " command: \n-----------------------\n" + CliFactory.createCli(ExecuteParameters.class).getHelpMessage());
-//            System.out.println("\n\nDatabase options: \n\n" + CliFactory.createCli(DatabaseParameters.class).getHelpMessage());
         }
-
-        /*
-        if (command.equalsIgnoreCase(EXECUTE) ||
-                (command.equalsIgnoreCase(GENERATE) && (generateParameters.baseModelFile() == null))) {
-            try {
-                CliFactory.createCli(DatabaseParameters.class).parseArguments(commandArgs);
-                databaseParameters = CliFactory.parseArguments(DatabaseParameters.class, commandArgs);
-            } catch (JewelRuntimeException e) {
-                System.out.println(e.getMessage());
-                System.exit(3);
-            }
-        } */
 
         if (command.equalsIgnoreCase(GENERATE)) {
             try {
