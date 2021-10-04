@@ -21,7 +21,7 @@
                 <extensions>true</extensions>
                 <configuration>
                     <instructions>
-                        <Export-Package>hu.blackbelt.judo.rdbms.schema;version:=${project.version}</Export-Package>
+                        <Export-Package>hu.blackbelt.judo.rdbms.schema.incremental;version:=${project.version}</Export-Package>
                         <Import-Package>
                             ${osgi-default-import},
                             org.springframework.jdbc*;version="[4,6)",
