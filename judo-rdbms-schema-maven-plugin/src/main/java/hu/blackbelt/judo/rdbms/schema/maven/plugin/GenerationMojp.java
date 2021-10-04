@@ -42,13 +42,16 @@ public final class GenerationMojp extends AbstractSchemaMojp {
 
     @Override
     public void execute() throws MojoExecutionException, MojoFailureException {
-        File baseModelFile = getArtifact(baseModel);
+
+        File baseModelFile = null;
+        if (baseModel == null || !baseModel.equals("")) {
+            baseModelFile = getArtifact(baseModel);
+        }
         File updateModelFile = getArtifact(updateModel);
 
-        if (dbType == null) {
-            throw new IllegalArgumentException("When base mode file not defined, database parameters have to be defined.");
+        if (baseModelFile == null && (dbType == null || jdbcUrl == null || jdbcUrl.equals(""))) {
+            throw new IllegalArgumentException("When base mode file or database parameters have to be defined.");
         }
-
         if (baseModelFile != null && !baseModelFile.exists()) {
             throw new IllegalArgumentException("File does not exists: " + baseModelFile.getAbsolutePath());
         }
@@ -58,14 +61,9 @@ public final class GenerationMojp extends AbstractSchemaMojp {
         if (reviewScriptDirectory != null && !reviewScriptDirectory.exists()) {
             throw new IllegalArgumentException("Review script directory does not exists: " + reviewScriptDirectory.getAbsolutePath());
         }
-
-        DataSource dataSource = null;
-        try {
-            dataSource = createDatasource();
-        } catch (SQLException e) {
-            throw new MojoExecutionException("Could not get datasource", e);
+        if (dbType == null) {
+            throw new IllegalArgumentException("Dbtype is mandatory");
         }
-
         outputDirectory.mkdirs();
 
         RdbmsModel baseRdbmsModel;
@@ -74,6 +72,13 @@ public final class GenerationMojp extends AbstractSchemaMojp {
             if (baseModelFile != null) {
                 baseRdbmsModel = loadRdbms(modelName, new FileInputStream(baseModelFile));
             } else {
+                DataSource dataSource = null;
+                try {
+                    dataSource = createDatasource();
+                } catch (SQLException e) {
+                    throw new MojoExecutionException("Could not get datasource", e);
+                }
+
                 ModelVersion modelVersion = getLatestRdbmsModelVersion(modelName, dataSource);
                 baseRdbmsModel = getRdbmsModelFromModelVersion(modelVersion);
             }
