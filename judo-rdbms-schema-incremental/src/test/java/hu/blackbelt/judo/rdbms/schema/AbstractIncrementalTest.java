@@ -3,6 +3,7 @@ package hu.blackbelt.judo.rdbms.schema;
 import com.google.common.collect.ImmutableMap;
 import com.vdurmont.semver4j.Semver;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
+import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsModelStreamProvider;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelStoreRepository;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
 import hu.blackbelt.judo.rdbms.schema.test.fixtures.RdbmsDatasourceFixture;
@@ -13,14 +14,13 @@ import liquibase.exception.LiquibaseException;
 import liquibase.exception.LockException;
 import liquibase.resource.ClassLoaderResourceAccessor;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 
 import java.sql.SQLException;
 
-import static hu.blackbelt.judo.rdbms.schema.IncrementalLiquibaseExecutor.*;
-import static hu.blackbelt.judo.rdbms.schema.LiquibaseVersionUpdate.executeLiquibase;
+import static hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor.*;
+import static hu.blackbelt.judo.rdbms.schema.incremental.LiquibaseVersionUpdate.executeLiquibase;
 
 @Slf4j
 public abstract class AbstractIncrementalTest {

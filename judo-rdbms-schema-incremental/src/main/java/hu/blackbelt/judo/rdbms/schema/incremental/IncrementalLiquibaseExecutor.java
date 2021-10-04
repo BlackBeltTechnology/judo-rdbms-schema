@@ -1,8 +1,7 @@
-package hu.blackbelt.judo.rdbms.schema;
+package hu.blackbelt.judo.rdbms.schema.incremental;
 
 import com.diogonunes.jcolor.Attribute;
 import com.vdurmont.semver4j.Semver;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.meta.rdbms.support.RdbmsModelResourceSupport;
@@ -15,7 +14,6 @@ import liquibase.database.Database;
 import liquibase.database.DatabaseFactory;
 import liquibase.database.jvm.JdbcConnection;
 import liquibase.exception.DatabaseException;
-import liquibase.exception.LiquibaseException;
 import liquibase.resource.ResourceAccessor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -24,8 +22,6 @@ import java.io.*;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Optional;
 
 import static com.diogonunes.jcolor.Ansi.colorize;
@@ -38,9 +34,8 @@ import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.LoadArguments.rdbm
 import static hu.blackbelt.judo.meta.rdbmsDataTypes.support.RdbmsDataTypesModelResourceSupport.registerRdbmsDataTypesMetamodel;
 import static hu.blackbelt.judo.meta.rdbmsNameMapping.support.RdbmsNameMappingModelResourceSupport.registerRdbmsNameMappingMetamodel;
 import static hu.blackbelt.judo.meta.rdbmsRules.support.RdbmsTableMappingRulesModelResourceSupport.registerRdbmsTableMappingRulesMetamodel;
-import static hu.blackbelt.judo.rdbms.schema.CheckRdbmsModelCompatibility.isRdbmsModelIdentical;
-import static hu.blackbelt.judo.rdbms.schema.RdbmsIncrementalGenerator.createRdbmsIncrementalExecutionContext;
-import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase.calculateRdbms2LiquibaseTransformationScriptURI;
+import static hu.blackbelt.judo.rdbms.schema.incremental.CheckRdbmsModelCompatibility.isRdbmsModelIdentical;
+import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator.createRdbmsIncrementalExecutionContext;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseIncremental.executeRdbms2LiquibaseIncrementalTransformation;
 
 @Slf4j

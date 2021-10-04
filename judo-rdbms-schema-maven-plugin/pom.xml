@@ -6,7 +6,7 @@
 	<modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>hu.blackbelt.judo</groupId>
-        <artifactId>judo-perisstence-rdbms-schema-parent</artifactId>
+        <artifactId>judo-rdbms-schema-parent</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 	<artifactId>judo-rdbms-schema-maven-plugin</artifactId>
@@ -133,14 +133,14 @@
 		</dependency>
 		<dependency>
 			<groupId>hu.blackbelt.judo</groupId>
-			<artifactId>judo-perisstence-rdbms-schema-store</artifactId>
+			<artifactId>judo-rdbms-schema-store</artifactId>
 			<version>${project.version}</version>
 			<scope>compile</scope>
 		</dependency>
 
 		<dependency>
 			<groupId>hu.blackbelt.judo</groupId>
-			<artifactId>judo-perisstence-rdbms-schema-incremental</artifactId>
+			<artifactId>judo-rdbms-schema-incremental</artifactId>
 			<version>${project.version}</version>
 			<scope>compile</scope>
 		</dependency>

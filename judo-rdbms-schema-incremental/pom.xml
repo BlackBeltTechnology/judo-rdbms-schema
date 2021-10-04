@@ -3,11 +3,11 @@
 
     <parent>
         <groupId>hu.blackbelt.judo</groupId>
-        <artifactId>judo-perisstence-rdbms-schema-parent</artifactId>
+        <artifactId>judo-rdbms-schema-parent</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
     
-    <artifactId>judo-perisstence-rdbms-schema-incremental</artifactId>
+    <artifactId>judo-rdbms-schema-incremental</artifactId>
     <packaging>bundle</packaging>
 
     <name>Judo :: RDBMS :: Schema :: Maven :: Incremental</name>
@@ -21,7 +21,7 @@
                 <extensions>true</extensions>
                 <configuration>
                     <instructions>
-                        <Export-Package>hu.blackbelt.judo.services.persistence;version:=${project.version}</Export-Package>
+                        <Export-Package>hu.blackbelt.judo.rdbms.schema;version:=${project.version}</Export-Package>
                         <Import-Package>
                             ${osgi-default-import},
                             org.springframework.jdbc*;version="[4,6)",
@@ -90,7 +90,7 @@
 
         <dependency>
             <groupId>hu.blackbelt.judo</groupId>
-            <artifactId>judo-perisstence-rdbms-schema-testhelpers</artifactId>
+            <artifactId>judo-rdbms-schema-testhelpers</artifactId>
             <version>${project.version}</version>
             <scope>test</scope>
         </dependency>
@@ -108,7 +108,7 @@
         </dependency>
         <dependency>
             <groupId>hu.blackbelt.judo</groupId>
-            <artifactId>judo-perisstence-rdbms-schema-store</artifactId>
+            <artifactId>judo-rdbms-schema-store</artifactId>
             <version>${project.version}</version>
         </dependency>
 

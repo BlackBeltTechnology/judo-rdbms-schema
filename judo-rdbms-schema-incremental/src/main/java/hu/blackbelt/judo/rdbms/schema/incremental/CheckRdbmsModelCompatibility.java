@@ -1,4 +1,4 @@
-package hu.blackbelt.judo.rdbms.schema;
+package hu.blackbelt.judo.rdbms.schema.incremental;
 
 import hu.blackbelt.judo.meta.rdbms.*;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
@@ -11,7 +11,7 @@ import java.sql.SQLException;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsIncremental.transformRdbmsIncrementalModel;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.buildRdbmsModel;
 import static hu.blackbelt.judo.meta.rdbms.support.RdbmsModelResourceSupport.rdbmsModelResourceSupportBuilder;
-import static hu.blackbelt.judo.rdbms.schema.RdbmsCloneUtil.cloneRdbms;
+import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsCloneUtil.cloneRdbms;
 
 @Slf4j
 public class CheckRdbmsModelCompatibility {

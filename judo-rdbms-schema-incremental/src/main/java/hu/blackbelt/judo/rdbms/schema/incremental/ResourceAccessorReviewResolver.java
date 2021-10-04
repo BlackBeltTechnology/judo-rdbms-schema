@@ -1,4 +1,4 @@
-package hu.blackbelt.judo.rdbms.schema;
+package hu.blackbelt.judo.rdbms.schema.incremental;
 
 import com.google.common.io.CharStreams;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.ReviewResolver;

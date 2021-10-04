@@ -2,7 +2,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>hu.blackbelt.judo</groupId>
-    <artifactId>judo-perisstence-rdbms-schema-parent</artifactId>
+    <artifactId>judo-rdbms-schema-parent</artifactId>
     <packaging>pom</packaging>
     <version>1.0.0-SNAPSHOT</version>
 

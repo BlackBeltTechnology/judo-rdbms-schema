@@ -1,4 +1,4 @@
-package hu.blackbelt.judo.rdbms.schema;
+package hu.blackbelt.judo.rdbms.schema.incremental;
 
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import lombok.extern.slf4j.Slf4j;
