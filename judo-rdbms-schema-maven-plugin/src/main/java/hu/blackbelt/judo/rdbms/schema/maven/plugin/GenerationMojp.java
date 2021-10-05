@@ -31,8 +31,14 @@ public final class GenerationMojp extends AbstractSchemaMojp {
     @Parameter(property = "baseModel")
     protected String baseModel;
 
+    @Parameter(property = "baseModelVersion")
+    protected String baseModelVersion;
+
     @Parameter(property = "updateModel")
     protected String updateModel;
+
+    @Parameter(property = "updateModelVersion")
+    protected String updateModelVersion;
 
     @Parameter(property = "reviewScriptDirectory")
     protected File reviewScriptDirectory;
@@ -79,11 +85,27 @@ public final class GenerationMojp extends AbstractSchemaMojp {
                     throw new MojoExecutionException("Could not get datasource", e);
                 }
 
-                ModelVersion modelVersion = getLatestRdbmsModelVersion(modelName, dataSource);
-                baseRdbmsModel = getRdbmsModelFromModelVersion(modelVersion);
+                ModelVersion modelVersionFromDatabase = getLatestRdbmsModelVersion(modelName, dataSource);
+                baseRdbmsModel = getRdbmsModelFromModelVersion(modelVersionFromDatabase);
             }
 
             RdbmsModel updateRdbmsModel = loadRdbms(modelName, new FileInputStream(updateModelFile));
+
+            if (baseModelVersion != null && !"".equals(baseModelVersion.trim())) {
+                baseRdbmsModel = RdbmsModel.buildRdbmsModel()
+                        .name(baseRdbmsModel.getName())
+                        .resourceSet(baseRdbmsModel.getResourceSet())
+                        .version(baseModelVersion)
+                        .build();
+            }
+
+            if (updateModelVersion != null && !"".equals(updateModelVersion.trim())) {
+                updateRdbmsModel = RdbmsModel.buildRdbmsModel()
+                        .name(updateRdbmsModel.getName())
+                        .resourceSet(updateRdbmsModel.getResourceSet())
+                        .version(updateModelVersion)
+                        .build();
+            }
 
             Semver baseVersion = new Semver(baseRdbmsModel.getVersion());
             // Semver updateVersion = new Semver(updateRdbmsModel.getVersion());
@@ -92,7 +114,7 @@ public final class GenerationMojp extends AbstractSchemaMojp {
                     colorize("=========================================================================", new Attribute[]{RED_TEXT(), YELLOW_BACK(), BOLD()}) + "\n" +
                     colorize("Output directory: ", BRIGHT_BLUE_TEXT()) + colorize(outputDirectory.getAbsolutePath(), RED_TEXT()) + "\n" +
                     colorize("Base RDBMS model version: ", BRIGHT_BLUE_TEXT()) + colorize(baseVersion.toString(), RED_TEXT()) + "\n" +
-                    colorize("Updated RDBMS model path: ", BRIGHT_BLUE_TEXT()) + colorize(updateRdbmsModel.getVersion(), RED_TEXT()) + "\n" +
+                    colorize("Updated RDBMS model version: ", BRIGHT_BLUE_TEXT()) + colorize(updateRdbmsModel.getVersion(), RED_TEXT()) + "\n" +
                     colorize("Output Directory: ", BRIGHT_BLUE_TEXT()) + colorize(outputDirectory.getAbsolutePath(), RED_TEXT()) + "\n" +
                     (reviewScriptDirectory == null ? "" : (colorize("Review Script Directory: ", BRIGHT_BLUE_TEXT()) + colorize(reviewScriptDirectory.getAbsolutePath(), RED_TEXT()) + "\n")) +
                     colorize("=========================================================================", new Attribute[]{RED_TEXT(), YELLOW_BACK(), BOLD()}) + "\n");

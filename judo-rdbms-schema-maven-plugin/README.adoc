@@ -44,6 +44,8 @@ Include the plugin as a dependency in your Maven project. Change `LATEST_VERSION
         <dbType>postgresql</dbType> <!-- 7 -->
         <dbUser>user</dbUser> <!-- 8 -->
         <dbPassword>password</dbPassword> <!-- 9 -->
+        <baseModelVersion>1.0.1</baseModelVersion> <!-- 10 -->
+        <updateModelVersion>1.0.1</updateModel> <!-- 11 -->
     </configuration>
 </execution>
 
@@ -73,6 +75,13 @@ Valid values are:
 
 <9> Database password which is used to connect (Optional)
 
+<10> When the contained version in base model is not suitable,
+int this parameter was used in the base model. This helps to
+track own version in schema in project.
+
+<11> When the contained version in update model is not suitable,
+int this parameter was used in the update model. This helps to
+track own version in schema in project.
 
 ### Execute incremental model on a database
 

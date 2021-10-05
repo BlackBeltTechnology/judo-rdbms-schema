@@ -141,6 +141,22 @@ public final class SchemaCli {
 
         RdbmsModel updateRdbmsModel = loadRdbms(generateParameters.modelName(), new FileInputStream(generateParameters.updateModelFile()));
 
+        if (generateParameters.baseVersion() != null && !"".equals(generateParameters.baseVersion().trim())) {
+            baseRdbmsModel = RdbmsModel.buildRdbmsModel()
+                    .name(baseRdbmsModel.getName())
+                    .resourceSet(baseRdbmsModel.getResourceSet())
+                    .version(generateParameters.baseVersion())
+                    .build();
+        }
+
+        if (generateParameters.updateVersion() != null && !"".equals(generateParameters.updateVersion().trim())) {
+            updateRdbmsModel = RdbmsModel.buildRdbmsModel()
+                    .name(updateRdbmsModel.getName())
+                    .resourceSet(updateRdbmsModel.getResourceSet())
+                    .version(generateParameters.updateVersion())
+                    .build();
+        }
+
         Semver baseVersion = new Semver(baseRdbmsModel.getVersion());
 
         log.info("\n" +
