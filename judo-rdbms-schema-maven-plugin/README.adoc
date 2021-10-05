@@ -94,8 +94,8 @@ track own version in schema in project.
     </goals>
     <configuration>
         <modelName>test</modelName> <!-- 1 -->
-        <baseVersion>1.0.0</baseVersion> <!-- 2 -->
-        <updateVersion>1.0.1</updateVersion> <!-- 3 -->
+        <baseModelVersion>1.0.0</baseModelVersion> <!-- 2 -->
+        <updateModelVersion>1.0.1</updateModelVersion> <!-- 3 -->
         <incrementalDirectory>${basedir}/target/classes/schema</incrementalDirectory> <!-- 4 -->
         <jdbcUrl>jdbc:postgresql://localhost/test</jdbcUrl> <!-- 5 -->
         <dbType>postgresql</dbType> <!-- 6 -->

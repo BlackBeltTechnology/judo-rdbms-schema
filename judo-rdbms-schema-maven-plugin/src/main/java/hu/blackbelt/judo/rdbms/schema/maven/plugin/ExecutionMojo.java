@@ -36,11 +36,11 @@ public final class ExecutionMojo extends AbstractSchemaMojo {
     @Parameter(property = "modelName")
     protected String modelName;
 
-    @Parameter(property = "baseVersion")
-    protected String baseVersion;
+    @Parameter(property = "baseModelVersion")
+    protected String baseModelVersion;
 
-    @Parameter(property = "updateVersion")
-    protected String updateVersion;
+    @Parameter(property = "updateModelVersion")
+    protected String updateModelVersion;
 
     @Parameter(property = "incrementalDirectory", defaultValue = "${basedir}/target/classes/schema")
     protected File incrementalDirectory;
@@ -55,9 +55,9 @@ public final class ExecutionMojo extends AbstractSchemaMojo {
         }
 
         Semver baseVersionSemver;
-        if (baseVersion != null) {
+        if (baseModelVersion != null) {
             getLog().info(colorize("Base version is defined, using that version", YELLOW_TEXT()));
-            baseVersionSemver = new Semver(baseVersion);
+            baseVersionSemver = new Semver(baseModelVersion);
         } else {
             getLog().info(colorize("Base version is not defined, using latest RDBMS version in DataBase", YELLOW_TEXT()));
             try {
@@ -67,7 +67,7 @@ public final class ExecutionMojo extends AbstractSchemaMojo {
             }
         }
 
-        Semver updateVersionSemver = new Semver(updateVersion);
+        Semver updateVersionSemver = new Semver(updateModelVersion);
         String versionPath = (baseVersionSemver + "_to_" + updateVersionSemver).replaceAll("\\.", "_");
 
         ResourceAccessor resourceAccessor = new ClassLoaderResourceAccessor(this.getClass().getClassLoader()) {

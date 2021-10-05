@@ -27,7 +27,6 @@ import static hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExe
 import static hu.blackbelt.judo.rdbms.schema.incremental.LiquibaseVersionUpdate.executeLiquibase;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.notNullValue;
 
 @ExtendWith(MockitoExtension.class)
 @ExtendWith(RdbmsDatasourceByTestCaseExtension.class)
@@ -109,8 +108,8 @@ public class SchemaCliTest {
         String[] args = new String[] {
                 "execute",
                 "--modelName", MODEL_NAME,
-                "--baseVersion", BASE_VERSION,
-                "--updateVersion", UPDATE_VERSION,
+                "--baseModelVersion", BASE_VERSION,
+                "--updateModelVersion", UPDATE_VERSION,
                 "--incrementalDirectory", new File(TARGET_TEST_CLASSES, TEST_EXECUTION_FROM_LOCAL_DIRECTORY).getAbsolutePath(),
                 "--dbType", datasourceFixture.getDialect(),
                 "--jdbcUrl", datasourceFixture.getJdbcUrl(),
@@ -126,8 +125,8 @@ public class SchemaCliTest {
         args = new String[] {
                 "execute",
                 "--modelName", MODEL_NAME,
-                "--baseVersion", UPDATE_VERSION,
-                "--updateVersion", UPDATE_VERSION_2,
+                "--baseModelVersion", UPDATE_VERSION,
+                "--updateModelVersion", UPDATE_VERSION_2,
                 "--incrementalDirectory", new File(TARGET_TEST_CLASSES, TEST_EXECUTION_FROM_LOCAL_DIRECTORY).getAbsolutePath(),
                 "--dbType", datasourceFixture.getDialect(),
                 "--jdbcUrl", datasourceFixture.getJdbcUrl(),
@@ -149,8 +148,8 @@ public class SchemaCliTest {
         String[] args = new String[] {
                 "execute",
                 "--modelName", MODEL_NAME,
-                "--baseVersion", BASE_VERSION,
-                "--updateVersion", UPDATE_VERSION,
+                "--baseModelVersion", BASE_VERSION,
+                "--updateModelVersion", UPDATE_VERSION,
                 "--dbType", datasourceFixture.getDialect(),
                 "--jdbcUrl", datasourceFixture.getJdbcUrl(),
                 "--dbUser", datasourceFixture.getUserName(),

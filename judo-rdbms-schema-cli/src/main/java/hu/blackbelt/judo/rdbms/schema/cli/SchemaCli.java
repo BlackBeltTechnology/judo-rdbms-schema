@@ -47,15 +47,15 @@ public final class SchemaCli {
 
     public static void executeSchmeUpdate(ExecuteParameters executeParameters, DataSource dataSource) throws Exception {
         Semver baseVersion;
-        if (executeParameters.baseVersion() != null) {
+        if (executeParameters.baseModelVersion() != null) {
             log.info(colorize("Base version is defined, using that version", YELLOW_TEXT()));
-            baseVersion = new Semver(executeParameters.baseVersion());
+            baseVersion = new Semver(executeParameters.baseModelVersion());
         } else {
             log.info(colorize("Base version is not defined, using latest RDBMS version in DataBase", YELLOW_TEXT()));
             baseVersion = IncrementalLiquibaseExecutor.getLatestRdbmsVersion(executeParameters.modelName(), dataSource).orElseThrow(() -> new IllegalStateException("Could not determinate latest version from database"));
         }
 
-        Semver updateVersion = new Semver(executeParameters.updateVersion());
+        Semver updateVersion = new Semver(executeParameters.updateModelVersion());
         String versionPath = (baseVersion + "_to_" + updateVersion).replaceAll("\\.", "_");
 
         ResourceAccessor resourceAccessor = new ClassLoaderResourceAccessor(SchemaCli.class.getClassLoader()) {
@@ -141,19 +141,19 @@ public final class SchemaCli {
 
         RdbmsModel updateRdbmsModel = loadRdbms(generateParameters.modelName(), new FileInputStream(generateParameters.updateModelFile()));
 
-        if (generateParameters.baseVersion() != null && !"".equals(generateParameters.baseVersion().trim())) {
+        if (generateParameters.baseModelVersion() != null && !"".equals(generateParameters.baseModelVersion().trim())) {
             baseRdbmsModel = RdbmsModel.buildRdbmsModel()
                     .name(baseRdbmsModel.getName())
                     .resourceSet(baseRdbmsModel.getResourceSet())
-                    .version(generateParameters.baseVersion())
+                    .version(generateParameters.baseModelVersion())
                     .build();
         }
 
-        if (generateParameters.updateVersion() != null && !"".equals(generateParameters.updateVersion().trim())) {
+        if (generateParameters.updateModelVersion() != null && !"".equals(generateParameters.updateModelVersion().trim())) {
             updateRdbmsModel = RdbmsModel.buildRdbmsModel()
                     .name(updateRdbmsModel.getName())
                     .resourceSet(updateRdbmsModel.getResourceSet())
-                    .version(generateParameters.updateVersion())
+                    .version(generateParameters.updateModelVersion())
                     .build();
         }
 
