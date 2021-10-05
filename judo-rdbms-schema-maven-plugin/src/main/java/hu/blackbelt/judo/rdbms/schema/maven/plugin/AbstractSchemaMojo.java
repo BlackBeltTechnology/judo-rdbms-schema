@@ -34,7 +34,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 @Slf4j
-public abstract class AbstractSchemaMojp extends AbstractMojo {
+public abstract class AbstractSchemaMojo extends AbstractMojo {
     final int BUFFER_SIZE = 4096;
 
     protected enum DbType {

@@ -23,7 +23,7 @@ import static hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExe
 @Mojo(name = "generate",
         defaultPhase = LifecyclePhase.GENERATE_RESOURCES,
         requiresDependencyResolution = ResolutionScope.COMPILE)
-public final class GenerationMojp extends AbstractSchemaMojp {
+public final class GenerationMojo extends AbstractSchemaMojo {
 
     @Parameter(property = "modelName")
     protected String modelName;
@@ -50,10 +50,16 @@ public final class GenerationMojp extends AbstractSchemaMojp {
     public void execute() throws MojoExecutionException, MojoFailureException {
 
         File baseModelFile = null;
-        if (baseModel == null || !baseModel.equals("")) {
+        if (baseModel != null && !baseModel.equals("")) {
             baseModelFile = getArtifact(baseModel);
         }
-        File updateModelFile = getArtifact(updateModel);
+
+        File updateModelFile = null;
+        if (updateModel != null && !updateModel.equals("")) {
+            updateModelFile = getArtifact(updateModel);
+        } else {
+            throw new IllegalArgumentException("Update model is not defined");
+        }
 
         if (baseModelFile == null && (dbType == null || jdbcUrl == null || jdbcUrl.equals(""))) {
             throw new IllegalArgumentException("When base mode file or database parameters have to be defined.");

@@ -31,7 +31,7 @@ import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerat
 @Mojo(name = "execute",
         defaultPhase = LifecyclePhase.GENERATE_RESOURCES,
         requiresDependencyResolution = ResolutionScope.COMPILE)
-public final class ExecutionMojp extends AbstractSchemaMojp {
+public final class ExecutionMojo extends AbstractSchemaMojo {
 
     @Parameter(property = "modelName")
     protected String modelName;
