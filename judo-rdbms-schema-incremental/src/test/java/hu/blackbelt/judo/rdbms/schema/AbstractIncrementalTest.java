@@ -1,0 +1,92 @@
+package hu.blackbelt.judo.rdbms.schema;
+
+import com.google.common.collect.ImmutableMap;
+import com.vdurmont.semver4j.Semver;
+import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
+import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsModelStreamProvider;
+import hu.blackbelt.judo.rdbms.schema.modelstore.ModelStoreRepository;
+import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
+import hu.blackbelt.judo.rdbms.schema.test.fixtures.RdbmsDatasourceFixture;
+import liquibase.Liquibase;
+import liquibase.database.Database;
+import liquibase.exception.DatabaseException;
+import liquibase.exception.LiquibaseException;
+import liquibase.exception.LockException;
+import liquibase.resource.ClassLoaderResourceAccessor;
+import lombok.extern.slf4j.Slf4j;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+
+import java.sql.SQLException;
+
+import static hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor.*;
+import static hu.blackbelt.judo.rdbms.schema.incremental.LiquibaseVersionUpdate.executeLiquibase;
+
+@Slf4j
+public abstract class AbstractIncrementalTest {
+    public static final String TARGET_TEST_CLASSES = "target/test-classes";
+
+    Liquibase liquibase;
+    Liquibase store;
+    Database database;
+    ModelStoreRepository modelStoreRepository;
+
+    @BeforeEach
+    public void initLiquibaseDatabase(final RdbmsDatasourceFixture datasourceFixture) throws LiquibaseException {
+        database = getDatabase(datasourceFixture.getDataSource());
+        database.getConnection().setAutoCommit(false);
+        modelStoreRepository = new ModelStoreRepository(datasourceFixture.getDataSource(), JUDO_MODEL_VERSIONS);
+        store = new Liquibase("liquibase/" + datasourceFixture.getDialect() + "-model-store-changelog.xml",
+                new ClassLoaderResourceAccessor(this.getClass().getClassLoader()), database);
+        ImmutableMap.of("table-name", JUDO_MODEL_VERSIONS).entrySet().stream().forEach(e ->
+                store.setChangeLogParameter(e.getKey(), e.getValue()));
+
+        store.update((String) null);
+
+    }
+
+    @AfterEach
+    public void purgeDb(final RdbmsDatasourceFixture datasourceFixture) throws LockException, DatabaseException {
+        if (liquibase != null) {
+            liquibase.dropAll();
+        }
+        if (store != null) {
+            store.dropAll();
+        }
+        if (database != null) {
+            database.commit();
+        }
+        datasourceFixture.dropSchema();
+        if (database != null && !database.getConnection().isClosed()) {
+            database.close();
+        }
+    }
+
+//    @AfterAll
+//    public static void killDb(final RdbmsDatasourceFixture datasourceFixture) throws Exception {
+//        datasourceFixture.dropSchema();
+//        datasourceFixture.teardownDatasource();
+//    }
+
+    protected void executeInitState(final RdbmsDatasourceFixture datasourceFixture, RdbmsModel rdbmsModel) throws SQLException, LiquibaseException {
+        liquibase = getLiquibaseFromModel(rdbmsModel,
+                datasourceFixture.getDialect(),
+                database);
+
+        executeLiquibase("initial",
+                liquibase,
+                database);
+
+        modelStoreRepository.addVersion(
+                ModelVersion.buildVersion()
+                        .modelName(rdbmsModel.getName())
+                        .version(new Semver(rdbmsModel.getVersion()))
+                        .addEntry(ModelVersion.ModelEntry.buildEntry()
+                                .modelType(RDBMS_MODEL_TYPE)
+                                .data(RdbmsModelStreamProvider.getStreamsFromRdbmsModel(rdbmsModel))
+                                .build())
+                        .build()
+        );
+
+    }
+}

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?><databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1" dbms="postgresql" id="create-table-T_TESTUPDATEACTION_CREATED_TABLE-1.0.0_1.0.1" logicalFilePath="create-tables">
+            
+        <createTable remarks="TestUpdateAction.CreatedTable" tableName="T_TESTUPDATEACTION_CREATED_TABLE">
+                  
+            <column name="ID" remarks="TestUpdateAction.Partner#_id" type="UUID">
+                <constraints primaryKey="true" primaryKeyName="PK_ID"/>
+            </column>
+                  
+            <column name="C_NAME" remarks="TestUpdateAction.CreatedTable#name" type="VARCHAR(255)">
+                <constraints/>
+            </column>
+                
+        </createTable>
+          
+    </changeSet>
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1" dbms="postgresql" id="create-fields-in-T_TESTUPDATEACTION_CONTRACT-1.0.0_1.0.1" logicalFilePath="create-fields">
+            
+        <addColumn tableName="T_TESTUPDATEACTION_CONTRACT">
+                  
+            <column name="C_MANDATORY" remarks="TestUpdateAction.Contract#mandatory" type="VARCHAR(255)">
+                <constraints/>
+            </column>
+                
+        </addColumn>
+          
+    </changeSet>
+    
+</databaseChangeLog>

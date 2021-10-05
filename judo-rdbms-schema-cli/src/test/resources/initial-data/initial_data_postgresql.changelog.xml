@@ -1,0 +1,31 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:pro="http://www.liquibase.org/xml/ns/pro" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-4.1.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.1.xsd">
+    <changeSet author="robson (generated)" id="1633010145703-6">
+        <loadData commentLineStartsWith="#" encoding="UTF-8" file="data/t_testupdateaction_contract.csv" quotchar="&quot;" separator="," tableName="t_testupdateaction_contract">
+            <column header="id" name="id" type="uuid"/>
+            <column header="type" name="type" type="STRING"/>
+            <column header="version" name="version" type="NUMERIC"/>
+            <column header="create_username" name="create_username" type="skip"/>
+            <column header="create_user_id" name="create_user_id" type="skip"/>
+            <column header="create_timestamp" name="create_timestamp" type="DATE"/>
+            <column header="update_username" name="update_username" type="skip"/>
+            <column header="update_user_id" name="update_user_id" type="skip"/>
+            <column header="update_timestamp" name="update_timestamp" type="skip"/>
+            <column header="c_topic" name="c_topic" type="STRING"/>
+        </loadData>
+    </changeSet>
+    <changeSet author="robson (generated)" id="1633010145703-7">
+        <loadData commentLineStartsWith="#" encoding="UTF-8" file="data/t_testupdateaction_partner.csv" quotchar="&quot;" separator="," tableName="t_testupdateaction_partner">
+            <column header="id" name="id" type="uuid"/>
+            <column header="type" name="type" type="STRING"/>
+            <column header="version" name="version" type="NUMERIC"/>
+            <column header="create_username" name="create_username" type="skip"/>
+            <column header="create_user_id" name="create_user_id" type="skip"/>
+            <column header="create_timestamp" name="create_timestamp" type="DATE"/>
+            <column header="update_username" name="update_username" type="skip"/>
+            <column header="update_user_id" name="update_user_id" type="skip"/>
+            <column header="update_timestamp" name="update_timestamp" type="skip"/>
+            <column header="c_name" name="c_name" type="STRING"/>
+        </loadData>
+    </changeSet>
+</databaseChangeLog>

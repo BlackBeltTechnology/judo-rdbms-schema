@@ -1,0 +1,258 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>hu.blackbelt.judo.rdbms.schema</groupId>
+    <artifactId>testupdateaction-backend</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+
+    <name>TestUpdateAction backend</name>
+    <packaging>pom</packaging>
+
+    <!--
+    
+    <parent>
+        <groupId>hu.blackbelt.judo.tatami.itests</groupId>
+        <artifactId>hu.blackbelt.judo.tatami.itests</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../</relativePath>
+    </parent>
+
+    <modelVersion>4.0.0</modelVersion>
+    <artifactId>TestUpdateAction</artifactId>
+    <packaging>bundle</packaging>
+
+    -->
+    
+    <properties>
+        <model-artifactId>TestUpdateAction</model-artifactId>
+        <model-name>TestUpdateAction</model-name>
+        <model-version>1.0.0-SNAPSHOT</model-version>
+
+        <dialectList>hsqldb,postgresql</dialectList>
+        <ignoreOpenapi>true</ignoreOpenapi>
+        <validateModels>false</validateModels>
+
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <timestamp>${maven.build.timestamp}</timestamp>
+        <maven.build.timestamp.format>yyyyMMddHHmmss</maven.build.timestamp.format>
+        <maven.compiler.source>11</maven.compiler.source>
+        <maven.compiler.target>11</maven.compiler.target>
+
+        <pax-cdi-version>1.1.3</pax-cdi-version>
+        <slf4j-version>1.6.6</slf4j-version>
+        <karaf-version>4.3.3</karaf-version>
+
+        <judo-tatami-version>1.1.0.20210921_190616_af34616a_develop</judo-tatami-version>
+        <judo-platform-version>2.0.1.20210921_201241_2343b5f_develop</judo-platform-version>
+        <judo-services-version>1.1.0.20210921_193104_1aca1511_develop</judo-services-version>
+
+        <osgi-jxls-version>1.0.2</osgi-jxls-version>
+        <structured-map-proxy-version>1.0.6.20210728_232647_7cb356d_develop</structured-map-proxy-version>
+        <judo-dao-api-version>1.0.2.20210830_140644_42d048a_develop</judo-dao-api-version>
+        <judo-dispatcher-api-version>1.0.2.20210712_071455_ed03d3b_develop</judo-dispatcher-api-version>
+        <judo-sdk-common-version>1.0.0.20210908_092844_3776dd4_develop</judo-sdk-common-version>
+        <mapper-version>1.0.2</mapper-version>
+
+        <osgi-filestore-version>1.2.0</osgi-filestore-version>
+        <osgi-liquibase-version>1.2.0</osgi-liquibase-version>
+
+    </properties>
+
+    <build>
+
+        <pluginManagement>
+            <plugins>
+
+                <plugin>
+                    <groupId>org.apache.karaf.tooling</groupId>
+                    <artifactId>karaf-maven-plugin</artifactId>
+                    <version>${karaf-version}</version>
+                </plugin>
+
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-install-plugin</artifactId>
+                    <version>2.5.2</version>
+                </plugin>
+
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-deploy-plugin</artifactId>
+                    <version>2.8.2</version>
+                </plugin>
+
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-failsafe-plugin</artifactId>
+                    <version>3.0.0-M5</version>
+                    <executions>
+                        <execution>
+                            <goals>
+                                <goal>integration-test</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+
+            </plugins>
+        </pluginManagement>
+        <plugins>
+            <!-- Report active profiles on console. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-help-plugin</artifactId>
+                <version>3.2.0</version>
+                <executions>
+                    <execution>
+                        <id>show-profiles</id>
+                        <phase>initialize</phase>
+                        <goals>
+                            <goal>active-profiles</goal>
+                        </goals>
+                        <inherited>false</inherited>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <modules>
+        <module>model</module>
+        <module>karaf-features</module>
+        <module>karaf-offline</module>
+    </modules>
+
+    <profiles>
+        <profile>
+            <id>integration-test</id>
+            <activation>
+                <property>
+                    <name>integrationTest</name>
+                </property>
+            </activation>
+
+            <modules>
+                <module>integration-test</module>
+            </modules>
+
+        </profile>
+
+        <profile>
+            <id>sign-artifacts</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <version>1.6</version>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>sign</goal>
+                                </goals>
+                                <configuration>
+                                    <keyname>${gpg.keyname}</keyname>
+                                    <passphraseServerId>${gpg.keyname}</passphraseServerId>
+                                    <!-- This is necessary for gpg to not try to use the pinentry programs -->
+                                    <gpgArguments>
+                                        <arg>--pinentry-mode</arg>
+                                        <arg>loopback</arg>
+                                    </gpgArguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <profile>
+            <id>release-dummy</id>
+            <distributionManagement>
+                <snapshotRepository>
+                    <id>dummy-distribution</id>
+                    <url>file:///tmp/maven-snapshot/</url>
+                </snapshotRepository>
+                <repository>
+                    <id>dummy-distribution</id>
+                    <url>file:///tmp/maven-release/</url>
+                </repository>
+            </distributionManagement>
+        </profile>
+
+        <profile>
+            <id>release-testupdateaction</id>
+            <distributionManagement>
+                <snapshotRepository>
+                    <id>nexus-distribution</id>
+                    <url>${env.MAVEN_UPSTREAM_SNAPSHOT}</url>
+                </snapshotRepository>
+                <repository>
+                    <id>nexus-distribution</id>
+                    <url>${env.MAVEN_UPSTREAM_RELEASE}</url>
+                </repository>
+            </distributionManagement>
+        </profile>
+
+        <profile>
+            <id>generate-github-release-body</id>
+            <activation>
+                <property>
+                    <name>github_release</name>
+                    <value>true</value>
+                </property>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-resources-plugin</artifactId>
+                        <version>3.2.0</version>
+                        <executions>
+                            <execution>
+                                <id>template-github-release-body</id>
+                                <phase>process-resources</phase>
+                                <goals>
+                                    <goal>copy-resources</goal>
+                                </goals>
+                                <configuration>
+                                    <outputDirectory>${basedir}/.release</outputDirectory>
+                                    <resources>
+                                        <resource>
+                                            <directory>${project.basedir}</directory>
+                                            <filtering>true</filtering>
+                                            <includes>
+                                                <include>.releasetemplate</include>
+                                            </includes>
+                                        </resource>
+                                    </resources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+    <repositories>
+        <repository>
+            <id>testupdateaction-distribution</id>
+            <name>testupdateaction-distribution</name>
+            <url>https://nexus.judo.technology/repository/maven-testupdateaction/</url>
+        </repository>
+    </repositories>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter</artifactId>
+                <version>5.8.0</version>
+                <scope>test</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+</project>

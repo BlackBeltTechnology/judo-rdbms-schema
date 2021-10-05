@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?><databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+      
+    <changeSet author="tatami-rdbms2liquibase" context="1.0.0_1.0.1" dbms="hsqldb" id="create-field-T_TESTUPDATEACTION_CONTRACT-1.0.0_1.0.1" logicalFilePath="create-field">
+            
+        <sqlFile dbms="hsqldb" path="t_testupdateaction_contract_c_mandatory_create_hsqldb.sql"/>
+          
+    </changeSet>
+    
+</databaseChangeLog>

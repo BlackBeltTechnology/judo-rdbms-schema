@@ -1,0 +1,127 @@
+JUDO RDBMS Schema maven plugin
+===============================
+
+
+This plugin generates and executes RDBMS incremental changes between RDBMS models.
+
+## Requirements
+
+- Maven 3.6 and Java 1.8
+
+## Installation
+
+Include the plugin as a dependency in your Maven project. Change `LATEST_VERSION` to the latest tagged version.
+
+```
+<plugin>
+    <groupId>hu.blackbelt.judo</groupId>
+    <artifactId>judo-rdbms-schema-maven-plugin</artifactId>
+    <version>LATEST_VERSION</version>
+    ...
+</plugin>
+...
+
+```
+
+## Usage
+
+### Generate incremental models between models
+
+```
+<execution>
+    <id>generate-incremental-schema</id>
+    <phase>compile</phase>
+    <goals>
+        <goal>generate</goal>
+    </goals>
+    <configuration>
+        <modelName>test</modelName> <!-- 1 -->
+        <baseModel>${basedir}/target/classes/esm/basemodel-rdbms.model</baseModel> <!-- 2 -->
+        <updateModel>${basedir}/target/classes/esm/updatemodel-rdbms.model</updateModel> <!-- 3 -->
+        <outputDirectory>${basedir}/target/classes/schema</outputDirectory> <!-- 4 -->
+        <reviewScriptDirectory>${basedir}/target/classes/esm/artifact</reviewScriptDirectory> <!-- 5 -->
+        <jdbcUrl>jdbc:postgresql://localhost/test</jdbcUrl> <!-- 6 -->
+        <dbType>postgresql</dbType> <!-- 7 -->
+        <dbUser>user</dbUser> <!-- 8 -->
+        <dbPassword>password</dbPassword> <!-- 9 -->
+        <baseModelVersion>1.0.1</baseModelVersion> <!-- 10 -->
+        <updateModelVersion>1.0.1</updateModel> <!-- 11 -->
+    </configuration>
+</execution>
+
+```
+
+Where the parameter type is URI, the scheme can be file or mvn as follows:
+`mvn:<groupId>:<artifactId>[:<extension>[:<classifier>]]:<version>[!path/in/archive]`
+
+<1> Model Logical name.
+
+<2> Base model model URI.
+
+<3> Update model model URI.
+
+<4> The destination path where the transformation output is generated.  (Default: ${project.basedir}/target/classes/schema)
+
+<5> The review script directory where the review scripts are read from.  (Default: ${project.basedir}/target/classes/schema)
+
+<6> JDBC URL which is used when base model read database from. (Optional)
+
+<7> Database type which increented model generated for. (Optional)
+Valid values are:
+- hsqldb, 
+- postgresql
+
+<8> Database user which is used to connect (Optional)
+
+<9> Database password which is used to connect (Optional)
+
+<10> When the contained version in base model is not suitable,
+int this parameter was used in the base model. This helps to
+track own version in schema in project.
+
+<11> When the contained version in update model is not suitable,
+int this parameter was used in the update model. This helps to
+track own version in schema in project.
+
+### Execute incremental model on a database
+
+```
+<execution>
+    <id>generate-incremental-schema</id>
+    <phase>compile</phase>
+    <goals>
+        <goal>execute</goal>
+    </goals>
+    <configuration>
+        <modelName>test</modelName> <!-- 1 -->
+        <baseModelVersion>1.0.0</baseModelVersion> <!-- 2 -->
+        <updateModelVersion>1.0.1</updateModelVersion> <!-- 3 -->
+        <incrementalDirectory>${basedir}/target/classes/schema</incrementalDirectory> <!-- 4 -->
+        <jdbcUrl>jdbc:postgresql://localhost/test</jdbcUrl> <!-- 5 -->
+        <dbType>postgresql</dbType> <!-- 6 -->
+        <dbUser>user</dbUser> <!-- 7 -->
+        <dbPassword>password</dbPassword> <!-- 8 -->
+    </configuration>
+</execution>
+
+```
+
+<1> Model Logical name.
+
+<2> Base model version
+
+<3> Update model version
+
+<4> The incremental script directory whih us executed on database.  (Default: ${project.basedir}/target/classes/schema)
+
+<5> JDBC URL which is used when base model read database from.
+
+<6> Database type which increented model generated for. Valid values are:
+- hsqldb,
+- postgresql
+
+<7> Database user which is used to connect
+
+<8> Database password which is used to connect
+
+

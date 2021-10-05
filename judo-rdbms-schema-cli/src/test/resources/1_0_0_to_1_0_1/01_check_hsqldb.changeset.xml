@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?><databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+      
+    <preConditions>
+            
+        <not>
+                  
+            <tableExists tableName="BACKUP_T_TESTUPDATEACTION_CONTRACT"/>
+                
+        </not>
+            
+        <tableExists tableName="T_TESTUPDATEACTION_CONTRACT"/>
+            
+        <tableExists tableName="T_TESTUPDATEACTION_PARTNER"/>
+            
+        <columnExists columnName="TYPE" tableName="T_TESTUPDATEACTION_CONTRACT"/>
+            
+        <columnExists columnName="VERSION" tableName="T_TESTUPDATEACTION_CONTRACT"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_TESTUPDATEACTION_CONTRACT"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_TESTUPDATEACTION_CONTRACT"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_TESTUPDATEACTION_CONTRACT"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_TESTUPDATEACTION_CONTRACT"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_TESTUPDATEACTION_CONTRACT"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_TESTUPDATEACTION_CONTRACT"/>
+            
+        <columnExists columnName="C_TOPIC" tableName="T_TESTUPDATEACTION_CONTRACT"/>
+            
+        <columnExists columnName="TYPE" tableName="T_TESTUPDATEACTION_PARTNER"/>
+            
+        <columnExists columnName="VERSION" tableName="T_TESTUPDATEACTION_PARTNER"/>
+            
+        <columnExists columnName="CREATE_USERNAME" tableName="T_TESTUPDATEACTION_PARTNER"/>
+            
+        <columnExists columnName="CREATE_USER_ID" tableName="T_TESTUPDATEACTION_PARTNER"/>
+            
+        <columnExists columnName="CREATE_TIMESTAMP" tableName="T_TESTUPDATEACTION_PARTNER"/>
+            
+        <columnExists columnName="UPDATE_USERNAME" tableName="T_TESTUPDATEACTION_PARTNER"/>
+            
+        <columnExists columnName="UPDATE_USER_ID" tableName="T_TESTUPDATEACTION_PARTNER"/>
+            
+        <columnExists columnName="UPDATE_TIMESTAMP" tableName="T_TESTUPDATEACTION_PARTNER"/>
+            
+        <columnExists columnName="C_NAME" tableName="T_TESTUPDATEACTION_PARTNER"/>
+            
+        <columnExists columnName="ID" tableName="T_TESTUPDATEACTION_CONTRACT"/>
+            
+        <columnExists columnName="ID" tableName="T_TESTUPDATEACTION_PARTNER"/>
+          
+    </preConditions>
+    
+</databaseChangeLog>
