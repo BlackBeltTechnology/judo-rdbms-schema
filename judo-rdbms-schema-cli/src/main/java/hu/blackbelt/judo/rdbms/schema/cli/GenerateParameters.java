@@ -27,7 +27,7 @@ public interface GenerateParameters extends DatabaseParameters {
             description = "Model update file. This the version incremental version updated to")
     File updateModelFile();
 
-    @Option(longName = {"updateVersion", "JUDO_UPDATE_MODEL_VERSION"}, shortName = "uv",
+    @Option(longName = {"updateModelVersion", "JUDO_UPDATE_MODEL_VERSION"}, shortName = "uv",
             defaultToNull = true,
             description = "Model update version. This the version incremental version updated to, it it is given overrides" +
                     "the version presented inside the update model")
