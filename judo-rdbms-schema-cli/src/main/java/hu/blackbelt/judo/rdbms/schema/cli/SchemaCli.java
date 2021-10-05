@@ -169,11 +169,9 @@ public final class SchemaCli {
                 colorize("=========================================================================", new Attribute[]{RED_TEXT(), YELLOW_BACK(), BOLD()}) + "\n");
 
 
-        FileSystemReviewResolver fileSystemReviewResolver;
+        FileSystemReviewResolver fileSystemReviewResolver = null;
         if (generateParameters.reviewScriptDirectory() != null) {
             fileSystemReviewResolver = new FileSystemReviewResolver(generateParameters.reviewScriptDirectory());
-        } else {
-            fileSystemReviewResolver = new FileSystemReviewResolver(generateParameters.outputDirectory());
         }
         RdbmsIncrementalGenerator rdbmsIncrementalGenerator =
                 RdbmsIncrementalGenerator.createRdbmsIncrementalExecutionContext(RdbmsIncrementalGenerator.RdbmsIncrementalExecutionContextParameter.builder()

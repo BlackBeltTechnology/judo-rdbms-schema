@@ -126,11 +126,9 @@ public final class GenerationMojo extends AbstractSchemaMojo {
                     colorize("=========================================================================", new Attribute[]{RED_TEXT(), YELLOW_BACK(), BOLD()}) + "\n");
 
 
-            FileSystemReviewResolver fileSystemReviewResolver;
+            FileSystemReviewResolver fileSystemReviewResolver = null;
             if (reviewScriptDirectory != null) {
                 fileSystemReviewResolver = new FileSystemReviewResolver(reviewScriptDirectory);
-            } else {
-                fileSystemReviewResolver = new FileSystemReviewResolver(outputDirectory);
             }
             RdbmsIncrementalGenerator rdbmsIncrementalGenerator =
                     RdbmsIncrementalGenerator.createRdbmsIncrementalExecutionContext(RdbmsIncrementalGenerator.RdbmsIncrementalExecutionContextParameter.builder()
