@@ -29,6 +29,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
+import static com.pivovarit.function.ThrowingSupplier.sneaky;
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.LoadArguments.liquibaseLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.SaveArguments.liquibaseSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.buildLiquibaseModel;
@@ -197,11 +198,11 @@ public class RdbmsIncrementalGenerator {
         dropBackupModel = resolve(parameter.dropBackupModel, parameter.dropBackupModelUrl, dropBackup);
 
         reviewResolver = new ReviewResolverAndCollector(
-                Optional.ofNullable(parameter.reviewResolver).orElseGet(() ->
+                Optional.ofNullable(parameter.reviewResolver).orElseGet(sneaky(() ->
                         new FileSystemReviewResolver(
-                                Optional.ofNullable(parameter.schemaScripts)
-                                        .orElseThrow(() -> new IllegalArgumentException("ReviewResolver or SchemaScripts have to be defined"))))
-        );
+                                getSaveDirectory(Optional.ofNullable(parameter.schemaScripts)
+                                        .orElseThrow(() -> new IllegalArgumentException("ReviewResolver or SchemaScripts have to be defined")))))
+        ));
 
         reviewCollector = (ReviewResolverAndCollector) reviewResolver;
 
