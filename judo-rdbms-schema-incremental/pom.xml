@@ -4,7 +4,7 @@
     <parent>
         <groupId>hu.blackbelt.judo</groupId>
         <artifactId>judo-rdbms-schema-parent</artifactId>
-        <version>1.0.0-SNAPSHOT</version>
+        <version>${revision}</version>
     </parent>
     
     <artifactId>judo-rdbms-schema-incremental</artifactId>

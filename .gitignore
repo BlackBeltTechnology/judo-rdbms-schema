@@ -57,4 +57,5 @@ wercker.env
 /**/GSModel.log*
 /**/*.log
 .release
+**/.flattened-pom.xml
 
