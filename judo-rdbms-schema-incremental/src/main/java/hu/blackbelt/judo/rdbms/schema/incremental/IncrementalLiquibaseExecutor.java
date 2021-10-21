@@ -36,6 +36,7 @@ import static hu.blackbelt.judo.meta.rdbmsNameMapping.support.RdbmsNameMappingMo
 import static hu.blackbelt.judo.meta.rdbmsRules.support.RdbmsTableMappingRulesModelResourceSupport.registerRdbmsTableMappingRulesMetamodel;
 import static hu.blackbelt.judo.rdbms.schema.incremental.CheckRdbmsModelCompatibility.isRdbmsModelIdentical;
 import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator.createRdbmsIncrementalExecutionContext;
+import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase.Rdbms2LiquibaseParameter.rdbms2LiquibaseParameter;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseIncremental.executeRdbms2LiquibaseIncrementalTransformation;
 
 @Slf4j
@@ -71,7 +72,10 @@ public class IncrementalLiquibaseExecutor {
         try {
             LiquibaseModel liquibaseModel = buildLiquibaseModel().name(rdbmsModel.getName()).build();
 
-            Rdbms2Liquibase.executeRdbms2LiquibaseTransformation(rdbmsModel, liquibaseModel, dialect);
+            Rdbms2Liquibase.executeRdbms2LiquibaseTransformation(rdbms2LiquibaseParameter()
+                    .rdbmsModel(rdbmsModel)
+                    .liquibaseModel(liquibaseModel)
+                    .dialect(dialect));
 
             ByteArrayOutputStream liquibaseStream = new ByteArrayOutputStream();
             liquibaseModel.saveLiquibaseModel(liquibaseSaveArgumentsBuilder()

@@ -10,6 +10,7 @@ import hu.blackbelt.judo.meta.rdbms.RdbmsOperationMeta;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.meta.rdbms.support.RdbmsModelResourceSupport;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.FileSystemReviewResolver;
+import hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseIncremental;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.ReviewResolver;
 import liquibase.resource.ResourceAccessor;
 import lombok.Builder;
@@ -43,6 +44,7 @@ import static hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExe
 import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsCloneUtil.cloneRdbms;
 import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator.ExecutionPhase.*;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase.calculateRdbms2LiquibaseTransformationScriptURI;
+import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseIncremental.Rdbms2LiquibaseIncrementalParameter.rdbms2LiquibaseIncrementalParameter;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseIncremental.executeRdbms2LiquibaseIncrementalTransformation;
 import static java.lang.String.format;
 import static java.util.Optional.ofNullable;
@@ -87,9 +89,7 @@ public class RdbmsIncrementalGenerator {
 
     final String dialect;
     final Map<String, String> missingSqlScripts;
-    final File schemaSqlScriptsDirectory;
     final Map<String, String> backupDataScripts;
-    final File dataScriptsSqlDirectory;
 
     final RdbmsIncrementalExecutionContextParameter parameter;
     final ReviewCollector reviewCollector;
@@ -206,9 +206,6 @@ public class RdbmsIncrementalGenerator {
 
         reviewCollector = (ReviewResolverAndCollector) reviewResolver;
 
-        schemaSqlScriptsDirectory = parameter.schemaScripts;
-        dataScriptsSqlDirectory = parameter.schemaScripts;
-
         incrementalModel = buildRdbmsModel()
                 .name(baseModel.getName() + "_incremental")
                 .version(baseModel.getVersion() + "_to_" + updatedModel.getVersion()).build();
@@ -219,32 +216,27 @@ public class RdbmsIncrementalGenerator {
                 dialect,
                 true);
 
-        missingSqlScripts = new HashMap<>();
-        backupDataScripts = new HashMap<>();
-
-        executeRdbms2LiquibaseIncrementalTransformation(
-                incrementalModel,
-                checkModel,
-                backupModel,
-                beforeIncrementalModel,
-                updateDataBeforeIncrementalModel,
-                incrementalLiquibaseModel,
-                updateDataAfterIncrementalModel,
-                afterIncrementalModel,
-                dropBackupModel,
-                new Slf4jLog(log),
-                calculateRdbms2LiquibaseTransformationScriptURI(),
-                dialect,
-                missingSqlScripts,
-                reviewResolver,
-                backupDataScripts
+        Rdbms2LiquibaseIncremental.Rdbms2LiquibaseIncrementalResult result = executeRdbms2LiquibaseIncrementalTransformation(rdbms2LiquibaseIncrementalParameter()
+                .incrementalRdbmsModel(incrementalModel)
+                .dbCheckupLiquibaseModel(checkModel)
+                .dbBackupLiquibaseModel(backupModel)
+                .beforeIncrementalLiquibaseModel(beforeIncrementalModel)
+                .updateDataBeforeIncrementalLiquibaseModel(updateDataBeforeIncrementalModel)
+                .incrementalLiquibaseModel(incrementalLiquibaseModel)
+                .updateDataAfterIncrementalLiquibaseModel(updateDataAfterIncrementalModel)
+                .afterIncrementalLiquibaseModel(afterIncrementalModel)
+                .dbDropBackupLiquibaseModel(dropBackupModel)
+                .dialect(dialect)
+                .reviewResolver(reviewResolver)
         );
+
+        missingSqlScripts = result.getMissingReviewScripts();
+        backupDataScripts = result.getBackupDataSqlFiles();
 
         aggregated = buildLiquibaseModel()
                 .name("00_" + baseModel.getName() + "_incremental")
                 .version(baseVersion.toString() + "_to_" + updatedVersion.toString())
                 .build();
-
 
         databaseChangeLog changeLog = newdatabaseChangeLogBuilder()
                 .withInclude(newIncludeBuilder()
