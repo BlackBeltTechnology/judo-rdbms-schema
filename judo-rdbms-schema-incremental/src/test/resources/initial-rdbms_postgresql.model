@@ -107,6 +107,15 @@
       <fields xsi:type="rdbms:RdbmsValueField" xmi:id="(asm/(psm/(esm/_oXqyIP-IEeus09cQOWzo-A)/EntityType)/EntityClass)/TableUpdateTimestampField" name="TestUpdateAction.Partner#_update_timestamp" uuid="TestUpdateAction.Partner#_update_timestamp" sqlName="UPDATE_TIMESTAMP" rdbmsTypeName="TIMESTAMP WITH TIME ZONE" size="-1" precision="-1" scale="-1" storageByte="-1"/>
       <fields xsi:type="rdbms:RdbmsValueField" xmi:id="(asm/(psm/(esm/_qlGTAP-IEeus09cQOWzo-A)/Attribute)/Attribute)/TableValueField" name="TestUpdateAction.Partner#name" uuid="TestUpdateAction.Partner#name" sqlName="C_NAME" rdbmsTypeName="VARCHAR" size="255" precision="-1" scale="-1" storageByte="-1"/>
     </rdbmsTables>
+    <rdbmsTables xmi:id="CREATED_TABLE" name="TestUpdateAction.CreatedTable" uuid="TestUpdateAction.CreatedTable" sqlName="T_TESTUPDATEACTION_CREATED_TABLE" primaryKey="CREATED_TABLE_ID">
+      <fields xsi:type="rdbms:RdbmsIdentifierField" xmi:id="CREATED_TABLE_ID" name="TestUpdateAction.CreatedTable#_id" uuid="TestUpdateAction.CreatedTable#_id" sqlName="ID" rdbmsTypeName="UUID" size="-1" precision="-1" scale="-1" storageByte="-1"/>
+      <fields xsi:type="rdbms:RdbmsValueField" xmi:id="CREATED_TABLE_OPTIONAL_FIELD" mandatory="false" name="TestUpdateAction.CreatedTable#name" uuid="TestUpdateAction.CreatedTable#name" sqlName="C_NAME" rdbmsTypeName="VARCHAR" size="255" precision="-1" scale="-1" storageByte="-1"/>
+    </rdbmsTables>
+    <rdbmsTables xmi:id="CREATED_TABLE2" name="TestUpdateAction.CreatedTable2" uuid="TestUpdateAction.CreatedTable2" sqlName="T_TESTUPDATEACTION_CREATED_TABLE2" primaryKey="CREATED_TABLE2_ID">
+      <fields xsi:type="rdbms:RdbmsIdentifierField" xmi:id="CREATED_TABLE2_ID" name="TestUpdateAction.CreatedTable2#_id" uuid="TestUpdateAction.CreatedTable2#_id" sqlName="ID" rdbmsTypeName="UUID" size="-1" precision="-1" scale="-1" storageByte="-1"/>
+      <fields xsi:type="rdbms:RdbmsValueField" xmi:id="CREATED_TABLE2_OPTIONAL_FIELD" mandatory="false" name="TestUpdateAction.CreatedTable2#name" uuid="TestUpdateAction.CreatedTable2#name" sqlName="C_NAME" rdbmsTypeName="VARCHAR" size="255" precision="-1" scale="-1" storageByte="-1"/>
+    </rdbmsTables>
+
     <configuration xmi:id="(asm/(psm/(esm/_EL1zwP91Eeus09cQOWzo-A)/Model)/Package)/Configuration" dialect="postgresql"/>
   </rdbms:RdbmsModel>
 </xmi:XMI>
