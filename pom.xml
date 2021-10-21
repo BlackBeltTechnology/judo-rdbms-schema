@@ -56,10 +56,10 @@
         <surefire-version>3.0.0-M5</surefire-version>
 
         <osgi-liquibase-version>1.2.0</osgi-liquibase-version>
-        <judo-meta-rdbms-version>1.0.0.20210919_142417_c006159_develop</judo-meta-rdbms-version>
-        <judo-meta-liquibase-version>1.0.0.20210911_062318_f6862da_develop</judo-meta-liquibase-version>
-        <judo-tatami-core-version>1.1.0.20210826_122535_00e8177_develop</judo-tatami-core-version>
-        <judo-tatami-version>1.1.0.20211005_235723_26bc8648_develop</judo-tatami-version>
+        <judo-meta-rdbms-version>1.0.0.20211020_100420_054a1e25_develop</judo-meta-rdbms-version>
+        <judo-meta-liquibase-version>1.0.0.20211020_100807_dda58e67_develop</judo-meta-liquibase-version>
+        <judo-tatami-core-version>1.1.0.20211020_093631_a2ee6dc4_develop</judo-tatami-core-version>
+        <judo-tatami-version>1.1.0.20211021_175811_cf2c9a46_feature_JNG_3184_DuplicatePKInInIncremental</judo-tatami-version>
     </properties>
 
     <build>
