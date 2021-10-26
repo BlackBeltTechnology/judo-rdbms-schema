@@ -5,7 +5,7 @@
         <createTable remarks="TestUpdateAction.CreatedTable" tableName="T_TESTUPDATEACTION_CREATED_TABLE">
                   
             <column name="ID" remarks="TestUpdateAction.CreatedTable#_id" type="VARCHAR(36)">
-                <constraints primaryKey="true" primaryKeyName="PK_ID"/>
+                <constraints primaryKey="true"/>
             </column>
                   
             <column name="C_NAME" remarks="TestUpdateAction.CreatedTable#name" type="VARCHAR(255)">
