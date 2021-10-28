@@ -1,7 +1,6 @@
 package hu.blackbelt.judo.rdbms.schema.cli;
 
 import com.google.common.collect.ImmutableMap;
-import com.vdurmont.semver4j.Semver;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsModelStreamProvider;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelStoreRepository;
@@ -25,6 +24,7 @@ import java.sql.SQLException;
 import static hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor.*;
 import static hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor.RDBMS_MODEL_TYPE;
 import static hu.blackbelt.judo.rdbms.schema.incremental.LiquibaseVersionUpdate.executeLiquibase;
+import static hu.blackbelt.judo.rdbms.schema.modelstore.SemverFactory.createSemver;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 
@@ -80,7 +80,7 @@ public class SchemaCliTest {
         modelStoreRepository.addVersion(
                 ModelVersion.buildVersion()
                         .modelName(rdbmsModel.getName())
-                        .version(new Semver(rdbmsModel.getVersion()))
+                        .version(createSemver(rdbmsModel.getVersion()))
                         .addEntry(ModelVersion.ModelEntry.buildEntry()
                                 .modelType(RDBMS_MODEL_TYPE)
                                 .data(RdbmsModelStreamProvider.getStreamsFromRdbmsModel(rdbmsModel))
@@ -102,7 +102,7 @@ public class SchemaCliTest {
     @Test
     void testExecutionFromLocalDirectory(final RdbmsDatasourceFixture datasourceFixture) throws SQLException {
         assertThat(getLatestRdbmsVersion(MODEL_NAME, datasourceFixture.getDataSource()).get(),
-                equalTo(new Semver("1.0.0")));
+                equalTo(createSemver("1.0.0")));
 
         testGenerationWithLocalBaseModelUpdate1(datasourceFixture, TEST_EXECUTION_FROM_LOCAL_DIRECTORY);
         String[] args = new String[] {
@@ -119,7 +119,7 @@ public class SchemaCliTest {
         SchemaCli.main(args);
 
         assertThat(getLatestRdbmsVersion(MODEL_NAME, datasourceFixture.getDataSource()).get(),
-                equalTo(new Semver("1.0.1")));
+                equalTo(createSemver("1.0.1")));
 
         testGenerationWithLocalBaseModelUpdate2(datasourceFixture, TEST_EXECUTION_FROM_LOCAL_DIRECTORY);
         args = new String[] {
@@ -136,14 +136,14 @@ public class SchemaCliTest {
         SchemaCli.main(args);
 
         assertThat(getLatestRdbmsVersion(MODEL_NAME, datasourceFixture.getDataSource()).get(),
-                equalTo(new Semver("1.0.2")));
+                equalTo(createSemver("1.0.2")));
 
     }
 
     @Test
     void testExecutionFromClassLoader(final RdbmsDatasourceFixture datasourceFixture) throws SQLException {
         assertThat(getLatestRdbmsVersion(MODEL_NAME, datasourceFixture.getDataSource()).get(),
-                equalTo(new Semver("1.0.0")));
+                equalTo(createSemver("1.0.0")));
 
         String[] args = new String[] {
                 "execute",
@@ -158,7 +158,7 @@ public class SchemaCliTest {
         SchemaCli.main(args);
 
         assertThat(getLatestRdbmsVersion(MODEL_NAME, datasourceFixture.getDataSource()).get(),
-                equalTo(new Semver("1.0.1")));
+                equalTo(createSemver("1.0.1")));
 
     }
 

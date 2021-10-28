@@ -27,6 +27,7 @@ import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.LoadArgume
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.loadLiquibaseModel;
 import static hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor.*;
 import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator.ExecutionPhase.dropBackup;
+import static hu.blackbelt.judo.rdbms.schema.modelstore.SemverFactory.createSemver;
 
 @Mojo(name = "execute",
         defaultPhase = LifecyclePhase.GENERATE_RESOURCES,
@@ -57,7 +58,7 @@ public final class ExecutionMojo extends AbstractSchemaMojo {
         Semver baseVersionSemver;
         if (baseModelVersion != null) {
             getLog().info(colorize("Base version is defined, using that version", YELLOW_TEXT()));
-            baseVersionSemver = new Semver(baseModelVersion);
+            baseVersionSemver = createSemver(baseModelVersion);
         } else {
             getLog().info(colorize("Base version is not defined, using latest RDBMS version in DataBase", YELLOW_TEXT()));
             try {
@@ -67,7 +68,7 @@ public final class ExecutionMojo extends AbstractSchemaMojo {
             }
         }
 
-        Semver updateVersionSemver = new Semver(updateModelVersion);
+        Semver updateVersionSemver = createSemver(updateModelVersion);
         String versionPath = (baseVersionSemver + "_to_" + updateVersionSemver).replaceAll("\\.", "_");
 
         ResourceAccessor resourceAccessor = new ClassLoaderResourceAccessor(this.getClass().getClassLoader()) {

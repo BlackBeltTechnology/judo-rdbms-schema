@@ -10,6 +10,8 @@ import java.text.SimpleDateFormat;
 import java.util.Collection;
 import java.util.Date;
 
+import static hu.blackbelt.judo.rdbms.schema.modelstore.SemverFactory.createSemver;
+
 @Builder(builderMethodName = "buildVersion", toBuilder = true)
 public final class ModelVersion {
 
@@ -18,7 +20,7 @@ public final class ModelVersion {
 
     @Getter @Builder.Default
     private Semver version =
-            new Semver("1.0.0." + new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()));
+            createSemver("1.0.0." + new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()));
 
     @Getter @Builder.Default
     private Timestamp createTime = new Timestamp(new Date().getTime());

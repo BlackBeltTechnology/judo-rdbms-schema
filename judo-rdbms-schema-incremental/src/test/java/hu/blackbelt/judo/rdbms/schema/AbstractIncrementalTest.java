@@ -1,7 +1,6 @@
 package hu.blackbelt.judo.rdbms.schema;
 
 import com.google.common.collect.ImmutableMap;
-import com.vdurmont.semver4j.Semver;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsModelStreamProvider;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelStoreRepository;
@@ -21,6 +20,7 @@ import java.sql.SQLException;
 
 import static hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor.*;
 import static hu.blackbelt.judo.rdbms.schema.incremental.LiquibaseVersionUpdate.executeLiquibase;
+import static hu.blackbelt.judo.rdbms.schema.modelstore.SemverFactory.createSemver;
 
 @Slf4j
 public abstract class AbstractIncrementalTest {
@@ -80,7 +80,7 @@ public abstract class AbstractIncrementalTest {
         modelStoreRepository.addVersion(
                 ModelVersion.buildVersion()
                         .modelName(rdbmsModel.getName())
-                        .version(new Semver(rdbmsModel.getVersion()))
+                        .version(createSemver(rdbmsModel.getVersion()))
                         .addEntry(ModelVersion.ModelEntry.buildEntry()
                                 .modelType(RDBMS_MODEL_TYPE)
                                 .data(RdbmsModelStreamProvider.getStreamsFromRdbmsModel(rdbmsModel))

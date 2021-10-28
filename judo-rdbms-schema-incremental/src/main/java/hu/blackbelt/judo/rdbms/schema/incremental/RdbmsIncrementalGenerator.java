@@ -2,7 +2,6 @@ package hu.blackbelt.judo.rdbms.schema.incremental;
 
 import com.pivovarit.function.ThrowingSupplier;
 import com.vdurmont.semver4j.Semver;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.liquibase.databaseChangeLog;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseNamespaceFixUriHandler;
@@ -26,7 +25,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -43,7 +41,7 @@ import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.buildRdbmsModel;
 import static hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor.*;
 import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsCloneUtil.cloneRdbms;
 import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator.ExecutionPhase.*;
-import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase.calculateRdbms2LiquibaseTransformationScriptURI;
+import static hu.blackbelt.judo.rdbms.schema.modelstore.SemverFactory.createSemver;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseIncremental.Rdbms2LiquibaseIncrementalParameter.rdbms2LiquibaseIncrementalParameter;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseIncremental.executeRdbms2LiquibaseIncrementalTransformation;
 import static java.lang.String.format;
@@ -157,10 +155,10 @@ public class RdbmsIncrementalGenerator {
         RdbmsModel baseModelForVersion = cloneRdbms(parameter.baseModel, null);
         RdbmsModel updatedModelForVersion = cloneRdbms(parameter.updatedModel, null);
 
-        baseVersion = new Semver(baseModelForVersion.getVersion());
-        Semver calculatedUpdatedVersion = new Semver(updatedModelForVersion.getVersion());
+        baseVersion = createSemver(baseModelForVersion.getVersion());
+        Semver calculatedUpdatedVersion = createSemver(updatedModelForVersion.getVersion());
         if (parameter.updatedVersion != null && parameter.updatedVersion.trim() != "") {
-            calculatedUpdatedVersion = new Semver(parameter.updatedVersion);
+            calculatedUpdatedVersion = createSemver(parameter.updatedVersion);
         }
 
         if (baseVersion.isEquivalentTo(calculatedUpdatedVersion)) {
@@ -301,7 +299,9 @@ public class RdbmsIncrementalGenerator {
     }
 
     public File getSaveDirectory(File target) throws IOException {
-        return new File(target, (baseVersion.toString() + "_to_" + updatedVersion.toString()).replaceAll("\\.", "_"));
+        return new File(target, (baseVersion.toString() + "_to_" + updatedVersion.toString())
+                .replaceAll("-", "_")
+                .replaceAll("\\.", "_"));
     }
 
 
