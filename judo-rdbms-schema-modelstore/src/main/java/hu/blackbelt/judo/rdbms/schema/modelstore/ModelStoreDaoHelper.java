@@ -5,6 +5,8 @@ import org.springframework.jdbc.core.PreparedStatementCallback;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.lob.LobHandler;
 
+import static hu.blackbelt.judo.rdbms.schema.modelstore.SemverFactory.createSemver;
+
 public final class ModelStoreDaoHelper {
     public static final String NAME = "NAME";
     public static final String TYPE = "TYPE";
@@ -33,7 +35,7 @@ public final class ModelStoreDaoHelper {
     }
 
     public static RowMapper<Semver> versionRowMapper() {
-        return (rs, rowNum) -> new Semver(rs.getString(1));
+        return (rs, rowNum) -> createSemver(rs.getString(1));
     }
 
     public static String insertStatement(String tableName) {
@@ -53,7 +55,7 @@ public final class ModelStoreDaoHelper {
     public static RowMapper<ModelVersion.ModelVersionBuilder> readVersionRowMapper(ModelVersion.ModelVersionBuilder modelVersionBuilder, LobHandler lobHandler) {
         return (rs, rowNum) ->
                 modelVersionBuilder.modelName(rs.getString(1))
-                        .version(new Semver(rs.getString(3)))
+                        .version(createSemver(rs.getString(3)))
                         .createTime(rs.getTimestamp(5))
                 .addEntry(ModelVersion.ModelEntry.buildEntry()
                         .modelType(rs.getString(2))

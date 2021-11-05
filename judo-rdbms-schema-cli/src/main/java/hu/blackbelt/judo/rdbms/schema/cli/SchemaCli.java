@@ -33,6 +33,7 @@ import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.loadLiquib
 import static hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor.*;
 import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator.ExecutionPhase.dropBackup;
 import static hu.blackbelt.judo.rdbms.schema.cli.DatabaseParameters.createDatasourceFroParameters;
+import static hu.blackbelt.judo.rdbms.schema.modelstore.SemverFactory.createSemver;
 
 @Slf4j
 public final class SchemaCli {
@@ -49,14 +50,17 @@ public final class SchemaCli {
         Semver baseVersion;
         if (executeParameters.baseModelVersion() != null) {
             log.info(colorize("Base version is defined, using that version", YELLOW_TEXT()));
-            baseVersion = new Semver(executeParameters.baseModelVersion());
+            baseVersion = createSemver(executeParameters.baseModelVersion());
+            baseVersion = createSemver(executeParameters.baseModelVersion());
         } else {
             log.info(colorize("Base version is not defined, using latest RDBMS version in DataBase", YELLOW_TEXT()));
             baseVersion = IncrementalLiquibaseExecutor.getLatestRdbmsVersion(executeParameters.modelName(), dataSource).orElseThrow(() -> new IllegalStateException("Could not determinate latest version from database"));
         }
 
-        Semver updateVersion = new Semver(executeParameters.updateModelVersion());
-        String versionPath = (baseVersion + "_to_" + updateVersion).replaceAll("\\.", "_");
+        Semver updateVersion = createSemver(executeParameters.updateModelVersion());
+        String versionPath = (baseVersion + "_to_" + updateVersion)
+                .replaceAll("-", "_")
+                .replaceAll("\\.", "_");
 
         ResourceAccessor resourceAccessor = new ClassLoaderResourceAccessor(SchemaCli.class.getClassLoader()) {
             @Override
@@ -157,7 +161,7 @@ public final class SchemaCli {
                     .build();
         }
 
-        Semver baseVersion = new Semver(baseRdbmsModel.getVersion());
+        Semver baseVersion = createSemver(baseRdbmsModel.getVersion());
 
         log.info("\n" +
                 colorize("=========================================================================", new Attribute[]{RED_TEXT(), YELLOW_BACK(), BOLD()}) + "\n" +

@@ -19,6 +19,7 @@ import static com.diogonunes.jcolor.Ansi.colorize;
 import static com.diogonunes.jcolor.Attribute.*;
 import static com.diogonunes.jcolor.Attribute.BRIGHT_BLUE_TEXT;
 import static hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor.*;
+import static hu.blackbelt.judo.rdbms.schema.modelstore.SemverFactory.createSemver;
 
 @Mojo(name = "generate",
         defaultPhase = LifecyclePhase.GENERATE_RESOURCES,
@@ -113,7 +114,7 @@ public final class GenerationMojo extends AbstractSchemaMojo {
                         .build();
             }
 
-            Semver baseVersion = new Semver(baseRdbmsModel.getVersion());
+            Semver baseVersion = createSemver(baseRdbmsModel.getVersion());
             // Semver updateVersion = new Semver(updateRdbmsModel.getVersion());
 
             getLog().info("\n" +
