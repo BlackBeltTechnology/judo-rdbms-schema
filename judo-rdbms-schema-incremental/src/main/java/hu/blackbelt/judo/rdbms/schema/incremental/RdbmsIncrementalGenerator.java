@@ -1,7 +1,6 @@
 package hu.blackbelt.judo.rdbms.schema.incremental;
 
 import com.pivovarit.function.ThrowingSupplier;
-import com.vdurmont.semver4j.Semver;
 import hu.blackbelt.judo.meta.liquibase.databaseChangeLog;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseNamespaceFixUriHandler;

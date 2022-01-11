@@ -1,7 +1,6 @@
 package hu.blackbelt.judo.rdbms.schema.maven.plugin;
 
 import com.diogonunes.jcolor.Attribute;
-import com.vdurmont.semver4j.Semver;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
@@ -21,7 +20,6 @@ import static com.diogonunes.jcolor.Attribute.*;
 import static com.diogonunes.jcolor.Attribute.BRIGHT_BLUE_TEXT;
 import static hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor.*;
 import static hu.blackbelt.judo.rdbms.schema.modelstore.VersionFactory.createVersion;
-import static org.osgi.framework.Version.parseVersion;
 
 @Mojo(name = "generate",
         defaultPhase = LifecyclePhase.GENERATE_RESOURCES,

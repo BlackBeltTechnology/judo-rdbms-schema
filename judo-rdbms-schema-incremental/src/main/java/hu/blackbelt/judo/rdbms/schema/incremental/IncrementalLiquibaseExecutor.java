@@ -1,7 +1,6 @@
 package hu.blackbelt.judo.rdbms.schema.incremental;
 
 import com.diogonunes.jcolor.Attribute;
-import com.vdurmont.semver4j.Semver;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.meta.rdbms.support.RdbmsModelResourceSupport;

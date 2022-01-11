@@ -1,6 +1,5 @@
 package hu.blackbelt.judo.rdbms.schema.modelstore;
 
-import com.vdurmont.semver4j.Semver;
 import lombok.*;
 import org.osgi.framework.Version;
 

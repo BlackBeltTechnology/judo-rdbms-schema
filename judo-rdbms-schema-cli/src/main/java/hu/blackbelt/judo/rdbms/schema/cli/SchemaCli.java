@@ -3,13 +3,11 @@ package hu.blackbelt.judo.rdbms.schema.cli;
 import com.diogonunes.jcolor.Attribute;
 import com.lexicalscope.jewel.JewelRuntimeException;
 import com.lexicalscope.jewel.cli.CliFactory;
-import com.vdurmont.semver4j.Semver;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor;
 import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
-import hu.blackbelt.judo.rdbms.schema.modelstore.VersionFactory;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.FileSystemReviewResolver;
 import liquibase.resource.ClassLoaderResourceAccessor;
 import liquibase.resource.FileSystemResourceAccessor;
@@ -36,7 +34,6 @@ import static hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExe
 import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator.ExecutionPhase.dropBackup;
 import static hu.blackbelt.judo.rdbms.schema.cli.DatabaseParameters.createDatasourceFroParameters;
 import static hu.blackbelt.judo.rdbms.schema.modelstore.VersionFactory.createVersion;
-import static org.osgi.framework.Version.parseVersion;
 
 @Slf4j
 public final class SchemaCli {
@@ -53,7 +50,6 @@ public final class SchemaCli {
         Version baseVersion;
         if (executeParameters.baseModelVersion() != null) {
             log.info(colorize("Base version is defined, using that version", YELLOW_TEXT()));
-            baseVersion = createVersion(executeParameters.baseModelVersion());
             baseVersion = createVersion(executeParameters.baseModelVersion());
         } else {
             log.info(colorize("Base version is not defined, using latest RDBMS version in DataBase", YELLOW_TEXT()));

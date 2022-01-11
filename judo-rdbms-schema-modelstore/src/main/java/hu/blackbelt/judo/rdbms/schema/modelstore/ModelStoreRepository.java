@@ -1,6 +1,5 @@
 package hu.blackbelt.judo.rdbms.schema.modelstore;
 
-import com.vdurmont.semver4j.Semver;
 import org.osgi.framework.Version;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.lob.DefaultLobHandler;
