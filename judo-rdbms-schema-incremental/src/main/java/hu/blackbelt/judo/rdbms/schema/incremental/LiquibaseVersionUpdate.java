@@ -1,7 +1,5 @@
 package hu.blackbelt.judo.rdbms.schema.incremental;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableSet;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.osgi.liquibase.LiquibaseExecutor;
 import liquibase.Liquibase;

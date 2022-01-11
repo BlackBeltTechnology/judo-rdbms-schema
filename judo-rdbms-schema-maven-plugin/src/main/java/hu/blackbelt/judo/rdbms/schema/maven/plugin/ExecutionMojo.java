@@ -1,7 +1,6 @@
 package hu.blackbelt.judo.rdbms.schema.maven.plugin;
 
 import com.diogonunes.jcolor.Attribute;
-import com.vdurmont.semver4j.Semver;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor;
@@ -12,6 +11,7 @@ import liquibase.resource.ResourceAccessor;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugins.annotations.*;
+import org.osgi.framework.Version;
 
 import javax.sql.DataSource;
 import java.io.File;
@@ -27,7 +27,7 @@ import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.LoadArgume
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.loadLiquibaseModel;
 import static hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor.*;
 import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator.ExecutionPhase.dropBackup;
-import static hu.blackbelt.judo.rdbms.schema.modelstore.SemverFactory.createSemver;
+import static hu.blackbelt.judo.rdbms.schema.modelstore.VersionFactory.createVersion;
 
 @Mojo(name = "execute",
         defaultPhase = LifecyclePhase.GENERATE_RESOURCES,
@@ -55,10 +55,10 @@ public final class ExecutionMojo extends AbstractSchemaMojo {
             throw new MojoExecutionException("Could not get datasource", e);
         }
 
-        Semver baseVersionSemver;
+        Version baseVersionSemver;
         if (baseModelVersion != null) {
             getLog().info(colorize("Base version is defined, using that version", YELLOW_TEXT()));
-            baseVersionSemver = createSemver(baseModelVersion);
+            baseVersionSemver = createVersion(baseModelVersion);
         } else {
             getLog().info(colorize("Base version is not defined, using latest RDBMS version in DataBase", YELLOW_TEXT()));
             try {
@@ -68,7 +68,7 @@ public final class ExecutionMojo extends AbstractSchemaMojo {
             }
         }
 
-        Semver updateVersionSemver = createSemver(updateModelVersion);
+        Version updateVersionSemver = createVersion(updateModelVersion);
         String versionPath = (baseVersionSemver + "_to_" + updateVersionSemver).replaceAll("\\.", "_");
 
         ResourceAccessor resourceAccessor = new ClassLoaderResourceAccessor(this.getClass().getClassLoader()) {

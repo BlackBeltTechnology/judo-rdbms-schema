@@ -1,7 +1,7 @@
 package hu.blackbelt.judo.rdbms.schema.modelstore;
 
-import com.vdurmont.semver4j.Semver;
 import lombok.*;
+import org.osgi.framework.Version;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -10,8 +10,6 @@ import java.text.SimpleDateFormat;
 import java.util.Collection;
 import java.util.Date;
 
-import static hu.blackbelt.judo.rdbms.schema.modelstore.SemverFactory.createSemver;
-
 @Builder(builderMethodName = "buildVersion", toBuilder = true)
 public final class ModelVersion {
 
@@ -19,8 +17,8 @@ public final class ModelVersion {
     private String modelName;
 
     @Getter @Builder.Default
-    private Semver version =
-            createSemver("1.0.0." + new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()));
+    private Version version =
+            new Version("1.0.0." + new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()));
 
     @Getter @Builder.Default
     private Timestamp createTime = new Timestamp(new Date().getTime());
