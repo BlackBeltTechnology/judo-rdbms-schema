@@ -16,6 +16,7 @@ import liquibase.database.jvm.JdbcConnection;
 import liquibase.exception.DatabaseException;
 import liquibase.resource.ResourceAccessor;
 import lombok.extern.slf4j.Slf4j;
+import org.osgi.framework.Version;
 
 import javax.sql.DataSource;
 import java.io.*;
@@ -36,9 +37,9 @@ import static hu.blackbelt.judo.meta.rdbmsNameMapping.support.RdbmsNameMappingMo
 import static hu.blackbelt.judo.meta.rdbmsRules.support.RdbmsTableMappingRulesModelResourceSupport.registerRdbmsTableMappingRulesMetamodel;
 import static hu.blackbelt.judo.rdbms.schema.incremental.CheckRdbmsModelCompatibility.isRdbmsModelIdentical;
 import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator.createRdbmsIncrementalExecutionContext;
-import static hu.blackbelt.judo.rdbms.schema.modelstore.SemverFactory.createSemver;
+import static hu.blackbelt.judo.rdbms.schema.modelstore.VersionFactory.createVersion;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase.Rdbms2LiquibaseParameter.rdbms2LiquibaseParameter;
-import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseIncremental.executeRdbms2LiquibaseIncrementalTransformation;
+import static org.osgi.framework.Version.parseVersion;
 
 @Slf4j
 public class IncrementalLiquibaseExecutor {
@@ -144,7 +145,7 @@ public class IncrementalLiquibaseExecutor {
         return modelVersion;
     }
 
-    public static Optional<Semver> getLatestRdbmsVersion(String modelName, DataSource dataSource) throws SQLException {
+    public static Optional<Version> getLatestRdbmsVersion(String modelName, DataSource dataSource) throws SQLException {
         ModelStoreRepository modelStoreRepository = new ModelStoreRepository(dataSource, JUDO_MODEL_VERSIONS);
         return modelStoreRepository.getLatestVersion(modelName);
     }
@@ -166,7 +167,7 @@ public class IncrementalLiquibaseExecutor {
         modelStoreRepository.addVersion(
                 ModelVersion.buildVersion()
                         .modelName(rdbmsModel.getName())
-                        .version(createSemver(rdbmsModel.getVersion()))
+                        .version(createVersion(rdbmsModel.getVersion()))
                         .addEntry(ModelVersion.ModelEntry.buildEntry()
                                 .modelType(RDBMS_MODEL_TYPE)
                                 .data(RdbmsModelStreamProvider.getStreamsFromRdbmsModel(rdbmsModel))
@@ -176,7 +177,7 @@ public class IncrementalLiquibaseExecutor {
     }
 
     public static void executeIncremental(RdbmsModel baseModel, RdbmsModel updatedModel, ResourceAccessor resourceAccessor,
-                                          DataSource dataSource, String dialect, Semver baseVersion, Semver updatedVersion,
+                                          DataSource dataSource, String dialect, Version baseVersion, Version updatedVersion,
                                           LiquibaseModel executedModel, LiquibaseModel dropBackupModel) throws Exception {
 
         synchronized (dataSource) {

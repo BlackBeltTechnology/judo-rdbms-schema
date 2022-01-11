@@ -1,6 +1,7 @@
 package hu.blackbelt.judo.rdbms.schema.modelstore;
 
 import com.vdurmont.semver4j.Semver;
+import org.osgi.framework.Version;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.lob.DefaultLobHandler;
 
@@ -23,18 +24,18 @@ public class ModelStoreRepository {
         jdbcTemplate = new JdbcTemplate(dataSource);
     }
 
-    public Optional<Semver> getLatestVersion(String modelName) {
+    public Optional<Version> getLatestVersion(String modelName) {
         return getLatestVersionByType(modelName, null);
     }
 
-    public Optional<Semver> getLatestVersionByType(String modelName, String type) {
-        List<Semver> allVersions =
+    public Optional<Version> getLatestVersionByType(String modelName, String type) {
+        List<Version> allVersions =
                 type == null ?
                         jdbcTemplate.query(allVersions(table, modelName), versionRowMapper()) :
                         jdbcTemplate.query(allVersionsForType(table, modelName, type), versionRowMapper());
 
         Collections.sort(allVersions);
-        Semver latestVersion = null;
+        Version latestVersion = null;
         if (allVersions.size() > 0) {
             latestVersion = allVersions.get(allVersions.size() - 1);
         }
@@ -52,13 +53,13 @@ public class ModelStoreRepository {
                 versionRowMapper());
          */
 
-        List<Semver> allVersions =
+        List<Version> allVersions =
                 type == null ?
                         jdbcTemplate.query(allVersions(table, modelName), versionRowMapper()) :
                         jdbcTemplate.query(allVersionsForType(table, modelName, type), versionRowMapper());
 
         Collections.sort(allVersions);
-        Semver latestVersion = null;
+        Version latestVersion = null;
         if (allVersions.size() > 0) {
             latestVersion = allVersions.get(allVersions.size() - 1);
         }
@@ -85,7 +86,7 @@ public class ModelStoreRepository {
         return readVersion(modelVersion.getModelName(), modelVersion.getVersion());
     }
 
-    public final ModelVersion addEntryToVersion(String modelName, Semver version, ModelVersion.ModelEntry entry) {
+    public final ModelVersion addEntryToVersion(String modelName, Version version, ModelVersion.ModelEntry entry) {
         boolean versionExists = jdbcTemplate.queryForObject(
                 checkVersionExistsStatement(table, modelName, version),
                 checkVersionExistsRowMapper());
@@ -102,7 +103,7 @@ public class ModelStoreRepository {
         return modelVersion;
     }
 
-    public ModelVersion readVersion(String modelName, Semver modelVersion) {
+    public ModelVersion readVersion(String modelName, Version modelVersion) {
 
         boolean versionExists = jdbcTemplate.queryForObject(
                 checkVersionExistsStatement(table, modelName, modelVersion),
