@@ -1,7 +1,6 @@
 package hu.blackbelt.judo.rdbms.schema.incremental;
 
 import com.pivovarit.function.ThrowingSupplier;
-import com.vdurmont.semver4j.Semver;
 import hu.blackbelt.judo.meta.liquibase.databaseChangeLog;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseNamespaceFixUriHandler;
@@ -16,6 +15,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
+import org.osgi.framework.Version;
 
 import javax.sql.DataSource;
 import java.io.*;
@@ -41,11 +41,12 @@ import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.buildRdbmsModel;
 import static hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor.*;
 import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsCloneUtil.cloneRdbms;
 import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator.ExecutionPhase.*;
-import static hu.blackbelt.judo.rdbms.schema.modelstore.SemverFactory.createSemver;
+import static hu.blackbelt.judo.rdbms.schema.modelstore.VersionFactory.createVersion;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseIncremental.Rdbms2LiquibaseIncrementalParameter.rdbms2LiquibaseIncrementalParameter;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseIncremental.executeRdbms2LiquibaseIncrementalTransformation;
 import static java.lang.String.format;
 import static java.util.Optional.ofNullable;
+import static org.osgi.framework.Version.parseVersion;
 
 @Getter
 @Slf4j
@@ -70,8 +71,8 @@ public class RdbmsIncrementalGenerator {
     final RdbmsModel updatedModel;
     final RdbmsModel incrementalModel;
 
-    final Semver baseVersion;
-    final Semver updatedVersion;
+    final Version baseVersion;
+    final Version updatedVersion;
 
     final LiquibaseModel checkModel;
     final LiquibaseModel backupModel;
@@ -155,18 +156,22 @@ public class RdbmsIncrementalGenerator {
         RdbmsModel baseModelForVersion = cloneRdbms(parameter.baseModel, null);
         RdbmsModel updatedModelForVersion = cloneRdbms(parameter.updatedModel, null);
 
-        baseVersion = createSemver(baseModelForVersion.getVersion());
-        Semver calculatedUpdatedVersion = createSemver(updatedModelForVersion.getVersion());
+        baseVersion = createVersion(baseModelForVersion.getVersion());
+        Version calculatedUpdatedVersion = createVersion(updatedModelForVersion.getVersion());
         if (parameter.updatedVersion != null && parameter.updatedVersion.trim() != "") {
-            calculatedUpdatedVersion = createSemver(parameter.updatedVersion);
+            calculatedUpdatedVersion = createVersion(parameter.updatedVersion);
         }
 
-        if (baseVersion.isEquivalentTo(calculatedUpdatedVersion)) {
-            updatedVersion = calculatedUpdatedVersion.nextPatch()
-                    .withSuffix(getModelDigest(updatedModelForVersion));
-        } else if (baseVersion.isGreaterThan(calculatedUpdatedVersion)) {
-            updatedVersion = baseVersion.nextPatch()
-                    .withSuffix(getModelDigest(updatedModelForVersion));
+        if (baseVersion.equals(calculatedUpdatedVersion)) {
+            updatedVersion = new Version(calculatedUpdatedVersion.getMajor(),
+                    calculatedUpdatedVersion.getMinor(),
+                    calculatedUpdatedVersion.getMicro() + 1,
+                    getModelDigest(updatedModelForVersion));
+        } else if (baseVersion.compareTo(calculatedUpdatedVersion) > 0)  {
+            updatedVersion = new Version(baseVersion.getMajor(),
+                    baseVersion.getMinor(),
+                    baseVersion.getMicro() + 1,
+                    getModelDigest(updatedModelForVersion));
         } else {
             updatedVersion = calculatedUpdatedVersion;
         }

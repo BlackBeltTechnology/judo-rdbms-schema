@@ -3,7 +3,6 @@ package hu.blackbelt.judo.rdbms.schema.cli;
 import com.diogonunes.jcolor.Attribute;
 import com.lexicalscope.jewel.JewelRuntimeException;
 import com.lexicalscope.jewel.cli.CliFactory;
-import com.vdurmont.semver4j.Semver;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor;
@@ -15,6 +14,7 @@ import liquibase.resource.FileSystemResourceAccessor;
 import liquibase.resource.InputStreamList;
 import liquibase.resource.ResourceAccessor;
 import lombok.extern.slf4j.Slf4j;
+import org.osgi.framework.Version;
 
 import javax.sql.DataSource;
 import java.io.File;
@@ -33,7 +33,7 @@ import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.loadLiquib
 import static hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor.*;
 import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator.ExecutionPhase.dropBackup;
 import static hu.blackbelt.judo.rdbms.schema.cli.DatabaseParameters.createDatasourceFroParameters;
-import static hu.blackbelt.judo.rdbms.schema.modelstore.SemverFactory.createSemver;
+import static hu.blackbelt.judo.rdbms.schema.modelstore.VersionFactory.createVersion;
 
 @Slf4j
 public final class SchemaCli {
@@ -47,17 +47,16 @@ public final class SchemaCli {
     }
 
     public static void executeSchmeUpdate(ExecuteParameters executeParameters, DataSource dataSource) throws Exception {
-        Semver baseVersion;
+        Version baseVersion;
         if (executeParameters.baseModelVersion() != null) {
             log.info(colorize("Base version is defined, using that version", YELLOW_TEXT()));
-            baseVersion = createSemver(executeParameters.baseModelVersion());
-            baseVersion = createSemver(executeParameters.baseModelVersion());
+            baseVersion = createVersion(executeParameters.baseModelVersion());
         } else {
             log.info(colorize("Base version is not defined, using latest RDBMS version in DataBase", YELLOW_TEXT()));
             baseVersion = IncrementalLiquibaseExecutor.getLatestRdbmsVersion(executeParameters.modelName(), dataSource).orElseThrow(() -> new IllegalStateException("Could not determinate latest version from database"));
         }
 
-        Semver updateVersion = createSemver(executeParameters.updateModelVersion());
+        Version updateVersion = createVersion(executeParameters.updateModelVersion());
         String versionPath = (baseVersion + "_to_" + updateVersion)
                 .replaceAll("-", "_")
                 .replaceAll("\\.", "_");
@@ -161,7 +160,7 @@ public final class SchemaCli {
                     .build();
         }
 
-        Semver baseVersion = createSemver(baseRdbmsModel.getVersion());
+        Version baseVersion = createVersion(baseRdbmsModel.getVersion());
 
         log.info("\n" +
                 colorize("=========================================================================", new Attribute[]{RED_TEXT(), YELLOW_BACK(), BOLD()}) + "\n" +

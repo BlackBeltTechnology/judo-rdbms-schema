@@ -15,12 +15,13 @@ import liquibase.resource.ClassLoaderResourceAccessor;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.osgi.framework.Version;
 
 import java.sql.SQLException;
 
 import static hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor.*;
 import static hu.blackbelt.judo.rdbms.schema.incremental.LiquibaseVersionUpdate.executeLiquibase;
-import static hu.blackbelt.judo.rdbms.schema.modelstore.SemverFactory.createSemver;
+import static hu.blackbelt.judo.rdbms.schema.modelstore.VersionFactory.createVersion;
 
 @Slf4j
 public abstract class AbstractIncrementalTest {
@@ -80,7 +81,7 @@ public abstract class AbstractIncrementalTest {
         modelStoreRepository.addVersion(
                 ModelVersion.buildVersion()
                         .modelName(rdbmsModel.getName())
-                        .version(createSemver(rdbmsModel.getVersion()))
+                        .version(createVersion(rdbmsModel.getVersion()))
                         .addEntry(ModelVersion.ModelEntry.buildEntry()
                                 .modelType(RDBMS_MODEL_TYPE)
                                 .data(RdbmsModelStreamProvider.getStreamsFromRdbmsModel(rdbmsModel))

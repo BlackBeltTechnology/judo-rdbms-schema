@@ -126,12 +126,6 @@
 		</dependency>
 
 		<dependency>
-			<groupId>com.vdurmont</groupId>
-			<artifactId>semver4j</artifactId>
-			<version>3.1.0</version>
-			<scope>compile</scope>
-		</dependency>
-		<dependency>
 			<groupId>hu.blackbelt.judo</groupId>
 			<artifactId>judo-rdbms-schema-store</artifactId>
 			<version>${project.version}</version>

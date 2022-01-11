@@ -1,11 +1,12 @@
 package hu.blackbelt.judo.rdbms.schema.modelstore;
 
-import com.vdurmont.semver4j.Semver;
+import org.osgi.framework.Version;
 import org.springframework.jdbc.core.PreparedStatementCallback;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.lob.LobHandler;
 
-import static hu.blackbelt.judo.rdbms.schema.modelstore.SemverFactory.createSemver;
+import static hu.blackbelt.judo.rdbms.schema.modelstore.VersionFactory.createVersion;
+import static org.osgi.framework.Version.parseVersion;
 
 public final class ModelStoreDaoHelper {
     public static final String NAME = "NAME";
@@ -15,7 +16,7 @@ public final class ModelStoreDaoHelper {
     public static final String SIZE = "SIZE";
     public static final String CREATE_TIME = "CREATE_TIME";
 
-    public static String checkVersionExistsStatement(String tableName, String name, Semver version) {
+    public static String checkVersionExistsStatement(String tableName, String name, Version version) {
         return "SELECT count(*) FROM " + tableName + " WHERE " + NAME + " = '" + name + "' AND " + VERSION + " = '" + version +"';";
     }
     public static RowMapper<Boolean> checkVersionExistsRowMapper() {
@@ -34,8 +35,8 @@ public final class ModelStoreDaoHelper {
         return "SELECT DISTINCT " + VERSION + " FROM " + tableName + " WHERE " + NAME + "='" + name + "' AND " + TYPE + "='" + type + "';";
     }
 
-    public static RowMapper<Semver> versionRowMapper() {
-        return (rs, rowNum) -> createSemver(rs.getString(1));
+    public static RowMapper<Version> versionRowMapper() {
+        return (rs, rowNum) -> createVersion(rs.getString(1));
     }
 
     public static String insertStatement(String tableName) {
@@ -47,7 +48,7 @@ public final class ModelStoreDaoHelper {
         return new ModelStoreInsertPreparedStatementCallback(lobHandler, modelVersion, entry);
     }
 
-    public static String readVersionStatement(String tableName, String name, Semver version) {
+    public static String readVersionStatement(String tableName, String name, Version version) {
         return "SELECT " + NAME + ", " + TYPE + ", " + VERSION + ", " + SIZE + ", " + CREATE_TIME + ", " + DATA +
                 " FROM " + tableName + " WHERE " + NAME + "= '" + name + "' AND " + VERSION + "= '" + version + "'";
     }
@@ -55,7 +56,7 @@ public final class ModelStoreDaoHelper {
     public static RowMapper<ModelVersion.ModelVersionBuilder> readVersionRowMapper(ModelVersion.ModelVersionBuilder modelVersionBuilder, LobHandler lobHandler) {
         return (rs, rowNum) ->
                 modelVersionBuilder.modelName(rs.getString(1))
-                        .version(createSemver(rs.getString(3)))
+                        .version(createVersion(rs.getString(3)))
                         .createTime(rs.getTimestamp(5))
                 .addEntry(ModelVersion.ModelEntry.buildEntry()
                         .modelType(rs.getString(2))

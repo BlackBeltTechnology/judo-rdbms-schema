@@ -1,7 +1,6 @@
 package hu.blackbelt.judo.rdbms.schema.maven.plugin;
 
 import com.diogonunes.jcolor.Attribute;
-import com.vdurmont.semver4j.Semver;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
@@ -9,6 +8,7 @@ import hu.blackbelt.judo.tatami.rdbms2liquibase.FileSystemReviewResolver;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugins.annotations.*;
+import org.osgi.framework.Version;
 
 import javax.sql.DataSource;
 import java.io.File;
@@ -19,7 +19,7 @@ import static com.diogonunes.jcolor.Ansi.colorize;
 import static com.diogonunes.jcolor.Attribute.*;
 import static com.diogonunes.jcolor.Attribute.BRIGHT_BLUE_TEXT;
 import static hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor.*;
-import static hu.blackbelt.judo.rdbms.schema.modelstore.SemverFactory.createSemver;
+import static hu.blackbelt.judo.rdbms.schema.modelstore.VersionFactory.createVersion;
 
 @Mojo(name = "generate",
         defaultPhase = LifecyclePhase.GENERATE_RESOURCES,
@@ -114,7 +114,7 @@ public final class GenerationMojo extends AbstractSchemaMojo {
                         .build();
             }
 
-            Semver baseVersion = createSemver(baseRdbmsModel.getVersion());
+            Version baseVersion = createVersion(baseRdbmsModel.getVersion());
             // Semver updateVersion = new Semver(updateRdbmsModel.getVersion());
 
             getLog().info("\n" +
