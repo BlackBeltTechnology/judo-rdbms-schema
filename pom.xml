@@ -56,7 +56,7 @@
         <surefire-version>3.0.0-M5</surefire-version>
         <sonar-maven-plugin-version>3.7.0.1746</sonar-maven-plugin-version>
 
-        <osgi-liquibase-version>1.2.0</osgi-liquibase-version>
+        <osgi-liquibase-version>1.2.1.20211208_152335_d4cc35f6_develop</osgi-liquibase-version>
 
       
         <osgi-liquibase-version>1.2.0</osgi-liquibase-version>
