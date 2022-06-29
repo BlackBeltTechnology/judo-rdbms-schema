@@ -479,21 +479,8 @@
 
         <dependency>
             <groupId>hu.blackbelt.judo.tatami</groupId>
-            <artifactId>judo-tatami-core</artifactId>
-            <version>${judo-tatami-core-version}</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>hu.blackbelt.judo.tatami</groupId>
             <artifactId>judo-tatami-rdbms2liquibase</artifactId>
-            <version>${judo-tatami-version}</version>
-            <scope>compile</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>hu.blackbelt.judo.tatami</groupId>
-            <artifactId>judo-tatami-workflow</artifactId>
-            <version>${judo-tatami-version}</version>
+            <version>${judo-tatami-base-version}</version>
             <scope>compile</scope>
         </dependency>
 

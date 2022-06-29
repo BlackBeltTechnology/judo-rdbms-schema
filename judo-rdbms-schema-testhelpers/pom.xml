@@ -157,7 +157,7 @@
         <dependency>
             <groupId>hu.blackbelt.judo.tatami</groupId>
             <artifactId>judo-tatami-rdbms2liquibase</artifactId>
-            <version>${judo-tatami-version}</version>
+            <version>${judo-tatami-base-version}</version>
             <scope>compile</scope>
         </dependency>
     </dependencies>
