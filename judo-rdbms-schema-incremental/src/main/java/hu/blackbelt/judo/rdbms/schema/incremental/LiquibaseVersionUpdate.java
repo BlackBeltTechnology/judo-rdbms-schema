@@ -26,13 +26,8 @@ public class LiquibaseVersionUpdate {
     public static final String INIT_CHANGELOG_XML = "init.changelog.xml";
     private static final Pattern standardUrlPattern = Pattern.compile("www.liquibase.org/xml/ns/dbchangelog/(dbchangelog-[\\d\\.]+.xsd)");
 
-    public static void executeModel(LiquibaseModel liquibaseModel, DataSource dataSource) throws SQLException {
-        try (Connection connection = dataSource.getConnection()) {
-
-            JdbcConnection jdbcConnection = new JdbcConnection(connection);
-            Database database = DatabaseFactory.getInstance().findCorrectDatabaseImplementation(jdbcConnection);
-            database.setConnection(jdbcConnection);
-
+    public static void executeModel(LiquibaseModel liquibaseModel, Database database) throws SQLException {
+        try {
             Liquibase liquibase = new Liquibase(INIT_CHANGELOG_XML,
                     new ClassLoaderResourceAccessor() {
                         @Override
@@ -48,15 +43,31 @@ public class LiquibaseVersionUpdate {
                             }
                         }
                     }, database);
-
             log.info("Executing liquibase: " + liquibaseModel.getName());
-            synchronized (dataSource) {
-                liquibase.update((String) null);
-            }
-
+            liquibase.update((String) null);
         } catch (LiquibaseException e) {
-            log.error("Error on liquibase execution: " + liquibaseModel.getName());
             throw new SQLException("Execute liquibase failed", e);
+        }
+    }
+
+
+    public static void executeModel(LiquibaseModel liquibaseModel, Connection connection) throws SQLException {
+        try {
+            JdbcConnection jdbcConnection = new JdbcConnection(connection);
+            Database database = DatabaseFactory.getInstance().findCorrectDatabaseImplementation(jdbcConnection);
+            database.setConnection(jdbcConnection);
+            executeModel(liquibaseModel, database);
+        } catch (LiquibaseException e) {
+            throw new SQLException("Execute liquibase failed", e);
+        }
+    }
+
+    public static void executeModel(LiquibaseModel liquibaseModel, DataSource dataSource) throws SQLException {
+        try (Connection connection = dataSource.getConnection()) {
+
+            synchronized (dataSource) {
+                executeModel(liquibaseModel, connection);
+            }
         }
     }
 
@@ -68,7 +79,6 @@ public class LiquibaseVersionUpdate {
             }
 
         } catch (LiquibaseException e) {
-            log.error("Error on liquibase execution: " + name);
             throw new SQLException("Execute liquibase failed", e);
         }
     }
