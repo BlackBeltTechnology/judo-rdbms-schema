@@ -1,6 +1,5 @@
 package hu.blackbelt.judo.rdbms.schema.modelstore;
 
-import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.support.AbstractLobCreatingPreparedStatementCallback;
 import org.springframework.jdbc.support.lob.LobCreator;

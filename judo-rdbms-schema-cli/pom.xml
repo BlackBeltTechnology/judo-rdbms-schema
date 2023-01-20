@@ -485,13 +485,6 @@
         </dependency>
 
         <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-            <version>1.18.20</version>
-            <scope>compile</scope>
-        </dependency>
-
-        <dependency>
             <groupId>hu.blackbelt.judo</groupId>
             <artifactId>judo-rdbms-schema-incremental</artifactId>
             <version>${project.version}</version>
