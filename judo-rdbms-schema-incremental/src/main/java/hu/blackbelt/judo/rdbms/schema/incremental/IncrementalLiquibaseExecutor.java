@@ -153,11 +153,22 @@ public class IncrementalLiquibaseExecutor {
     public static RdbmsModel getRdbmsModelFromModelVersion(ModelVersion modelVersion) throws
             RdbmsModel.RdbmsValidationException, IOException {
 
-        RdbmsModel rdbmsModel = RdbmsModel.loadRdbmsModel(RdbmsModel.LoadArguments.rdbmsLoadArgumentsBuilder()
+        RdbmsModel rdbmsModel = RdbmsModel.buildRdbmsModel()
+                .name(modelVersion.getModelName())
+                .version(modelVersion.getVersion().toString())
+                .build();
+
+        // The RDBMS model resourceset have to know the mapping models
+        registerRdbmsNameMappingMetamodel(rdbmsModel.getResourceSet());
+        registerRdbmsDataTypesMetamodel(rdbmsModel.getResourceSet());
+        registerRdbmsTableMappingRulesMetamodel(rdbmsModel.getResourceSet());
+
+        rdbmsModel.loadResource(rdbmsLoadArgumentsBuilder()
                 .name(modelVersion.getModelName())
                 .inputStream(modelVersion.getEntryByModelType(RDBMS_MODEL_TYPE).getData())
                 .uri(org.eclipse.emf.common.util.URI.createURI("base"))
                 .build());
+
         return rdbmsModel;
     }
 
