@@ -155,6 +155,7 @@ public class IncrementalLiquibaseExecutor {
 
         RdbmsModel rdbmsModel = RdbmsModel.buildRdbmsModel()
                 .name(modelVersion.getModelName())
+                .version(modelVersion.getVersion().toString())
                 .build();
 
         // The RDBMS model resourceset have to know the mapping models
