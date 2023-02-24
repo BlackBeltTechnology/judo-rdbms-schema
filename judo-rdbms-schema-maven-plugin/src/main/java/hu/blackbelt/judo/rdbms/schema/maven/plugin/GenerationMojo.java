@@ -26,20 +26,14 @@ import static hu.blackbelt.judo.rdbms.schema.modelstore.VersionFactory.createVer
         requiresDependencyResolution = ResolutionScope.COMPILE)
 public final class GenerationMojo extends AbstractSchemaMojo {
 
-    @Parameter(property = "modelName")
-    protected String modelName;
+    @Parameter(property = "dbModelName")
+    protected String dbModelName;
 
     @Parameter(property = "baseModel")
     protected String baseModel;
 
-    @Parameter(property = "baseModelVersion")
-    protected String baseModelVersion;
-
     @Parameter(property = "updateModel")
     protected String updateModel;
-
-    @Parameter(property = "updateModelVersion")
-    protected String updateModelVersion;
 
     @Parameter(property = "reviewScriptDirectory")
     protected File reviewScriptDirectory;
@@ -77,13 +71,17 @@ public final class GenerationMojo extends AbstractSchemaMojo {
         if (dbType == null) {
             throw new IllegalArgumentException("Dbtype is mandatory");
         }
+        if (dbType != null && (dbModelName == null || dbModelName.isBlank())) {
+            throw new IllegalArgumentException("When base model is loaded from database, dbModelName have to be defined.");
+        }
+
         outputDirectory.mkdirs();
 
         RdbmsModel baseRdbmsModel;
 
         try {
             if (baseModelFile != null) {
-                baseRdbmsModel = loadRdbms(modelName, new FileInputStream(baseModelFile));
+                baseRdbmsModel = loadRdbms(new FileInputStream(baseModelFile));
             } else {
                 DataSource dataSource = null;
                 try {
@@ -92,27 +90,11 @@ public final class GenerationMojo extends AbstractSchemaMojo {
                     throw new MojoExecutionException("Could not get datasource", e);
                 }
 
-                ModelVersion modelVersionFromDatabase = getLatestRdbmsModelVersion(modelName, dataSource);
+                ModelVersion modelVersionFromDatabase = getLatestRdbmsModelVersion(dbModelName, dataSource);
                 baseRdbmsModel = getRdbmsModelFromModelVersion(modelVersionFromDatabase);
             }
 
-            RdbmsModel updateRdbmsModel = loadRdbms(modelName, new FileInputStream(updateModelFile));
-
-            if (baseModelVersion != null && !"".equals(baseModelVersion.trim())) {
-                baseRdbmsModel = RdbmsModel.buildRdbmsModel()
-                        .name(baseRdbmsModel.getName())
-                        .resourceSet(baseRdbmsModel.getResourceSet())
-                        .version(baseModelVersion)
-                        .build();
-            }
-
-            if (updateModelVersion != null && !"".equals(updateModelVersion.trim())) {
-                updateRdbmsModel = RdbmsModel.buildRdbmsModel()
-                        .name(updateRdbmsModel.getName())
-                        .resourceSet(updateRdbmsModel.getResourceSet())
-                        .version(updateModelVersion)
-                        .build();
-            }
+            RdbmsModel updateRdbmsModel = loadRdbms(new FileInputStream(updateModelFile));
 
             Version baseVersion = createVersion(baseRdbmsModel.getVersion());
             // Semver updateVersion = new Semver(updateRdbmsModel.getVersion());
