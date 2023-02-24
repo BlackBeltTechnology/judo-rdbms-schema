@@ -177,14 +177,10 @@ public class RdbmsIncrementalGenerator {
         }
 
         baseModel = buildRdbmsModel()
-                .name(baseModelForVersion.getName())
-                .version(baseVersion.toString())
                 .resourceSet(cloneRdbms(baseModelForVersion, baseVersion.toString()).getResourceSet())
                 .build();
 
         updatedModel = buildRdbmsModel()
-                .name(updatedModelForVersion.getName())
-                .version(updatedVersion.toString())
                 .resourceSet(cloneRdbms(updatedModelForVersion, updatedVersion.toString()).getResourceSet())
                 .build();
         RdbmsModelResourceSupport.rdbmsModelResourceSupportBuilder()
@@ -209,9 +205,7 @@ public class RdbmsIncrementalGenerator {
 
         reviewCollector = (ReviewResolverAndCollector) reviewResolver;
 
-        incrementalModel = buildRdbmsModel()
-                .name(baseModel.getName() + "_incremental")
-                .version(baseModel.getVersion() + "_to_" + updatedModel.getVersion()).build();
+        incrementalModel = buildRdbmsModel().build();
 
         transformRdbmsIncrementalModel(cloneRdbms(baseModel, null),
                 cloneRdbms(updatedModel, null),

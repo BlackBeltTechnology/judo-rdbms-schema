@@ -16,8 +16,6 @@ public class RdbmsCloneUtil {
 
     public static RdbmsModel cloneRdbms(RdbmsModel model, String postfix) {
         RdbmsModel clonedModel = buildRdbmsModel()
-                .name(model.getName())
-                .version(model.getVersion())
                 .build();
 
         RdbmsModelResourceSupport modelResourceSupport = rdbmsModelResourceSupportBuilder()
