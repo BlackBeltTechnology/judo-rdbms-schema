@@ -58,9 +58,9 @@
         <sonar-maven-plugin-version>3.7.0.1746</sonar-maven-plugin-version>
 
         <osgi-liquibase-version>1.2.1</osgi-liquibase-version>
-        <judo-meta-rdbms-version>1.0.2.20230131_041449_d66f45f1_develop</judo-meta-rdbms-version>
-        <judo-meta-liquibase-version>1.0.2.20230120_214123_1e502bf2_develop</judo-meta-liquibase-version>
-        <judo-tatami-base-version>1.1.6.20230222_134424_6889ce28_feature_JNG_4289_Division_on_derived_returns_different_value_for_PSQL_vs_HSQL</judo-tatami-base-version>
+        <judo-meta-rdbms-version>1.0.2.20230224_005027_7ac14387_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-meta-rdbms-version>
+        <judo-meta-liquibase-version>1.0.2.20230224_004951_997835a7_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-meta-liquibase-version>
+        <judo-tatami-base-version>1.1.6.20230224_021226_671cb32e_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-tatami-base-version>
         
         <!-- Code Quality-->
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
