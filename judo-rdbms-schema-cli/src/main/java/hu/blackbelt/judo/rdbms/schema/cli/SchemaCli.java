@@ -48,12 +48,14 @@ public final class SchemaCli {
 
     public static void executeSchmeUpdate(ExecuteParameters executeParameters, DataSource dataSource) throws Exception {
         Version baseVersion;
+        String modelName = executeParameters.modelName();
+
         if (executeParameters.baseModelVersion() != null) {
             log.info(colorize("Base version is defined, using that version", YELLOW_TEXT()));
             baseVersion = createVersion(executeParameters.baseModelVersion());
         } else {
             log.info(colorize("Base version is not defined, using latest RDBMS version in DataBase", YELLOW_TEXT()));
-            baseVersion = IncrementalLiquibaseExecutor.getLatestRdbmsVersion(executeParameters.modelName(), dataSource).orElseThrow(() -> new IllegalStateException("Could not determinate latest version from database"));
+            baseVersion = IncrementalLiquibaseExecutor.getLatestRdbmsVersion(modelName, dataSource).orElseThrow(() -> new IllegalStateException("Could not determinate latest version from database"));
         }
 
         Version updateVersion = createVersion(executeParameters.updateModelVersion());
@@ -72,11 +74,11 @@ public final class SchemaCli {
             resourceAccessor = new FileSystemResourceAccessor(new File(executeParameters.incrementalDirectory(), versionPath));
         }
 
-        String baseModelPath = executeParameters.modelName() + "-rdbms_" + baseVersion.toString() + "_" + executeParameters.dbType() + ".model";
-        String updatedModelPath = executeParameters.modelName() + "-rdbms_" + updateVersion.toString() + "_" + executeParameters.dbType() + ".model";
+        String baseModelPath = modelName + "-rdbms_" + baseVersion.toString() + "_" + executeParameters.dbType() + ".model";
+        String updatedModelPath = modelName + "-rdbms_" + updateVersion.toString() + "_" + executeParameters.dbType() + ".model";
 
         String aggregatedIncrementalLiquibaseModelPath =
-                "00_" + executeParameters.modelName() + "_incremental_" + executeParameters.dbType() + ".changeset.xml";
+                "00_" + modelName + "_incremental_" + executeParameters.dbType() + ".changeset.xml";
         String dropBackupLiquibaseModelPath = dropBackup.executionScriptName() + "_" + executeParameters.dbType() + ".changeset.xml";
 
         log.info("\n" +
@@ -101,8 +103,8 @@ public final class SchemaCli {
                 dropBackupLiquibaseModelPath))
                 .orElseThrow(() -> new IllegalStateException("Could not open: " + dropBackupLiquibaseModelPath));
 
-        RdbmsModel rdbmsModel = loadRdbms(executeParameters.modelName(), baseModelStream);
-        RdbmsModel updatedModel = loadRdbms(executeParameters.modelName(), updatedModelStream);
+        RdbmsModel rdbmsModel = loadRdbms(baseModelStream);
+        RdbmsModel updatedModel = loadRdbms(updatedModelStream);
 
         LiquibaseModel liquibaseModel = loadLiquibaseModel(liquibaseLoadArgumentsBuilder()
                 .name("00_" + rdbmsModel.getName() + "_incremental")
@@ -117,6 +119,8 @@ public final class SchemaCli {
 
 
     public static void executeSchemaGeneration(GenerateParameters generateParameters, DataSource dataSource) throws Exception {
+        String modelName = generateParameters.modelName();
+
         if (generateParameters.dbType() == null) {
             throw new IllegalArgumentException("When base mode file not defined, database parameters have to be defined.");
         }
@@ -136,27 +140,23 @@ public final class SchemaCli {
         RdbmsModel baseRdbmsModel;
 
         if (generateParameters.baseModelFile() != null) {
-            baseRdbmsModel = loadRdbms(generateParameters.modelName(), new FileInputStream(generateParameters.baseModelFile()));
+            baseRdbmsModel = loadRdbms(new FileInputStream(generateParameters.baseModelFile()));
         } else {
-            ModelVersion modelVersion = getLatestRdbmsModelVersion(generateParameters.modelName(), dataSource);
+            ModelVersion modelVersion = getLatestRdbmsModelVersion(modelName, dataSource);
             baseRdbmsModel = getRdbmsModelFromModelVersion(modelVersion);
         }
 
-        RdbmsModel updateRdbmsModel = loadRdbms(generateParameters.modelName(), new FileInputStream(generateParameters.updateModelFile()));
+        RdbmsModel updateRdbmsModel = loadRdbms(new FileInputStream(generateParameters.updateModelFile()));
 
         if (generateParameters.baseModelVersion() != null && !"".equals(generateParameters.baseModelVersion().trim())) {
             baseRdbmsModel = RdbmsModel.buildRdbmsModel()
-                    .name(baseRdbmsModel.getName())
                     .resourceSet(baseRdbmsModel.getResourceSet())
-                    .version(generateParameters.baseModelVersion())
                     .build();
         }
 
         if (generateParameters.updateModelVersion() != null && !"".equals(generateParameters.updateModelVersion().trim())) {
             updateRdbmsModel = RdbmsModel.buildRdbmsModel()
-                    .name(updateRdbmsModel.getName())
                     .resourceSet(updateRdbmsModel.getResourceSet())
-                    .version(generateParameters.updateModelVersion())
                     .build();
         }
 

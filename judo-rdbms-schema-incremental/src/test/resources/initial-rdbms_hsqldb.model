@@ -82,7 +82,7 @@
     <rules xmi:id="_rYvakQBFEeyWmcU163UuLw" symbol="&lt;--1..1----1..1-->" lower="1" upper="1" opposite="true" oppositeLower="1" oppositeUpper="1" foreignKey="true" mandatory="true"/>
     <rules xmi:id="_rYvakgBFEeyWmcU163UuLw" symbol="&lt;--1..1----1..1-->" lower="1" upper="1" opposite="true" oppositeLower="1" oppositeUpper="1" first="true"/>
   </rdbmsRules:Rules>
-  <rdbms:RdbmsModel xmi:id="(asm/(psm/(esm/_EL1zwP91Eeus09cQOWzo-A)/Model)/Package)/Model" version="1.0.0">
+  <rdbms:RdbmsModel xmi:id="(asm/(psm/(esm/_EL1zwP91Eeus09cQOWzo-A)/Model)/Package)/Model" name="TestUpdateAction" version="1.0.0">
     <rdbmsTables xmi:id="(asm/(psm/(esm/_HYZPUP91Eeus09cQOWzo-A)/EntityType)/EntityClass)/Table" name="TestUpdateAction.Contract" uuid="TestUpdateAction.Contract" sqlName="T_TESTUPDATEACTION_CONTRACT" primaryKey="(asm/(psm/(esm/_HYZPUP91Eeus09cQOWzo-A)/EntityType)/EntityClass)/TableIdField">
       <fields xsi:type="rdbms:RdbmsIdentifierField" xmi:id="(asm/(psm/(esm/_HYZPUP91Eeus09cQOWzo-A)/EntityType)/EntityClass)/TableIdField" name="TestUpdateAction.Contract#_id" uuid="TestUpdateAction.Contract#_id" sqlName="ID" rdbmsTypeName="VARCHAR" size="36" precision="-1" scale="-1" storageByte="-1"/>
       <fields xsi:type="rdbms:RdbmsValueField" xmi:id="(asm/(psm/(esm/_HYZPUP91Eeus09cQOWzo-A)/EntityType)/EntityClass)/TableTypeField" name="TestUpdateAction.Contract#_type" uuid="TestUpdateAction.Contract#_type" sqlName="TYPE" mandatory="true" rdbmsTypeName="VARCHAR" size="255" precision="-1" scale="-1" storageByte="-1"/>

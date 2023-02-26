@@ -34,8 +34,8 @@ import static hu.blackbelt.judo.rdbms.schema.modelstore.VersionFactory.createVer
         requiresDependencyResolution = ResolutionScope.COMPILE)
 public final class ExecutionMojo extends AbstractSchemaMojo {
 
-    @Parameter(property = "modelName")
-    protected String modelName;
+    @Parameter(property = "dbModelName")
+    protected String dbModelName;
 
     @Parameter(property = "baseModelVersion")
     protected String baseModelVersion;
@@ -62,7 +62,7 @@ public final class ExecutionMojo extends AbstractSchemaMojo {
         } else {
             getLog().info(colorize("Base version is not defined, using latest RDBMS version in DataBase", YELLOW_TEXT()));
             try {
-                baseVersionSemver = IncrementalLiquibaseExecutor.getLatestRdbmsVersion(modelName, dataSource).orElseThrow(() -> new IllegalStateException("Could not determinate latest version from database"));
+                baseVersionSemver = IncrementalLiquibaseExecutor.getLatestRdbmsVersion(dbModelName, dataSource).orElseThrow(() -> new IllegalStateException("Could not determinate latest version from database"));
             } catch (SQLException e) {
                 throw new MojoExecutionException("SQL Error", e);
             }
@@ -82,11 +82,11 @@ public final class ExecutionMojo extends AbstractSchemaMojo {
             resourceAccessor = new FileSystemResourceAccessor(new File(incrementalDirectory, versionPath));
         }
 
-        String baseModelPath = modelName + "-rdbms_" + baseVersionSemver.toString() + "_" + dbType + ".model";
-        String updatedModelPath = modelName + "-rdbms_" + updateVersionSemver.toString() + "_" + dbType + ".model";
+        String baseModelPath = dbModelName + "-rdbms_" + baseVersionSemver.toString() + "_" + dbType + ".model";
+        String updatedModelPath = dbModelName + "-rdbms_" + updateVersionSemver.toString() + "_" + dbType + ".model";
 
         String aggregatedIncrementalLiquibaseModelPath =
-                "00_" + modelName + "_incremental_" + dbType + ".changeset.xml";
+                "00_" + dbModelName + "_incremental_" + dbType + ".changeset.xml";
         String dropBackupLiquibaseModelPath = dropBackup.executionScriptName() + "_" + dbType + ".changeset.xml";
 
         getLog().info("\n" +
@@ -112,8 +112,8 @@ public final class ExecutionMojo extends AbstractSchemaMojo {
                             dropBackupLiquibaseModelPath))
                     .orElseThrow(() -> new IllegalStateException("Could not open: " + dropBackupLiquibaseModelPath));
 
-            RdbmsModel rdbmsModel = loadRdbms(modelName, baseModelStream);
-            RdbmsModel updatedModel = loadRdbms(modelName, updatedModelStream);
+            RdbmsModel rdbmsModel = loadRdbms(baseModelStream);
+            RdbmsModel updatedModel = loadRdbms(updatedModelStream);
 
             LiquibaseModel liquibaseModel = loadLiquibaseModel(liquibaseLoadArgumentsBuilder()
                     .name("00_" + rdbmsModel.getName() + "_incremental")

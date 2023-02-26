@@ -22,17 +22,16 @@ import static org.junit.jupiter.api.Assertions.*;
 @Slf4j
 public class IncrementalIdenticalTest extends AbstractIncrementalTest {
 
-    public static final String MODEL_NAME = "TestUpdateAction";
     public static final String INITIAL_RDBMS = "initial-rdbms_";
     public static final String MODEL = ".model";
     public static final String IDENTICAL = "identical";
 
     @Test
     void testIdentical(final RdbmsDatasourceFixture datasourceFixture) throws Exception {
-        RdbmsModel rdbmsModel = loadRdbms(MODEL_NAME,
+        RdbmsModel rdbmsModel = loadRdbms(
                 new FileInputStream(new File(TARGET_TEST_CLASSES, INITIAL_RDBMS + datasourceFixture.getDialect() + MODEL)));
 
-        RdbmsModel newRdbmsModel = loadRdbms(MODEL_NAME,
+        RdbmsModel newRdbmsModel = loadRdbms(
                 new FileInputStream(new File(TARGET_TEST_CLASSES, INITIAL_RDBMS + datasourceFixture.getDialect() + MODEL)));
 
 
@@ -46,10 +45,10 @@ public class IncrementalIdenticalTest extends AbstractIncrementalTest {
 
     @Test
     void testIdenticalIncremental(final RdbmsDatasourceFixture datasourceFixture) throws Exception {
-        RdbmsModel rdbmsModel = loadRdbms(MODEL_NAME,
+        RdbmsModel rdbmsModel = loadRdbms(
                 new FileInputStream(new File(TARGET_TEST_CLASSES, INITIAL_RDBMS + datasourceFixture.getDialect() + MODEL)));
 
-        RdbmsModel newRdbmsModel = loadRdbms(MODEL_NAME,
+        RdbmsModel newRdbmsModel = loadRdbms(
                 new FileInputStream(new File(TARGET_TEST_CLASSES, INITIAL_RDBMS + datasourceFixture.getDialect() + MODEL)));
 
         RdbmsIncrementalGenerator rdbmsIncrementalGenerator =
