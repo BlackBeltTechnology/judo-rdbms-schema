@@ -13,6 +13,10 @@ import org.osgi.framework.Version;
 import javax.sql.DataSource;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.sql.SQLException;
 
 import static com.diogonunes.jcolor.Ansi.colorize;
@@ -25,6 +29,8 @@ import static hu.blackbelt.judo.rdbms.schema.modelstore.VersionFactory.createVer
         defaultPhase = LifecyclePhase.GENERATE_RESOURCES,
         requiresDependencyResolution = ResolutionScope.COMPILE)
 public final class GenerationMojo extends AbstractSchemaMojo {
+    public static final String LATEST_VERSION = "latest.version";
+    public static final String PREVIOUS_VERSION = "previous.version";
 
     @Parameter(property = "modelName")
     protected String modelName;
@@ -32,14 +38,8 @@ public final class GenerationMojo extends AbstractSchemaMojo {
     @Parameter(property = "baseModel")
     protected String baseModel;
 
-    @Parameter(property = "baseModelVersion")
-    protected String baseModelVersion;
-
     @Parameter(property = "updateModel")
     protected String updateModel;
-
-    @Parameter(property = "updateModelVersion")
-    protected String updateModelVersion;
 
     @Parameter(property = "reviewScriptDirectory")
     protected File reviewScriptDirectory;
@@ -62,8 +62,24 @@ public final class GenerationMojo extends AbstractSchemaMojo {
             throw new IllegalArgumentException("Update model is not defined");
         }
 
+        if (baseModelFile == null && (dbType == null || jdbcUrl == null || jdbcUrl.equals("") && outputDirectory.exists())
+                && modelName != null && !modelName.isBlank()) {
+            try {
+                // Load model from latest transition directory
+                String latestVersion = new String(new FileInputStream(new File(outputDirectory, LATEST_VERSION)).readAllBytes(),
+                        StandardCharsets.UTF_8);
+                String previousVersion = new String(new FileInputStream(new File(outputDirectory, PREVIOUS_VERSION)).readAllBytes(),
+                        StandardCharsets.UTF_8);
+
+                String baseModelPath = modelName + "-rdbms_" + latestVersion.toString() + "_" + dbType + ".model";
+                baseModelFile = new File(new File(outputDirectory, getVersionDirectory(previousVersion, latestVersion)), baseModelPath);
+            } catch (IOException e) {
+                getLog().warn("Could not read 'latest.version' or 'previous.version' file.");
+            }
+
+        }
         if (baseModelFile == null && (dbType == null || jdbcUrl == null || jdbcUrl.equals(""))) {
-            throw new IllegalArgumentException("When base mode file or database parameters have to be defined.");
+            throw new IllegalArgumentException("When base mode file or database parameters or latest version file have to be defined.");
         }
         if (baseModelFile != null && !baseModelFile.exists()) {
             throw new IllegalArgumentException("File does not exists: " + baseModelFile.getAbsolutePath());
@@ -77,13 +93,17 @@ public final class GenerationMojo extends AbstractSchemaMojo {
         if (dbType == null) {
             throw new IllegalArgumentException("Dbtype is mandatory");
         }
+        if (dbType != null && (modelName == null || modelName.isBlank())) {
+            throw new IllegalArgumentException("When base model is loaded from database, 'modelName' have to be defined.");
+        }
+
         outputDirectory.mkdirs();
 
         RdbmsModel baseRdbmsModel;
 
         try {
             if (baseModelFile != null) {
-                baseRdbmsModel = loadRdbms(modelName, new FileInputStream(baseModelFile));
+                baseRdbmsModel = loadRdbms(new FileInputStream(baseModelFile));
             } else {
                 DataSource dataSource = null;
                 try {
@@ -96,30 +116,12 @@ public final class GenerationMojo extends AbstractSchemaMojo {
                 baseRdbmsModel = getRdbmsModelFromModelVersion(modelVersionFromDatabase);
             }
 
-            RdbmsModel updateRdbmsModel = loadRdbms(modelName, new FileInputStream(updateModelFile));
-
-            if (baseModelVersion != null && !"".equals(baseModelVersion.trim())) {
-                baseRdbmsModel = RdbmsModel.buildRdbmsModel()
-                        .name(baseRdbmsModel.getName())
-                        .resourceSet(baseRdbmsModel.getResourceSet())
-                        .version(baseModelVersion)
-                        .build();
-            }
-
-            if (updateModelVersion != null && !"".equals(updateModelVersion.trim())) {
-                updateRdbmsModel = RdbmsModel.buildRdbmsModel()
-                        .name(updateRdbmsModel.getName())
-                        .resourceSet(updateRdbmsModel.getResourceSet())
-                        .version(updateModelVersion)
-                        .build();
-            }
+            RdbmsModel updateRdbmsModel = loadRdbms(new FileInputStream(updateModelFile));
 
             Version baseVersion = createVersion(baseRdbmsModel.getVersion());
-            // Semver updateVersion = new Semver(updateRdbmsModel.getVersion());
 
             getLog().info("\n" +
                     colorize("=========================================================================", new Attribute[]{RED_TEXT(), YELLOW_BACK(), BOLD()}) + "\n" +
-                    colorize("Output directory: ", BRIGHT_BLUE_TEXT()) + colorize(outputDirectory.getAbsolutePath(), RED_TEXT()) + "\n" +
                     colorize("Base RDBMS model version: ", BRIGHT_BLUE_TEXT()) + colorize(baseVersion.toString(), RED_TEXT()) + "\n" +
                     colorize("Updated RDBMS model version: ", BRIGHT_BLUE_TEXT()) + colorize(updateRdbmsModel.getVersion(), RED_TEXT()) + "\n" +
                     colorize("Output Directory: ", BRIGHT_BLUE_TEXT()) + colorize(outputDirectory.getAbsolutePath(), RED_TEXT()) + "\n" +
@@ -139,6 +141,9 @@ public final class GenerationMojo extends AbstractSchemaMojo {
                             .dialect(dbType.toString())
                             .reviewResolver(fileSystemReviewResolver)
                     );
+
+            Files.write(Paths.get(new File(outputDirectory, PREVIOUS_VERSION).toURI()), baseRdbmsModel.getVersion().getBytes(StandardCharsets.UTF_8));
+            Files.write(Paths.get(new File(outputDirectory, LATEST_VERSION).toURI()), updateRdbmsModel.getVersion().getBytes(StandardCharsets.UTF_8));
 
             File saveDirectory = rdbmsIncrementalGenerator.getSaveDirectory(outputDirectory);
 

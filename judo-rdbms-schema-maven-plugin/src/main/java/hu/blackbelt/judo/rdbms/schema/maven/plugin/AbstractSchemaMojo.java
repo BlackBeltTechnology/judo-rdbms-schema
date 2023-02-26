@@ -229,5 +229,13 @@ public abstract class AbstractSchemaMojo extends AbstractMojo {
         }
         return resolutionResult;
     }
+
+    public String getVersionDirectory(String previousVersion, String latestVersion) {
+        String versionPath = (previousVersion + "_to_" + latestVersion)
+                .replaceAll("-", "_")
+                .replaceAll("\\.", "_");
+        return versionPath;
+    }
+
 }
 
