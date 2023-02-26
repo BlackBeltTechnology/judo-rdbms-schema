@@ -21,6 +21,9 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.Optional;
@@ -42,11 +45,13 @@ public final class SchemaCli {
     public static final String GENERATE = "generate";
     public static final String EXECUTE = "execute";
     public static final String HELP = "help";
+    public static final String LATEST_VERSION = "latest.version";
+    public static final String PREVIOUS_VERSION = "previous.version";
 
     private SchemaCli() {
     }
 
-    public static void executeSchmeUpdate(ExecuteParameters executeParameters, DataSource dataSource) throws Exception {
+    public static void executeSchemaUpdate(ExecuteParameters executeParameters, DataSource dataSource) throws Exception {
         Version baseVersion;
         String modelName = executeParameters.modelName();
 
@@ -58,21 +63,24 @@ public final class SchemaCli {
             baseVersion = IncrementalLiquibaseExecutor.getLatestRdbmsVersion(modelName, dataSource).orElseThrow(() -> new IllegalStateException("Could not determinate latest version from database"));
         }
 
-        Version updateVersion = createVersion(executeParameters.updateModelVersion());
-        String versionPath = (baseVersion + "_to_" + updateVersion)
-                .replaceAll("-", "_")
-                .replaceAll("\\.", "_");
-
-        ResourceAccessor resourceAccessor = new ClassLoaderResourceAccessor(SchemaCli.class.getClassLoader()) {
-            @Override
-            public InputStreamList openStreams(String relativeTo, String streamPath) throws IOException {
-                return super.openStreams(versionPath, streamPath);
+        Version updateVersion = null;
+        if (executeParameters.updateModelVersion() == null || executeParameters.updateModelVersion().isBlank()) {
+            File directory = null;
+            if (executeParameters.incrementalDirectory() != null && !executeParameters.incrementalDirectory().isBlank()) {
+                directory = new File(executeParameters.incrementalDirectory());
             }
-        };
-
-        if (executeParameters.incrementalDirectory() != null && !executeParameters.incrementalDirectory().trim().equals("")) {
-            resourceAccessor = new FileSystemResourceAccessor(new File(executeParameters.incrementalDirectory(), versionPath));
+            updateVersion = getVersionFromFile(directory, LATEST_VERSION);
+        } else {
+            updateVersion = createVersion(executeParameters.updateModelVersion());
         }
+
+        String versionPath = getVersionDirectory(baseVersion.toString(), updateVersion.toString());
+
+        File incremental = null;
+        if (executeParameters.incrementalDirectory() != null && !executeParameters.incrementalDirectory().trim().equals("")) {
+            incremental = new File(executeParameters.incrementalDirectory());
+        }
+        ResourceAccessor resourceAccessor = getRootAccessor(incremental, versionPath);
 
         String baseModelPath = modelName + "-rdbms_" + baseVersion.toString() + "_" + executeParameters.dbType() + ".model";
         String updatedModelPath = modelName + "-rdbms_" + updateVersion.toString() + "_" + executeParameters.dbType() + ".model";
@@ -121,10 +129,6 @@ public final class SchemaCli {
     public static void executeSchemaGeneration(GenerateParameters generateParameters, DataSource dataSource) throws Exception {
         String modelName = generateParameters.modelName();
 
-        if (generateParameters.dbType() == null) {
-            throw new IllegalArgumentException("When base mode file not defined, database parameters have to be defined.");
-        }
-
         if (generateParameters.baseModelFile() != null && !generateParameters.baseModelFile().exists()) {
             throw new IllegalArgumentException("File does not exists: " + generateParameters.baseModelFile().getAbsolutePath());
         }
@@ -136,14 +140,34 @@ public final class SchemaCli {
         }
 
         generateParameters.outputDirectory().mkdirs();
-
-        RdbmsModel baseRdbmsModel;
+        RdbmsModel baseRdbmsModel = null;
 
         if (generateParameters.baseModelFile() != null) {
             baseRdbmsModel = loadRdbms(new FileInputStream(generateParameters.baseModelFile()));
-        } else {
+        }
+
+        if (baseRdbmsModel == null && generateParameters.dbType() != null && !generateParameters.dbType().isBlank()) {
+            try {
+                // Load model from latest transition directory
+                Version latestVersion = getVersionFromFile(generateParameters.outputDirectory(), LATEST_VERSION);
+                Version previousVersion = getVersionFromFile(generateParameters.outputDirectory(), PREVIOUS_VERSION);
+                String baseModelPath = modelName + "-rdbms_" + latestVersion.toString() + "_" + generateParameters.dbType() + ".model";
+                baseRdbmsModel = loadRdbms(getRootAccessor(generateParameters.outputDirectory(),
+                        getVersionDirectory(previousVersion.toString(), latestVersion.toString()))
+                        .openStream("/", baseModelPath));
+
+            } catch (Exception exception) {
+                log.info(colorize("Could not load previous.version and latest.version file", RED_TEXT()));
+            }
+        }
+
+        if (baseRdbmsModel == null && generateParameters.jdbcUrl() != null && !generateParameters.jdbcUrl().isBlank()) {
             ModelVersion modelVersion = getLatestRdbmsModelVersion(modelName, dataSource);
             baseRdbmsModel = getRdbmsModelFromModelVersion(modelVersion);
+        }
+
+        if (baseRdbmsModel == null) {
+            throw new IllegalArgumentException("Could not determinate base rdbms model");
         }
 
         RdbmsModel updateRdbmsModel = loadRdbms(new FileInputStream(generateParameters.updateModelFile()));
@@ -164,7 +188,6 @@ public final class SchemaCli {
 
         log.info("\n" +
                 colorize("=========================================================================", new Attribute[]{RED_TEXT(), YELLOW_BACK(), BOLD()}) + "\n" +
-                colorize("Output directory: ", BRIGHT_BLUE_TEXT()) + colorize(generateParameters.outputDirectory().getAbsolutePath(), RED_TEXT()) + "\n" +
                 colorize("Base RDBMS model version: ", BRIGHT_BLUE_TEXT()) + colorize(baseVersion.toString(), RED_TEXT()) + "\n" +
                 colorize("Updated RDBMS model path: ", BRIGHT_BLUE_TEXT()) + colorize(updateRdbmsModel.getVersion(), RED_TEXT()) + "\n" +
                 colorize("Output Directory: ", BRIGHT_BLUE_TEXT()) + colorize(generateParameters.outputDirectory().getAbsolutePath(), RED_TEXT()) + "\n" +
@@ -185,11 +208,13 @@ public final class SchemaCli {
                         .reviewResolver(fileSystemReviewResolver)
                 );
 
+        Files.write(Paths.get(new File(generateParameters.outputDirectory(), PREVIOUS_VERSION).toURI()), baseRdbmsModel.getVersion().getBytes(StandardCharsets.UTF_8));
+        Files.write(Paths.get(new File(generateParameters.outputDirectory(), LATEST_VERSION).toURI()), updateRdbmsModel.getVersion().getBytes(StandardCharsets.UTF_8));
+
         File saveDirectory = rdbmsIncrementalGenerator.getSaveDirectory(generateParameters.outputDirectory());
 
         rdbmsIncrementalGenerator.save(saveDirectory);
     }
-
 
     public static void main(String [] args) throws SQLException {
         GenerateParameters generateParameters = null;
@@ -234,7 +259,7 @@ public final class SchemaCli {
                 executeParameters = CliFactory.parseArguments(ExecuteParameters.class, commandArgs);
                 DataSource dataSource = createDatasourceFroParameters(executeParameters);
                 try {
-                    executeSchmeUpdate(executeParameters, dataSource);
+                    executeSchemaUpdate(executeParameters, dataSource);
                 } catch (Exception e) {
                     log.error(e.getMessage(), e);
                     System.exit(3);
@@ -244,6 +269,33 @@ public final class SchemaCli {
                 System.exit(3);
             }
         }
+    }
+
+    private static ResourceAccessor getRootAccessor(File root, String relativePath) {
+        ResourceAccessor resourceAccessor = new ClassLoaderResourceAccessor(SchemaCli.class.getClassLoader()) {
+            @Override
+            public InputStreamList openStreams(String relativeTo, String streamPath) throws IOException {
+                return super.openStreams(relativePath == null ? "/" : relativePath, streamPath);
+            }
+        };
+        if (root != null) {
+            resourceAccessor = new FileSystemResourceAccessor(relativePath == null ? root : new File(root, relativePath));
+        }
+        return resourceAccessor;
+    }
+
+    private static Version getVersionFromFile(File directory, String versionFile) throws IOException {
+        ResourceAccessor resourceAccessor = getRootAccessor(directory, null);
+        String latestVersion = new String(resourceAccessor.openStream("/", versionFile).readAllBytes(),
+                StandardCharsets.UTF_8);
+        return createVersion(latestVersion);
+    }
+
+    private static String getVersionDirectory(String previousVersion, String latestVersion) {
+        String versionPath = (previousVersion + "_to_" + latestVersion)
+                .replaceAll("-", "_")
+                .replaceAll("\\.", "_");
+        return versionPath;
     }
 }
 

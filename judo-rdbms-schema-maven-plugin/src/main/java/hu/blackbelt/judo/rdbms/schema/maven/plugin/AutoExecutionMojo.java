@@ -21,6 +21,9 @@ import javax.sql.DataSource;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.sql.SQLException;
 import java.util.Optional;
 
@@ -36,9 +39,11 @@ import static hu.blackbelt.judo.rdbms.schema.modelstore.VersionFactory.createVer
         defaultPhase = LifecyclePhase.GENERATE_RESOURCES,
         requiresDependencyResolution = ResolutionScope.COMPILE)
 public final class AutoExecutionMojo extends AbstractSchemaMojo {
+    public static final String LATEST_VERSION = "latest.version";
+    public static final String PREVIOUS_VERSION = "previous.version";
 
-    @Parameter(property = "dbModelName")
-    protected String dbModelName;
+    @Parameter(property = "modelName")
+    protected String modelName;
 
     @Parameter(property = "updateModel")
     protected String updateModel;
@@ -68,7 +73,7 @@ public final class AutoExecutionMojo extends AbstractSchemaMojo {
         if (dbType == null) {
             throw new IllegalArgumentException("Dbtype is mandatory");
         }
-        if (dbType != null && (dbModelName == null || dbModelName.isBlank())) {
+        if (dbType != null && (modelName == null || modelName.isBlank())) {
             throw new IllegalArgumentException("When base model is loaded from database, dbModelName have to be defined.");
         }
 
@@ -84,7 +89,7 @@ public final class AutoExecutionMojo extends AbstractSchemaMojo {
                 throw new MojoExecutionException("Could not get datasource", e);
             }
 
-            ModelVersion modelVersionFromDatabase = getLatestRdbmsModelVersion(dbModelName, dataSource);
+            ModelVersion modelVersionFromDatabase = getLatestRdbmsModelVersion(modelName, dataSource);
             baseRdbmsModel = getRdbmsModelFromModelVersion(modelVersionFromDatabase);
 
             RdbmsModel updateRdbmsModel = loadRdbms(new FileInputStream(updateModelFile));
@@ -113,20 +118,32 @@ public final class AutoExecutionMojo extends AbstractSchemaMojo {
                             .reviewResolver(fileSystemReviewResolver)
                     );
 
+            if (rdbmsIncrementalGenerator.isIdentical(new StringBuilder())) {
+                return;
+            }
+
             File saveDirectory = rdbmsIncrementalGenerator.getSaveDirectory(outputDirectory);
 
+            Files.write(Paths.get(new File(outputDirectory, PREVIOUS_VERSION).toURI()), baseRdbmsModel.getVersion().getBytes(StandardCharsets.UTF_8));
+            Files.write(Paths.get(new File(outputDirectory, LATEST_VERSION).toURI()), updateRdbmsModel.getVersion().getBytes(StandardCharsets.UTF_8));
+
             rdbmsIncrementalGenerator.save(saveDirectory);
+
+            if (!rdbmsIncrementalGenerator.isApplyable()) {
+                getLog().error("There is changes which cannot be applied automatically, migration scripts needed to executed manually");
+                return;
+            }
 
             // Execute
             Version updateVersion = createVersion(updateRdbmsModel.getVersion());
             String versionPath = (baseVersion + "_to_" + updateVersion).replaceAll("\\.", "_");
             ResourceAccessor resourceAccessor = new FileSystemResourceAccessor(new File(outputDirectory, versionPath));
 
-            String baseModelPath = dbModelName + "-rdbms_" + baseVersion.toString() + "_" + dbType + ".model";
-            String updatedModelPath = dbModelName + "-rdbms_" + updateVersion.toString() + "_" + dbType + ".model";
+            String baseModelPath = modelName + "-rdbms_" + baseVersion.toString() + "_" + dbType + ".model";
+            String updatedModelPath = modelName + "-rdbms_" + updateVersion.toString() + "_" + dbType + ".model";
 
             String aggregatedIncrementalLiquibaseModelPath =
-                    "00_" + dbModelName + "_incremental_" + dbType + ".changeset.xml";
+                    "00_" + modelName + "_incremental_" + dbType + ".changeset.xml";
             String dropBackupLiquibaseModelPath = dropBackup.executionScriptName() + "_" + dbType + ".changeset.xml";
 
             InputStream baseModelStream = Optional.ofNullable(resourceAccessor.openStream(null, baseModelPath))
@@ -158,11 +175,6 @@ public final class AutoExecutionMojo extends AbstractSchemaMojo {
 
         } catch (Exception e) {
             throw new MojoExecutionException("Could not generate model", e);
-        }
-
-        try {
-        } catch (Exception e) {
-            throw new MojoExecutionException("Error on execution", e);
         }
 
     }
