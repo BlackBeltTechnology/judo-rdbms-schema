@@ -119,6 +119,7 @@ public final class AutoExecutionMojo extends AbstractSchemaMojo {
                     );
 
             if (rdbmsIncrementalGenerator.isIdentical(new StringBuilder())) {
+                getLog().info("Database is identical, no changes needed");
                 return;
             }
 
