@@ -58,9 +58,9 @@
         <sonar-maven-plugin-version>3.7.0.1746</sonar-maven-plugin-version>
 
         <osgi-liquibase-version>1.2.1</osgi-liquibase-version>
-        <judo-meta-rdbms-version>1.0.2.20230224_162025_1ec818f1_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-meta-rdbms-version>
-        <judo-meta-liquibase-version>1.0.2.20230224_162001_9b11cf3e_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-meta-liquibase-version>
-        <judo-tatami-base-version>1.1.6.20230224_164304_95002377_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-tatami-base-version>
+        <judo-meta-rdbms-version>1.0.2.20230226_194100_0e33bdf2_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-meta-rdbms-version>
+        <judo-meta-liquibase-version>1.0.2.20230226_194027_ab1a085e_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-meta-liquibase-version>
+        <judo-tatami-base-version>1.1.6.20230227_073605_31e569bc_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-tatami-base-version>
         
         <!-- Code Quality-->
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
