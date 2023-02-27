@@ -40,6 +40,9 @@ public class SchemaCliTest {
     public static final String UPDATE_VERSION = "1.0.1";
     public static final String UPDATE_VERSION_2 = "1.0.2";
     public static final String TEST_EXECUTION_FROM_LOCAL_DIRECTORY = "testExecutionFromLocalDirectory";
+
+    public static final String TEST_EXECUTION_FROM_DB_AND_LOCAL_DIRECTORY = "testExecutionFromDbAndLocalDirectory";
+
     public static final String REVIEW_SCRIPTS = "review-scripts";
 
     Liquibase liquibase;
@@ -72,7 +75,7 @@ public class SchemaCliTest {
         updateModelFile2 = new File(TARGET_TEST_CLASSES,
                 "models/" + MODEL_NAME + "-rdbms_" + UPDATE_VERSION_2 + "_" + datasourceFixture.getDialect() + ".model");
 
-        RdbmsModel rdbmsModel = loadRdbms(MODEL_NAME, new FileInputStream(baseModelFile));
+        RdbmsModel rdbmsModel = loadRdbms(new FileInputStream(baseModelFile));
         liquibase = getLiquibaseFromModel(rdbmsModel,
                 datasourceFixture.getDialect(),
                 database);
@@ -164,6 +167,48 @@ public class SchemaCliTest {
 
     }
 
+
+    @Test
+    void testExecutionFromDbModelAndLocalDirectory(final RdbmsDatasourceFixture datasourceFixture) throws SQLException {
+        assertThat(getLatestRdbmsVersion(MODEL_NAME, datasourceFixture.getDataSource()).get(),
+                equalTo(createVersion("1.0.0")));
+
+        testGenerationWithDbBaseModelUpdate1(datasourceFixture, TEST_EXECUTION_FROM_DB_AND_LOCAL_DIRECTORY);
+        String[] args = new String[] {
+                "execute",
+                "--modelName", MODEL_NAME,
+                "--baseModelVersion", BASE_VERSION,
+                "--updateModelVersion", UPDATE_VERSION,
+                "--incrementalDirectory", new File(TARGET_TEST_CLASSES, TEST_EXECUTION_FROM_DB_AND_LOCAL_DIRECTORY).getAbsolutePath(),
+                "--dbType", datasourceFixture.getDialect(),
+                "--jdbcUrl", datasourceFixture.getJdbcUrl(),
+                "--dbUser", datasourceFixture.getUserName(),
+                "--dbPassword", datasourceFixture.getPassword()
+        };
+        SchemaCli.main(args);
+
+        assertThat(getLatestRdbmsVersion(MODEL_NAME, datasourceFixture.getDataSource()).get(),
+                equalTo(createVersion("1.0.1")));
+
+        testGenerationWithDbBaseModelUpdate2(datasourceFixture, TEST_EXECUTION_FROM_DB_AND_LOCAL_DIRECTORY);
+        args = new String[] {
+                "execute",
+                "--modelName", MODEL_NAME,
+                "--baseModelVersion", UPDATE_VERSION,
+                "--updateModelVersion", UPDATE_VERSION_2,
+                "--incrementalDirectory", new File(TARGET_TEST_CLASSES, TEST_EXECUTION_FROM_DB_AND_LOCAL_DIRECTORY).getAbsolutePath(),
+                "--dbType", datasourceFixture.getDialect(),
+                "--jdbcUrl", datasourceFixture.getJdbcUrl(),
+                "--dbUser", datasourceFixture.getUserName(),
+                "--dbPassword", datasourceFixture.getPassword()
+        };
+        SchemaCli.main(args);
+
+        assertThat(getLatestRdbmsVersion(MODEL_NAME, datasourceFixture.getDataSource()).get(),
+                equalTo(createVersion("1.0.2")));
+
+    }
+
     void testGenerationWithLocalBaseModelUpdate1(final RdbmsDatasourceFixture datasourceFixture, String out) throws SQLException {
         String[] args = new String[] {
                 "generate",
@@ -185,6 +230,36 @@ public class SchemaCliTest {
                 "generate",
                 "--modelName", MODEL_NAME,
                 "--baseModelFile", updateModelFile.getAbsolutePath(),
+                "--updateModelFile", updateModelFile2.getAbsolutePath(),
+                "--outputDirectory", new File(TARGET_TEST_CLASSES, out).getAbsolutePath(),
+                "--reviewScriptDirectory", new File(TARGET_TEST_CLASSES, REVIEW_SCRIPTS).getAbsolutePath(),
+                "--dbType", datasourceFixture.getDialect(),
+                "--jdbcUrl", datasourceFixture.getJdbcUrl(),
+                "--dbUser", datasourceFixture.getUserName(),
+                "--dbPassword", datasourceFixture.getPassword()
+        };
+        SchemaCli.main(args);
+    }
+
+    void testGenerationWithDbBaseModelUpdate1(final RdbmsDatasourceFixture datasourceFixture, String out) throws SQLException {
+        String[] args = new String[] {
+                "generate",
+                "--modelName", MODEL_NAME,
+                "--updateModelFile", updateModelFile.getAbsolutePath(),
+                "--outputDirectory", new File(TARGET_TEST_CLASSES, out).getAbsolutePath(),
+                "--reviewScriptDirectory", new File(TARGET_TEST_CLASSES, REVIEW_SCRIPTS).getAbsolutePath(),
+                "--dbType", datasourceFixture.getDialect(),
+                "--jdbcUrl", datasourceFixture.getJdbcUrl(),
+                "--dbUser", datasourceFixture.getUserName(),
+                "--dbPassword", datasourceFixture.getPassword()
+        };
+        SchemaCli.main(args);
+    }
+
+    void testGenerationWithDbBaseModelUpdate2(final RdbmsDatasourceFixture datasourceFixture, String out) throws SQLException {
+        String[] args = new String[] {
+                "generate",
+                "--modelName", MODEL_NAME,
                 "--updateModelFile", updateModelFile2.getAbsolutePath(),
                 "--outputDirectory", new File(TARGET_TEST_CLASSES, out).getAbsolutePath(),
                 "--reviewScriptDirectory", new File(TARGET_TEST_CLASSES, REVIEW_SCRIPTS).getAbsolutePath(),

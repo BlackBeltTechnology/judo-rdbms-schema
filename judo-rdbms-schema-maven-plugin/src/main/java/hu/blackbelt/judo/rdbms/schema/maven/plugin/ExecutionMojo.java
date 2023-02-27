@@ -15,8 +15,10 @@ import org.osgi.framework.Version;
 
 import javax.sql.DataSource;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.Optional;
 
@@ -33,6 +35,8 @@ import static hu.blackbelt.judo.rdbms.schema.modelstore.VersionFactory.createVer
         defaultPhase = LifecyclePhase.GENERATE_RESOURCES,
         requiresDependencyResolution = ResolutionScope.COMPILE)
 public final class ExecutionMojo extends AbstractSchemaMojo {
+    public static final String LATEST_VERSION = "latest.version";
+    public static final String PREVIOUS_VERSION = "previous.version";
 
     @Parameter(property = "modelName")
     protected String modelName;
@@ -55,21 +59,49 @@ public final class ExecutionMojo extends AbstractSchemaMojo {
             throw new MojoExecutionException("Could not get datasource", e);
         }
 
-        Version baseVersionSemver;
+        Version baseVersionSemver = null;
         if (baseModelVersion != null) {
             getLog().info(colorize("Base version is defined, using that version", YELLOW_TEXT()));
             baseVersionSemver = createVersion(baseModelVersion);
-        } else {
+        }
+
+        if (baseVersionSemver == null && dbType == null) {
+            getLog().info(colorize("Base version and dbType is not defined, trying to get from previous version", YELLOW_TEXT()));
+            String previousVersion = null;
+            try {
+                previousVersion = new String(new FileInputStream(new File(incrementalDirectory, PREVIOUS_VERSION)).readAllBytes(),
+                        StandardCharsets.UTF_8);
+                baseVersionSemver = createVersion(previousVersion);
+            } catch (IOException e) {
+                getLog().warn("Could not load previous version");
+            }
+        }
+
+        if (baseVersionSemver == null && dbType != null) {
             getLog().info(colorize("Base version is not defined, using latest RDBMS version in DataBase", YELLOW_TEXT()));
             try {
-                baseVersionSemver = IncrementalLiquibaseExecutor.getLatestRdbmsVersion(modelName, dataSource).orElseThrow(() -> new IllegalStateException("Could not determinate latest version from database"));
+                baseVersionSemver = IncrementalLiquibaseExecutor.getLatestRdbmsVersion(modelName, dataSource)
+                        .orElseThrow(() -> new IllegalStateException("Could not determinate latest version from database"));
             } catch (SQLException e) {
                 throw new MojoExecutionException("SQL Error", e);
             }
         }
 
-        Version updateVersionSemver = createVersion(updateModelVersion);
-        String versionPath = (baseVersionSemver + "_to_" + updateVersionSemver).replaceAll("\\.", "_");
+        Version updateVersionSemver = null;
+        if (updateVersionSemver == null || updateModelVersion.isBlank()) {
+            String latestVersion = null;
+            try {
+                latestVersion = new String(new FileInputStream(new File(incrementalDirectory, LATEST_VERSION)).readAllBytes(),
+                        StandardCharsets.UTF_8);
+            } catch (IOException e) {
+                throw new MojoExecutionException("Could not read 'latest.version' file and baseVersion and dbType is not defined." , e);
+            }
+            updateVersionSemver = createVersion(latestVersion);
+        } else {
+            updateVersionSemver = createVersion(updateModelVersion);
+        }
+
+        String versionPath = getVersionDirectory(baseVersionSemver.toString(), updateVersionSemver.toString());
 
         ResourceAccessor resourceAccessor = new ClassLoaderResourceAccessor(this.getClass().getClassLoader()) {
             @Override
@@ -112,8 +144,8 @@ public final class ExecutionMojo extends AbstractSchemaMojo {
                             dropBackupLiquibaseModelPath))
                     .orElseThrow(() -> new IllegalStateException("Could not open: " + dropBackupLiquibaseModelPath));
 
-            RdbmsModel rdbmsModel = loadRdbms(modelName, baseModelStream);
-            RdbmsModel updatedModel = loadRdbms(modelName, updatedModelStream);
+            RdbmsModel rdbmsModel = loadRdbms(baseModelStream);
+            RdbmsModel updatedModel = loadRdbms(updatedModelStream);
 
             LiquibaseModel liquibaseModel = loadLiquibaseModel(liquibaseLoadArgumentsBuilder()
                     .name("00_" + rdbmsModel.getName() + "_incremental")

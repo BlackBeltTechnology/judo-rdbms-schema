@@ -99,9 +99,8 @@ public class IncrementalLiquibaseExecutor {
         }
     }
 
-    public static RdbmsModel loadRdbms(String name, InputStream stream) throws RdbmsModel.RdbmsValidationException, IOException {
+    public static RdbmsModel loadRdbms(InputStream stream) throws RdbmsModel.RdbmsValidationException, IOException {
         RdbmsModel rdbmsModel = RdbmsModel.buildRdbmsModel()
-                .name(name)
                 .build();
 
         // The RDBMS model resourceset have to know the mapping models
@@ -111,7 +110,6 @@ public class IncrementalLiquibaseExecutor {
 
         rdbmsModel.loadResource(rdbmsLoadArgumentsBuilder()
                 .inputStream(stream)
-                .name(name)
                 .build());
 
         RdbmsModelResourceSupport rdbmsModelResourceSupport = RdbmsModelResourceSupport.rdbmsModelResourceSupportBuilder()
@@ -120,9 +118,7 @@ public class IncrementalLiquibaseExecutor {
         String modelVersion = rdbmsModelResourceSupport.getStreamOfRdbmsRdbmsModel().findFirst().get().getVersion();
 
         RdbmsModel ret = RdbmsModel.buildRdbmsModel()
-                .name(name)
                 .resourceSet(rdbmsModel.getResourceSet())
-                .version(modelVersion)
                 .build();
 
         return ret;
@@ -153,11 +149,19 @@ public class IncrementalLiquibaseExecutor {
     public static RdbmsModel getRdbmsModelFromModelVersion(ModelVersion modelVersion) throws
             RdbmsModel.RdbmsValidationException, IOException {
 
-        RdbmsModel rdbmsModel = RdbmsModel.loadRdbmsModel(RdbmsModel.LoadArguments.rdbmsLoadArgumentsBuilder()
-                .name(modelVersion.getModelName())
+        RdbmsModel rdbmsModel = RdbmsModel.buildRdbmsModel()
+                .build();
+
+        // The RDBMS model resourceset have to know the mapping models
+        registerRdbmsNameMappingMetamodel(rdbmsModel.getResourceSet());
+        registerRdbmsDataTypesMetamodel(rdbmsModel.getResourceSet());
+        registerRdbmsTableMappingRulesMetamodel(rdbmsModel.getResourceSet());
+
+        rdbmsModel.loadResource(rdbmsLoadArgumentsBuilder()
                 .inputStream(modelVersion.getEntryByModelType(RDBMS_MODEL_TYPE).getData())
                 .uri(org.eclipse.emf.common.util.URI.createURI("base"))
                 .build());
+
         return rdbmsModel;
     }
 

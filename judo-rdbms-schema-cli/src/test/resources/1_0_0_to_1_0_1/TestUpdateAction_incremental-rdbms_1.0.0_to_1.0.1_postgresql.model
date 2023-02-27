@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xmi:XMI xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:rdbms="http://blackbelt.hu/judo/meta/rdbms">
-  <rdbms:RdbmsModel xmi:id="_G45YcCG6EeyodcEMM3figA" version="1.0.0_1.0.1">
+  <rdbms:RdbmsModel xmi:id="_G45YcCG6EeyodcEMM3figA" name="TestUpdateAction" version="1.0.0_1.0.1">
     <configuration xmi:id="_G45YcSG6EeyodcEMM3figA" dialect="postgresql"/>
     <tableOperations xsi:type="rdbms:RdbmsCreateTableOperation" xmi:id="_G45_gCG6EeyodcEMM3figA" name="Create TestUpdateAction.CreatedTable" uuid="TestUpdateAction.CreatedTable-CreateTable" table="CREATED_TABLE_1.0.1"/>
     <tableOperations xsi:type="rdbms:RdbmsModifyTableOperation" xmi:id="_G47NoSG6EeyodcEMM3figA" name="Modify TestUpdateAction.Contract" uuid="TestUpdateAction.Contract-ModifyTable" table="(asm/(psm/(esm/_HYZPUP91Eeus09cQOWzo-A)/EntityType)/EntityClass)/Table_1.0.1" previousTable="(asm/(psm/(esm/_HYZPUP91Eeus09cQOWzo-A)/EntityType)/EntityClass)/Table_1.0.0">
@@ -8,7 +8,7 @@
     </tableOperations>
   </rdbms:RdbmsModel>
   <rdbms:RdbmsOperationMeta xmi:id="_G45YciG6EeyodcEMM3figA" previousModel="(asm/(psm/(esm/_EL1zwP91Eeus09cQOWzo-A)/Model)/Package)/Model_1.0.0" currentModel="(asm/(psm/(esm/_EL1zwP91Eeus09cQOWzo-A)/Model)/Package)/Model_1.0.1" incrementalModel="_G45YcCG6EeyodcEMM3figA"/>
-  <rdbms:RdbmsModel xmi:id="(asm/(psm/(esm/_EL1zwP91Eeus09cQOWzo-A)/Model)/Package)/Model_1.0.0" version="1.0.0">
+  <rdbms:RdbmsModel xmi:id="(asm/(psm/(esm/_EL1zwP91Eeus09cQOWzo-A)/Model)/Package)/Model_1.0.0" name="TestUpdateAction" version="1.0.0">
     <rdbmsTables xmi:id="(asm/(psm/(esm/_HYZPUP91Eeus09cQOWzo-A)/EntityType)/EntityClass)/Table_1.0.0" name="TestUpdateAction.Contract" uuid="TestUpdateAction.Contract" sqlName="T_TESTUPDATEACTION_CONTRACT" primaryKey="(asm/(psm/(esm/_HYZPUP91Eeus09cQOWzo-A)/EntityType)/EntityClass)/TableIdField_1.0.0">
       <fields xsi:type="rdbms:RdbmsIdentifierField" xmi:id="(asm/(psm/(esm/_HYZPUP91Eeus09cQOWzo-A)/EntityType)/EntityClass)/TableIdField_1.0.0" name="TestUpdateAction.Contract#_id" uuid="TestUpdateAction.Contract#_id" sqlName="ID" rdbmsTypeName="UUID" size="-1" precision="-1" scale="-1" storageByte="-1"/>
       <fields xsi:type="rdbms:RdbmsValueField" xmi:id="(asm/(psm/(esm/_HYZPUP91Eeus09cQOWzo-A)/EntityType)/EntityClass)/TableTypeField_1.0.0" name="TestUpdateAction.Contract#_type" uuid="TestUpdateAction.Contract#_type" sqlName="TYPE" mandatory="true" rdbmsTypeName="VARCHAR" size="255" precision="-1" scale="-1" storageByte="-1"/>
@@ -35,7 +35,7 @@
     </rdbmsTables>
     <configuration xmi:id="(asm/(psm/(esm/_EL1zwP91Eeus09cQOWzo-A)/Model)/Package)/Configuration_1.0.0" dialect="postgresql"/>
   </rdbms:RdbmsModel>
-  <rdbms:RdbmsModel xmi:id="(asm/(psm/(esm/_EL1zwP91Eeus09cQOWzo-A)/Model)/Package)/Model_1.0.1" version="1.0.1">
+  <rdbms:RdbmsModel xmi:id="(asm/(psm/(esm/_EL1zwP91Eeus09cQOWzo-A)/Model)/Package)/Model_1.0.1" name="TestUpdateAction" version="1.0.1">
     <rdbmsTables xmi:id="(asm/(psm/(esm/_HYZPUP91Eeus09cQOWzo-A)/EntityType)/EntityClass)/Table_1.0.1" name="TestUpdateAction.Contract" uuid="TestUpdateAction.Contract" sqlName="T_TESTUPDATEACTION_CONTRACT" primaryKey="(asm/(psm/(esm/_HYZPUP91Eeus09cQOWzo-A)/EntityType)/EntityClass)/TableIdField_1.0.1">
       <fields xsi:type="rdbms:RdbmsIdentifierField" xmi:id="(asm/(psm/(esm/_HYZPUP91Eeus09cQOWzo-A)/EntityType)/EntityClass)/TableIdField_1.0.1" name="TestUpdateAction.Contract#_id" uuid="TestUpdateAction.Contract#_id" sqlName="ID" rdbmsTypeName="UUID" size="-1" precision="-1" scale="-1" storageByte="-1"/>
       <fields xsi:type="rdbms:RdbmsValueField" xmi:id="(asm/(psm/(esm/_HYZPUP91Eeus09cQOWzo-A)/EntityType)/EntityClass)/TableTypeField_1.0.1" name="TestUpdateAction.Contract#_type" uuid="TestUpdateAction.Contract#_type" sqlName="TYPE" mandatory="true" rdbmsTypeName="VARCHAR" size="255" precision="-1" scale="-1" storageByte="-1"/>

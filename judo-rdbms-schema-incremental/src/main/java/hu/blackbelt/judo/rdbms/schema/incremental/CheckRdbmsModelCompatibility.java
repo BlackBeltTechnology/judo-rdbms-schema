@@ -19,7 +19,7 @@ public class CheckRdbmsModelCompatibility {
     }
 
     private static RdbmsModelResourceSupport getIncremental(RdbmsModel current, RdbmsModel candidate, String dialect) throws SQLException {
-        RdbmsModel incrementalRdbmsModel = buildRdbmsModel().name("Incremental").build();
+        RdbmsModel incrementalRdbmsModel = buildRdbmsModel().build();
 
         try {
             transformRdbmsIncrementalModel(cloneRdbms(current, "base"),
