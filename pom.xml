@@ -60,7 +60,7 @@
         <osgi-liquibase-version>1.2.1</osgi-liquibase-version>
         <judo-meta-rdbms-version>1.0.2.20230301_040916_c9ca5f62_develop</judo-meta-rdbms-version>
         <judo-meta-liquibase-version>1.0.2.20230301_040930_1d5dcbc9_develop</judo-meta-liquibase-version>
-        <judo-tatami-base-version>1.1.6.20230301_042117_33dc3dad_develop</judo-tatami-base-version>
+        <judo-tatami-base-version>1.1.6.20230301_081017_cf24ba99_develop</judo-tatami-base-version>
         
         <!-- Code Quality-->
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
