@@ -60,7 +60,7 @@
         <osgi-liquibase-version>1.2.1</osgi-liquibase-version>
         <judo-meta-rdbms-version>1.0.2.20230310_041341_56224215_develop</judo-meta-rdbms-version>
         <judo-meta-liquibase-version>1.0.2.20230310_041415_ea38c15a_develop</judo-meta-liquibase-version>
-        <judo-tatami-base-version>1.1.6.20230412_090245_834b8ff1_feature_JNG_4712_GeneralizeGenerator</judo-tatami-base-version>
+        <judo-tatami-base-version>1.1.6.20230412_184808_7ad2ccb1_feature_JNG_4739_FilePermission</judo-tatami-base-version>
         
         <!-- Code Quality-->
         <sonar-maven-plugin-version>3.9.1.2184</sonar-maven-plugin-version>
