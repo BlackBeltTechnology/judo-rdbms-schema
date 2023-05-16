@@ -44,7 +44,7 @@
                     <bootFeatures>
                         <feature>minimal</feature>
                     </bootFeatures>
-                    <javase>11</javase>
+                    <javase>17</javase>
                     <libraries>
                         <library>mvn:org.apache.servicemix.bundles/org.apache.servicemix.bundles.xerces/2.12.1_1;type:=endorsed</library>
                         <library>mvn:org.apache.servicemix.bundles/org.apache.servicemix.bundles.xmlresolver/1.2_5;type:=endorsed</library>
