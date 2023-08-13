@@ -59,7 +59,7 @@
 
         <osgi-liquibase-version>1.2.1</osgi-liquibase-version>
         <judo-meta-rdbms-version>1.0.2.20230310_041341_56224215_develop</judo-meta-rdbms-version>
-        <judo-meta-liquibase-version>1.0.2.20230310_041415_ea38c15a_develop</judo-meta-liquibase-version>
+        <judo-meta-liquibase-version>1.0.2.20230813_211632_456a036a_feature_JNG_5076_JasperIntegration</judo-meta-liquibase-version>
         <judo-tatami-base-version>1.1.6.20230522_110523_e0b1a4a7_develop</judo-tatami-base-version>
         
         <!-- Code Quality-->
