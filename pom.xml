@@ -47,21 +47,26 @@
         <osgi-default-import>
             org.osgi.framework;version="[1.8,2.0)",
             !lombok,
-            org.slf4j;version="[1.6,2)",
-            javax.annotation;version="[1.0,2)"
+            javax.annotation;version="[1.0,2)",
+            org.slf4j;version="(1.6,3]",
         </osgi-default-import>
         
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <surefire-version>3.0.0-M7</surefire-version>
-        <slf4j-version>1.7.36</slf4j-version>
+        <slf4j-version>2.0.7</slf4j-version>
         <sonar-maven-plugin-version>3.7.0.1746</sonar-maven-plugin-version>
 
         <osgi-liquibase-version>1.3.0.20230816_143355_37e35ad8_develop</osgi-liquibase-version>
-        <judo-meta-rdbms-version>1.0.2.20230817_041434_5f75d0c8_develop</judo-meta-rdbms-version>
-        <judo-meta-liquibase-version>1.0.2.20230817_041642_d02ff9d1_develop</judo-meta-liquibase-version>
-        <judo-tatami-base-version>1.1.6.20230818_055304_f8e87ee7_develop</judo-tatami-base-version>
-        
+        <judo-meta-rdbms-version>1.0.2.20230825_132111_d8568326_feature_JNG_5144_ReplaceLogger</judo-meta-rdbms-version>
+        <judo-meta-liquibase-version>1.0.2.20230825_132027_45cd1c93_feature_JNG_5144_ReplaceLogger</judo-meta-liquibase-version>
+        <judo-tatami-base-version>1.1.6.20230825_133124_b0481ad7_feature_JNG_5144_ReplaceLogger</judo-tatami-base-version>
+
+        <xtext-version>2.30.0</xtext-version>
+        <osgi-utils-version>1.1.1.20230817_040746_d3c48117_develop</osgi-utils-version>
+        <epsilon-runtime-version>1.5.1.20230825_113533_d0c91d68_feature_JNG_5144_ReplaceLogger</epsilon-runtime-version>
+        <epsilon-version>2.4.0</epsilon-version>
+
         <!-- Code Quality-->
         <sonar-maven-plugin-version>3.9.1.2184</sonar-maven-plugin-version>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>

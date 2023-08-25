@@ -11,15 +11,6 @@
 
     <artifactId>judo-rdbms-schema-cli</artifactId>
     <packaging>bundle</packaging>
-    <properties>
-
-        <xtext-version>2.27.0</xtext-version>
- 
-        <osgi-utils-version>1.0.11</osgi-utils-version>
-        <epsilon-runtime-version>1.4.0.20220608_125416_42b1cd6e_develop</epsilon-runtime-version>
-        <epsilon-version>2.3.0</epsilon-version>
-
-    </properties>
 
     <build>
         <plugins>
