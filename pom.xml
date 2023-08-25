@@ -61,7 +61,12 @@
         <judo-meta-rdbms-version>1.0.2.20230825_132111_d8568326_feature_JNG_5144_ReplaceLogger</judo-meta-rdbms-version>
         <judo-meta-liquibase-version>1.0.2.20230825_132027_45cd1c93_feature_JNG_5144_ReplaceLogger</judo-meta-liquibase-version>
         <judo-tatami-base-version>1.1.6.20230825_133124_b0481ad7_feature_JNG_5144_ReplaceLogger</judo-tatami-base-version>
-        
+
+        <xtext-version>2.30.0</xtext-version>
+        <osgi-utils-version>1.1.1.20230817_040746_d3c48117_develop</osgi-utils-version>
+        <epsilon-runtime-version>1.5.1.20230825_113533_d0c91d68_feature_JNG_5144_ReplaceLogger</epsilon-runtime-version>
+        <epsilon-version>2.4.0</epsilon-version>
+
         <!-- Code Quality-->
         <sonar-maven-plugin-version>3.9.1.2184</sonar-maven-plugin-version>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
