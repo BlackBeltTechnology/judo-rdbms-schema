@@ -58,13 +58,13 @@
         <sonar-maven-plugin-version>3.7.0.1746</sonar-maven-plugin-version>
 
         <osgi-liquibase-version>1.3.0.20230816_143355_37e35ad8_develop</osgi-liquibase-version>
-        <judo-meta-rdbms-version>1.0.2.20230826_204150_b375cc72_feature_JNG_5144_ReplaceLogger</judo-meta-rdbms-version>
-        <judo-meta-liquibase-version>1.0.2.20230826_204127_0b3fbcbb_feature_JNG_5144_ReplaceLogger</judo-meta-liquibase-version>
-        <judo-tatami-base-version>1.1.6.20230826_204945_ed9fa967_feature_JNG_5144_ReplaceLogger</judo-tatami-base-version>
+        <judo-meta-rdbms-version>1.0.2.20230827_072020_455f8b7e_develop</judo-meta-rdbms-version>
+        <judo-meta-liquibase-version>1.0.2.20230827_072055_4c97842d_develop</judo-meta-liquibase-version>
+        <judo-tatami-base-version>1.1.6.20230827_073240_684c1cfd_develop</judo-tatami-base-version>
 
         <xtext-version>2.30.0</xtext-version>
         <osgi-utils-version>1.1.1.20230817_040746_d3c48117_develop</osgi-utils-version>
-        <epsilon-runtime-version>1.5.1.20230826_194510_c3f1e0d5_feature_JNG_5144_ReplaceLogger</epsilon-runtime-version>
+        <epsilon-runtime-version>1.5.1.20230826_231422_c7121526_develop</epsilon-runtime-version>
         <epsilon-version>2.4.0</epsilon-version>
 
         <!-- Code Quality-->
