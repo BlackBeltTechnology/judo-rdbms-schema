@@ -27,6 +27,10 @@ import com.lexicalscope.jewel.cli.Option;
 @SuppressWarnings("checkstyle:methodcount")
 public interface ApplyParameters extends DatabaseParameters {
 
+    @Option(longName = {"ignoreExceptions", "JUDO_IGNORE_EXCEPTIONS"}, shortName = "ie",
+            defaultToNull = true, description = "Ignore exceptions during schema migration.")
+    Boolean ignoreExceptions();
+
     @Option(longName = {"modelName", "JUDO_MODEL_NAME"}, shortName = "mn",
             description = "Model logical name. If it's not defined the base mode is used to determinate")
     String modelName();

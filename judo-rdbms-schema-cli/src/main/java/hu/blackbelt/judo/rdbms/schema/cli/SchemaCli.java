@@ -56,7 +56,7 @@ import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.LoadArgume
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.loadLiquibaseModel;
 import static hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor.*;
 import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator.ExecutionPhase.dropBackup;
-import static hu.blackbelt.judo.rdbms.schema.cli.DatabaseParameters.createDatasourceFroParameters;
+import static hu.blackbelt.judo.rdbms.schema.cli.DatabaseParameters.createDatasourceForParameters;
 import static hu.blackbelt.judo.rdbms.schema.modelstore.VersionFactory.createVersion;
 
 @Slf4j
@@ -373,7 +373,7 @@ public final class SchemaCli {
                 generateParameters = CliFactory.parseArguments(GenerateParameters.class, commandArgs);
                 DataSource dataSource = null;
                 if (generateParameters.baseModelFile() == null) {
-                    dataSource = createDatasourceFroParameters(generateParameters);
+                    dataSource = createDatasourceForParameters(generateParameters);
                 }
                 try {
                     executeSchemaGeneration(generateParameters, dataSource);
@@ -390,7 +390,7 @@ public final class SchemaCli {
         if (command.equalsIgnoreCase(EXECUTE)) {
             try {
                 executeParameters = CliFactory.parseArguments(ExecuteParameters.class, commandArgs);
-                DataSource dataSource = createDatasourceFroParameters(executeParameters);
+                DataSource dataSource = createDatasourceForParameters(executeParameters);
                 try {
                     executeSchemaUpdate(executeParameters, dataSource);
                 } catch (Exception e) {
@@ -406,15 +406,17 @@ public final class SchemaCli {
         if (command.equalsIgnoreCase(APPLY)) {
             try {
                 applyParameters = CliFactory.parseArguments(ApplyParameters.class, commandArgs);
-                DataSource dataSource = createDatasourceFroParameters(applyParameters);
+                DataSource dataSource = createDatasourceForParameters(applyParameters);
                 try {
                     applySchemaUpdate(applyParameters, dataSource);
                 } catch (Exception e) {
                     System.out.println(e.getMessage() + "\n" + e);
-                    System.exit(3);
+                    if (!Optional.ofNullable(applyParameters.ignoreExceptions()).orElse(false)) {
+                        System.exit(3);
+                    }
                 }
             } catch (JewelRuntimeException e) {
-                System.out.println(e.getMessage());
+                System.out.println(e.getMessage() + "\n" + e);
                 System.exit(3);
             }
         }
