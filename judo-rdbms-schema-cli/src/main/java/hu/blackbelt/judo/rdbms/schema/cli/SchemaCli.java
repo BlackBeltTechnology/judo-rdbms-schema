@@ -239,7 +239,7 @@ public final class SchemaCli {
         rdbmsIncrementalGenerator.save(saveDirectory);
     }
 
-    private static void applySchemaUpdate(ApplyParameters applyParameters, DataSource dataSource) {
+    private static void applySchemaUpdate(ApplyParameters applyParameters, DataSource dataSource) throws Exception {
         File updateModelFile;
         String updateModel = applyParameters.updateModel();
         if (updateModel != null && !updateModel.isBlank()) {
@@ -269,87 +269,83 @@ public final class SchemaCli {
 
         RdbmsModel baseRdbmsModel;
 
-        try {
-            ModelVersion modelVersionFromDatabase = getLatestRdbmsModelVersion(modelName, dataSource);
-            baseRdbmsModel = getRdbmsModelFromModelVersion(modelVersionFromDatabase);
+        ModelVersion modelVersionFromDatabase = getLatestRdbmsModelVersion(modelName, dataSource);
+        baseRdbmsModel = getRdbmsModelFromModelVersion(modelVersionFromDatabase);
 
-            RdbmsModel updateRdbmsModel = loadRdbms(new FileInputStream(updateModelFile));
+        RdbmsModel updateRdbmsModel = loadRdbms(new FileInputStream(updateModelFile));
 
-            Version baseVersion = createVersion(baseRdbmsModel.getVersion());
+        Version baseVersion = createVersion(baseRdbmsModel.getVersion());
 
-            System.out.println("\n" +
-                               colorize("=========================================================================", RED_TEXT(), YELLOW_BACK(), BOLD()) + "\n" +
-                               colorize("Base RDBMS model version: ", BRIGHT_BLUE_TEXT()) + colorize(baseVersion.toString(), RED_TEXT()) + "\n" +
-                               colorize("Updated RDBMS model version: ", BRIGHT_BLUE_TEXT()) + colorize(updateRdbmsModel.getVersion(), RED_TEXT()) + "\n" +
-                               colorize("Output Directory: ", BRIGHT_BLUE_TEXT()) + colorize(outputDirectory.getAbsolutePath(), RED_TEXT()) + "\n" +
-                               (reviewScriptDirectory == null ? "" : (colorize("Review Script Directory: ", BRIGHT_BLUE_TEXT()) + colorize(reviewScriptDirectory.getAbsolutePath(), RED_TEXT()) + "\n")) +
-                               colorize("=========================================================================", RED_TEXT(), YELLOW_BACK(), BOLD()) + "\n");
+        System.out.println("\n" +
+                           colorize("=========================================================================", RED_TEXT(), YELLOW_BACK(), BOLD()) + "\n" +
+                           colorize("Base RDBMS model version: ", BRIGHT_BLUE_TEXT()) + colorize(baseVersion.toString(), RED_TEXT()) + "\n" +
+                           colorize("Updated RDBMS model version: ", BRIGHT_BLUE_TEXT()) + colorize(updateRdbmsModel.getVersion(), RED_TEXT()) + "\n" +
+                           colorize("Output Directory: ", BRIGHT_BLUE_TEXT()) + colorize(outputDirectory.getAbsolutePath(), RED_TEXT()) + "\n" +
+                           (reviewScriptDirectory == null ? "" : (colorize("Review Script Directory: ", BRIGHT_BLUE_TEXT()) + colorize(reviewScriptDirectory.getAbsolutePath(), RED_TEXT()) + "\n")) +
+                           colorize("=========================================================================", RED_TEXT(), YELLOW_BACK(), BOLD()) + "\n");
 
-            FileSystemReviewResolver fileSystemReviewResolver = null;
-            if (reviewScriptDirectory != null) {
-                fileSystemReviewResolver = new FileSystemReviewResolver(reviewScriptDirectory);
-            }
-            RdbmsIncrementalGenerator rdbmsIncrementalGenerator =
-                    RdbmsIncrementalGenerator.createRdbmsIncrementalExecutionContext(
-                            RdbmsIncrementalExecutionContextParameter.builder()
-                                                                     .baseModel(baseRdbmsModel)
-                                                                     .updatedModel(updateRdbmsModel)
-                                                                     .schemaScripts(outputDirectory)
-                                                                     .dialect(dbType)
-                                                                     .reviewResolver(fileSystemReviewResolver)
-                    );
-
-            if (rdbmsIncrementalGenerator.isIdentical(new StringBuilder())) {
-                System.out.println("Database is identical, no changes needed");
-                return;
-            }
-
-            File saveDirectory = rdbmsIncrementalGenerator.getSaveDirectory(outputDirectory);
-
-            Files.write(Paths.get(new File(outputDirectory, PREVIOUS_VERSION).toURI()), baseRdbmsModel.getVersion().getBytes(StandardCharsets.UTF_8));
-            Files.write(Paths.get(new File(outputDirectory, LATEST_VERSION).toURI()), updateRdbmsModel.getVersion().getBytes(StandardCharsets.UTF_8));
-
-            rdbmsIncrementalGenerator.save(saveDirectory);
-
-            if (!rdbmsIncrementalGenerator.isApplyable()) {
-                throw new IllegalStateException("There are changes which cannot be applied automatically, migration scripts must to executed manually");
-            }
-
-            // Execute
-            Version updateVersion = createVersion(updateRdbmsModel.getVersion());
-            String versionPath = (baseVersion + "_to_" + updateVersion).replaceAll("\\.", "_");
-            ResourceAccessor resourceAccessor = new FileSystemResourceAccessor(new File(outputDirectory, versionPath));
-
-            String baseModelPath = modelName + "-rdbms_" + baseVersion + "_" + dbType + ".model";
-            String updatedModelPath = modelName + "-rdbms_" + updateVersion + "_" + dbType + ".model";
-
-            String aggregatedIncrementalLiquibaseModelPath = "00_" + modelName + "_incremental_" + dbType + ".changeset.xml";
-            String dropBackupLiquibaseModelPath = dropBackup.executionScriptName() + "_" + dbType + ".changeset.xml";
-
-            InputStream baseModelStream = Optional.ofNullable(resourceAccessor.openStream(null, baseModelPath))
-                                                  .orElseThrow(() -> new IllegalStateException("Could not open: " + baseModelPath));
-
-            InputStream updatedModelStream = Optional.ofNullable(resourceAccessor.openStream(null, updatedModelPath))
-                                                     .orElseThrow(() -> new IllegalStateException("Could not open: " + updatedModelPath));
-
-            InputStream aggregatedIncrementalLiquibaseModelStream =
-                    Optional.ofNullable(resourceAccessor.openStream(null, aggregatedIncrementalLiquibaseModelPath))
-                            .orElseThrow(() -> new IllegalStateException("Could not open: " + aggregatedIncrementalLiquibaseModelPath));
-            InputStream dropBackupLiquibaseModelStream =
-                    Optional.ofNullable(resourceAccessor.openStream(null, dropBackupLiquibaseModelPath))
-                            .orElseThrow(() -> new IllegalStateException("Could not open: " + dropBackupLiquibaseModelPath));
-
-            RdbmsModel rdbmsModel = loadRdbms(baseModelStream);
-            RdbmsModel updatedModel = loadRdbms(updatedModelStream);
-
-            LiquibaseModel liquibaseModel = loadLiquibaseModel(liquibaseLoadArgumentsBuilder().name("00_" + rdbmsModel.getName() + "_incremental").inputStream(aggregatedIncrementalLiquibaseModelStream));
-            LiquibaseModel dropBackupTablesLiquibaseModel = loadLiquibaseModel(liquibaseLoadArgumentsBuilder().name(dropBackup.executionScriptName()).inputStream(dropBackupLiquibaseModelStream));
-
-            IncrementalLiquibaseExecutor.executeIncremental(rdbmsModel, updatedModel, resourceAccessor,
-                                                            dataSource, dbType, baseVersion, updateVersion, liquibaseModel, dropBackupTablesLiquibaseModel);
-        } catch (Exception e) {
-            throw new RuntimeException("Could not generate model", e);
+        FileSystemReviewResolver fileSystemReviewResolver = null;
+        if (reviewScriptDirectory != null) {
+            fileSystemReviewResolver = new FileSystemReviewResolver(reviewScriptDirectory);
         }
+        RdbmsIncrementalGenerator rdbmsIncrementalGenerator =
+                RdbmsIncrementalGenerator.createRdbmsIncrementalExecutionContext(
+                        RdbmsIncrementalExecutionContextParameter.builder()
+                                                                 .baseModel(baseRdbmsModel)
+                                                                 .updatedModel(updateRdbmsModel)
+                                                                 .schemaScripts(outputDirectory)
+                                                                 .dialect(dbType)
+                                                                 .reviewResolver(fileSystemReviewResolver)
+                );
+
+        if (rdbmsIncrementalGenerator.isIdentical(new StringBuilder())) {
+            System.out.println("Database is identical, no changes needed");
+            return;
+        }
+
+        File saveDirectory = rdbmsIncrementalGenerator.getSaveDirectory(outputDirectory);
+
+        Files.write(Paths.get(new File(outputDirectory, PREVIOUS_VERSION).toURI()), baseRdbmsModel.getVersion().getBytes(StandardCharsets.UTF_8));
+        Files.write(Paths.get(new File(outputDirectory, LATEST_VERSION).toURI()), updateRdbmsModel.getVersion().getBytes(StandardCharsets.UTF_8));
+
+        rdbmsIncrementalGenerator.save(saveDirectory);
+
+        if (!rdbmsIncrementalGenerator.isApplyable()) {
+            throw new IllegalStateException("There are changes which cannot be applied automatically, migration scripts must to executed manually");
+        }
+
+        // Execute
+        Version updateVersion = createVersion(updateRdbmsModel.getVersion());
+        String versionPath = (baseVersion + "_to_" + updateVersion).replaceAll("\\.", "_");
+        ResourceAccessor resourceAccessor = new FileSystemResourceAccessor(new File(outputDirectory, versionPath));
+
+        String baseModelPath = modelName + "-rdbms_" + baseVersion + "_" + dbType + ".model";
+        String updatedModelPath = modelName + "-rdbms_" + updateVersion + "_" + dbType + ".model";
+
+        String aggregatedIncrementalLiquibaseModelPath = "00_" + modelName + "_incremental_" + dbType + ".changeset.xml";
+        String dropBackupLiquibaseModelPath = dropBackup.executionScriptName() + "_" + dbType + ".changeset.xml";
+
+        InputStream baseModelStream = Optional.ofNullable(resourceAccessor.openStream(null, baseModelPath))
+                                              .orElseThrow(() -> new IllegalStateException("Could not open: " + baseModelPath));
+
+        InputStream updatedModelStream = Optional.ofNullable(resourceAccessor.openStream(null, updatedModelPath))
+                                                 .orElseThrow(() -> new IllegalStateException("Could not open: " + updatedModelPath));
+
+        InputStream aggregatedIncrementalLiquibaseModelStream =
+                Optional.ofNullable(resourceAccessor.openStream(null, aggregatedIncrementalLiquibaseModelPath))
+                        .orElseThrow(() -> new IllegalStateException("Could not open: " + aggregatedIncrementalLiquibaseModelPath));
+        InputStream dropBackupLiquibaseModelStream =
+                Optional.ofNullable(resourceAccessor.openStream(null, dropBackupLiquibaseModelPath))
+                        .orElseThrow(() -> new IllegalStateException("Could not open: " + dropBackupLiquibaseModelPath));
+
+        RdbmsModel rdbmsModel = loadRdbms(baseModelStream);
+        RdbmsModel updatedModel = loadRdbms(updatedModelStream);
+
+        LiquibaseModel liquibaseModel = loadLiquibaseModel(liquibaseLoadArgumentsBuilder().name("00_" + rdbmsModel.getName() + "_incremental").inputStream(aggregatedIncrementalLiquibaseModelStream));
+        LiquibaseModel dropBackupTablesLiquibaseModel = loadLiquibaseModel(liquibaseLoadArgumentsBuilder().name(dropBackup.executionScriptName()).inputStream(dropBackupLiquibaseModelStream));
+
+        IncrementalLiquibaseExecutor.executeIncremental(rdbmsModel, updatedModel, resourceAccessor,
+                                                        dataSource, dbType, baseVersion, updateVersion, liquibaseModel, dropBackupTablesLiquibaseModel);
     }
 
     public static void main(String [] args) throws SQLException {
