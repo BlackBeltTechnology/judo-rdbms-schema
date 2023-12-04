@@ -50,7 +50,7 @@ public interface DatabaseParameters {
     String dbPassword();
 
     String COLON = ":";
-    static DataSource createDatasourceFroParameters(DatabaseParameters params) throws SQLException {
+    static DataSource createDatasourceForParameters(DatabaseParameters params) throws SQLException {
         try {
             Class.forName("org.hsqldb.jdbcDriver");
             Class.forName("org.postgresql.Driver");
