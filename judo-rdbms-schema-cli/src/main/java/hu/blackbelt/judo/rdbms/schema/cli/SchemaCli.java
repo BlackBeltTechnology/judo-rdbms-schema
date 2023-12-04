@@ -311,7 +311,7 @@ public final class SchemaCli {
         rdbmsIncrementalGenerator.save(saveDirectory);
 
         if (!rdbmsIncrementalGenerator.isApplyable()) {
-            throw new IllegalStateException("There are changes which cannot be applied automatically, migration scripts must to executed manually");
+            throw new IllegalStateException("There are changes which cannot be applied automatically, migration scripts must be executed manually");
         }
 
         // Execute
