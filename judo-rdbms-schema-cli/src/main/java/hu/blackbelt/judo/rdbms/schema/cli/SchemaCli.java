@@ -411,9 +411,7 @@ public final class SchemaCli {
                     applySchemaUpdate(applyParameters, dataSource);
                 } catch (Exception e) {
                     System.out.println(e.getMessage() + "\n" + e);
-                    if (!Optional.ofNullable(applyParameters.ignoreExceptions()).orElse(false)) {
-                        System.exit(3);
-                    }
+                    System.exit(3);
                 }
             } catch (JewelRuntimeException e) {
                 System.out.println(e.getMessage() + "\n" + e);
