@@ -151,8 +151,7 @@ public final class AutoExecutionMojo extends AbstractSchemaMojo {
             rdbmsIncrementalGenerator.save(saveDirectory);
 
             if (!rdbmsIncrementalGenerator.isApplyable()) {
-                getLog().error("There is changes which cannot be applied automatically, migration scripts needed to executed manually");
-                return;
+                throw new IllegalStateException("There are changes which cannot be applied automatically, migration scripts must be executed manually");
             }
 
             // Execute
