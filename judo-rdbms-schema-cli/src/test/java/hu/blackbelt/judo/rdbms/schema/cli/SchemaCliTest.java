@@ -62,6 +62,7 @@ public class SchemaCliTest {
     public static final String TEST_EXECUTION_FROM_LOCAL_DIRECTORY = "testExecutionFromLocalDirectory";
 
     public static final String TEST_EXECUTION_FROM_DB_AND_LOCAL_DIRECTORY = "testExecutionFromDbAndLocalDirectory";
+    public static final String TEST_APPLY_FROM_DB_AND_LOCAL_DIRECTORY = "testApplyFromDbAndLocalDirectory";
 
     public static final String REVIEW_SCRIPTS = "review-scripts";
 
@@ -290,5 +291,42 @@ public class SchemaCliTest {
         };
         SchemaCli.main(args);
     }
+    @Test
+    void testApplyFromDB(final RdbmsDatasourceFixture datasourceFixture) throws SQLException {
+        assertThat(getLatestRdbmsVersion(MODEL_NAME, datasourceFixture.getDataSource()).get(),
+                equalTo(createVersion("1.0.0")));
 
+        String[] args = new String[] {
+                "apply",
+                "--modelName", MODEL_NAME,
+                "--updateModel", updateModelFile.getAbsolutePath(),
+                "--reviewScriptDirectory", new File(TARGET_TEST_CLASSES, REVIEW_SCRIPTS).getAbsolutePath(),
+                "--outputDirectory", new File(TARGET_TEST_CLASSES, TEST_APPLY_FROM_DB_AND_LOCAL_DIRECTORY).getAbsolutePath(),
+                "--dbType", datasourceFixture.getDialect(),
+                "--jdbcUrl", datasourceFixture.getJdbcUrl(),
+                "--dbUser", datasourceFixture.getUserName(),
+                "--dbPassword", datasourceFixture.getPassword()
+        };
+        SchemaCli.main(args);
+
+        assertThat(getLatestRdbmsVersion(MODEL_NAME, datasourceFixture.getDataSource()).get(),
+                equalTo(createVersion("1.0.1")));
+
+        args = new String[] {
+                "apply",
+                "--modelName", MODEL_NAME,
+                "--updateModel", updateModelFile2.getAbsolutePath(),
+                "--outputDirectory", new File(TARGET_TEST_CLASSES, TEST_APPLY_FROM_DB_AND_LOCAL_DIRECTORY).getAbsolutePath(),
+                "--reviewScriptDirectory", new File(TARGET_TEST_CLASSES, REVIEW_SCRIPTS).getAbsolutePath(),
+                "--dbType", datasourceFixture.getDialect(),
+                "--jdbcUrl", datasourceFixture.getJdbcUrl(),
+                "--dbUser", datasourceFixture.getUserName(),
+                "--dbPassword", datasourceFixture.getPassword()
+        };
+        SchemaCli.main(args);
+
+        assertThat(getLatestRdbmsVersion(MODEL_NAME, datasourceFixture.getDataSource()).get(),
+                equalTo(createVersion("1.0.2")));
+
+    }
 }
