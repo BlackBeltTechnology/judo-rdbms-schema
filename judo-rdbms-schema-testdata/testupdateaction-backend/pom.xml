@@ -39,7 +39,7 @@
         <maven.compiler.target>17</maven.compiler.target>
 
         <pax-cdi-version>1.1.3</pax-cdi-version>
-        <karaf-version>4.3.3</karaf-version>
+        <karaf-version>4.4.5</karaf-version>
 
         <judo-tatami-version>1.1.0.20210921_190616_af34616a_develop</judo-tatami-version>
         <judo-platform-version>2.0.1.20210921_201241_2343b5f_develop</judo-platform-version>
