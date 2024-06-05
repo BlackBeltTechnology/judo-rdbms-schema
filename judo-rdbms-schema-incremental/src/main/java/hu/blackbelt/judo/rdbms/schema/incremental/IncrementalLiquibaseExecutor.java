@@ -55,6 +55,7 @@ import static hu.blackbelt.judo.meta.rdbmsDataTypes.support.RdbmsDataTypesModelR
 import static hu.blackbelt.judo.meta.rdbmsNameMapping.support.RdbmsNameMappingModelResourceSupport.registerRdbmsNameMappingMetamodel;
 import static hu.blackbelt.judo.meta.rdbmsRules.support.RdbmsTableMappingRulesModelResourceSupport.registerRdbmsTableMappingRulesMetamodel;
 import static hu.blackbelt.judo.rdbms.schema.incremental.CheckRdbmsModelCompatibility.isRdbmsModelIdentical;
+import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsCloneUtil.cloneRdbms;
 import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator.createRdbmsIncrementalExecutionContext;
 import static hu.blackbelt.judo.rdbms.schema.modelstore.VersionFactory.createVersion;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase.Rdbms2LiquibaseParameter.rdbms2LiquibaseParameter;
@@ -201,17 +202,19 @@ public class IncrementalLiquibaseExecutor {
 
     public static void executeIncremental(RdbmsModel baseModel, RdbmsModel updatedModel, ResourceAccessor resourceAccessor,
                                           DataSource dataSource, String dialect, Version baseVersion, Version updatedVersion,
-                                          LiquibaseModel executedModel, LiquibaseModel dropBackupModel) throws Exception {
+                                          LiquibaseModel executedModel, LiquibaseModel dropBackupModel, boolean useXmiId) throws Exception {
 
         synchronized (dataSource) {
 
             try (Connection connection = dataSource.getConnection()) {
 
                 ModelVersion modelVersion = getLatestRdbmsModelVersion(baseModel.getName(), dataSource);
-                RdbmsModel databaseModel = getRdbmsModelFromModelVersion(modelVersion);
+                RdbmsModel databaseModel = RdbmsCloneUtil.cloneRdbms(getRdbmsModelFromModelVersion(modelVersion), null, useXmiId);
 
                 StringBuilder report = new StringBuilder();
-                if (!isRdbmsModelIdentical(databaseModel, baseModel, dialect, report)) {
+                if (!isRdbmsModelIdentical(
+                        databaseModel,
+                        baseModel, dialect, report, useXmiId)) {
                     throw new IllegalStateException("Model in DataBase not compatible with the Incremental's base model: \n" + colorize(report.toString(), RED_TEXT()));
                 }
 
@@ -225,9 +228,10 @@ public class IncrementalLiquibaseExecutor {
 
                 RdbmsIncrementalGenerator rdbmsIncrementalGenerator =
                         createRdbmsIncrementalExecutionContext(RdbmsIncrementalGenerator.RdbmsIncrementalExecutionContextParameter.builder()
-                                .baseModel(baseModel)
-                                .updatedModel(updatedModel)
+                                .baseModel(cloneRdbms(baseModel, null, useXmiId))
+                                .updatedModel(cloneRdbms(updatedModel, null, useXmiId))
                                 .dialect(dialect)
+                                .useXmiId(useXmiId)
                                 .reviewResolver(new ResourceAccessorReviewResolver(resourceAccessor))
                         );
 

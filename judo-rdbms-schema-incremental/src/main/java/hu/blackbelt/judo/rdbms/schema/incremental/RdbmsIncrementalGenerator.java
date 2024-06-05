@@ -113,6 +113,8 @@ public class RdbmsIncrementalGenerator {
     final RdbmsIncrementalExecutionContextParameter parameter;
     final ReviewCollector reviewCollector;
 
+    final Boolean useXmiId;
+
     @Builder
     public static class RdbmsIncrementalExecutionContextParameter {
         @NonNull
@@ -150,6 +152,10 @@ public class RdbmsIncrementalGenerator {
         URL dropBackupModelUrl;
 
         ReviewResolver reviewResolver;
+
+        @Builder.Default
+        Boolean useXmiId = true;
+
     }
 
     public static RdbmsIncrementalGenerator createRdbmsIncrementalExecutionContext(
@@ -172,9 +178,10 @@ public class RdbmsIncrementalGenerator {
     private RdbmsIncrementalGenerator(RdbmsIncrementalExecutionContextParameter parameter) throws Exception {
         this.dialect = parameter.dialect;
         this.parameter = parameter;
+        this.useXmiId = parameter.useXmiId;
 
-        RdbmsModel baseModelForVersion = cloneRdbms(parameter.baseModel, null);
-        RdbmsModel updatedModelForVersion = cloneRdbms(parameter.updatedModel, null);
+        RdbmsModel baseModelForVersion = cloneRdbms(parameter.baseModel, null, useXmiId);
+        RdbmsModel updatedModelForVersion = cloneRdbms(parameter.updatedModel, null, useXmiId);
 
         baseVersion = createVersion(baseModelForVersion.getVersion());
         Version calculatedUpdatedVersion = createVersion(updatedModelForVersion.getVersion());
@@ -197,11 +204,11 @@ public class RdbmsIncrementalGenerator {
         }
 
         baseModel = buildRdbmsModel()
-                .resourceSet(cloneRdbms(baseModelForVersion, baseVersion.toString()).getResourceSet())
+                .resourceSet(cloneRdbms(baseModelForVersion, baseVersion.toString(), useXmiId).getResourceSet())
                 .build();
 
         updatedModel = buildRdbmsModel()
-                .resourceSet(cloneRdbms(updatedModelForVersion, updatedVersion.toString()).getResourceSet())
+                .resourceSet(cloneRdbms(updatedModelForVersion, updatedVersion.toString(), useXmiId).getResourceSet())
                 .build();
         RdbmsModelResourceSupport.rdbmsModelResourceSupportBuilder()
                 .resourceSet(updatedModel.getResourceSet())
@@ -227,8 +234,8 @@ public class RdbmsIncrementalGenerator {
 
         incrementalModel = buildRdbmsModel().build();
 
-        transformRdbmsIncrementalModel(cloneRdbms(baseModel, null),
-                cloneRdbms(updatedModel, null),
+        transformRdbmsIncrementalModel(cloneRdbms(baseModel, null, useXmiId),
+                cloneRdbms(updatedModel, null, useXmiId),
                 incrementalModel,
                 dialect,
                 true);
@@ -449,6 +456,6 @@ public class RdbmsIncrementalGenerator {
     public void executeIncremental(ResourceAccessor resourceAccessor, DataSource dataSource) throws Exception {
 
         IncrementalLiquibaseExecutor.executeIncremental(baseModel, updatedModel, resourceAccessor, dataSource, dialect,
-                baseVersion, updatedVersion, aggregated, dropBackupModel);
+                baseVersion, updatedVersion, aggregated, dropBackupModel, useXmiId);
     }
 }

@@ -22,6 +22,7 @@ package hu.blackbelt.judo.rdbms.schema.maven.plugin;
 
 import com.diogonunes.jcolor.Attribute;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
+import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsCloneUtil;
 import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.FileSystemReviewResolver;
@@ -66,6 +67,9 @@ public final class GenerationMojo extends AbstractSchemaMojo {
 
     @Parameter(property = "outputDirectory", defaultValue = "${project.basedir}/target/classes/schema")
     protected File outputDirectory;
+
+    @Parameter(property = "useXmiId", defaultValue = "true")
+    protected Boolean useXmiId;
 
     @Override
     public void execute() throws MojoExecutionException, MojoFailureException {
@@ -155,10 +159,11 @@ public final class GenerationMojo extends AbstractSchemaMojo {
             }
             RdbmsIncrementalGenerator rdbmsIncrementalGenerator =
                     RdbmsIncrementalGenerator.createRdbmsIncrementalExecutionContext(RdbmsIncrementalGenerator.RdbmsIncrementalExecutionContextParameter.builder()
-                            .baseModel(baseRdbmsModel)
-                            .updatedModel(updateRdbmsModel)
+                            .baseModel(RdbmsCloneUtil.cloneRdbms(baseRdbmsModel, null, useXmiId))
+                            .updatedModel(RdbmsCloneUtil.cloneRdbms(updateRdbmsModel, null, useXmiId))
                             .schemaScripts(outputDirectory)
                             .dialect(dbType.toString())
+                            .useXmiId(useXmiId)
                             .reviewResolver(fileSystemReviewResolver)
                     );
 
