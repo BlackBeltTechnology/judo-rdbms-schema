@@ -24,6 +24,7 @@ import com.diogonunes.jcolor.Attribute;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor;
+import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsCloneUtil;
 import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.FileSystemReviewResolver;
@@ -73,6 +74,9 @@ public final class AutoExecutionMojo extends AbstractSchemaMojo {
 
     @Parameter(property = "outputDirectory", defaultValue = "${project.basedir}/target/classes/schema")
     protected File outputDirectory;
+
+    @Parameter(property = "useXmiId", defaultValue = "true")
+    protected Boolean useXmiId;
 
     @Override
     public void execute() throws MojoExecutionException, MojoFailureException {
@@ -131,10 +135,11 @@ public final class AutoExecutionMojo extends AbstractSchemaMojo {
             }
             RdbmsIncrementalGenerator rdbmsIncrementalGenerator =
                     RdbmsIncrementalGenerator.createRdbmsIncrementalExecutionContext(RdbmsIncrementalGenerator.RdbmsIncrementalExecutionContextParameter.builder()
-                            .baseModel(baseRdbmsModel)
-                            .updatedModel(updateRdbmsModel)
+                            .baseModel(RdbmsCloneUtil.cloneRdbms(baseRdbmsModel, null, useXmiId))
+                            .updatedModel(RdbmsCloneUtil.cloneRdbms(updateRdbmsModel, null, useXmiId))
                             .schemaScripts(outputDirectory)
                             .dialect(dbType.toString())
+                            .useXmiId(useXmiId)
                             .reviewResolver(fileSystemReviewResolver)
                     );
 
@@ -190,7 +195,7 @@ public final class AutoExecutionMojo extends AbstractSchemaMojo {
                     .inputStream(dropBackupLiquibaseModelStream));
 
             IncrementalLiquibaseExecutor.executeIncremental(rdbmsModel, updatedModel, resourceAccessor,
-                    dataSource, dbType.toString(), baseVersion, updateVersion, liquibaseModel, dropBackupTablesLiquibaseModel);
+                    dataSource, dbType.toString(), baseVersion, updateVersion, liquibaseModel, dropBackupTablesLiquibaseModel, useXmiId);
 
 
         } catch (Exception e) {

@@ -22,19 +22,21 @@ package hu.blackbelt.judo.rdbms.schema.incremental;
 
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.meta.rdbms.support.RdbmsModelResourceSupport;
+import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.ecore.xmi.XMIResource;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.buildRdbmsModel;
 import static hu.blackbelt.judo.meta.rdbms.support.RdbmsModelResourceSupport.rdbmsModelResourceSupportBuilder;
 
 public class RdbmsCloneUtil {
 
-    public static RdbmsModel cloneRdbms(RdbmsModel model, String postfix) {
+    public static RdbmsModel cloneRdbms(RdbmsModel model, String postfix, boolean setUiid) {
         RdbmsModel clonedModel = buildRdbmsModel()
                 .build();
 
@@ -69,8 +71,25 @@ public class RdbmsCloneUtil {
 
         objectMap.forEach((eObject, newInstance) -> {
             if (eObject.eResource() instanceof XMIResource && newInstance.eResource() instanceof XMIResource) {
-                XMIResource newXmiResource = (XMIResource) newInstance.eResource();
-                newXmiResource.setID(newInstance, ((XMIResource) eObject.eResource()).getID(eObject) + finalAppended);
+                String xmiId =  ((XMIResource) eObject.eResource()).getID(eObject);
+                if (setUiid) {
+                    Optional<EAttribute> uuid = newInstance.eClass().getEAllAttributes().stream()
+                            .filter(a -> a.getName().equalsIgnoreCase("uuid")).findFirst();
+                    if (uuid.isPresent()) {
+                        String currentValue = (String) newInstance.eGet(uuid.get());
+                        if (currentValue == null || "".equals(currentValue.trim()) || !xmiId.startsWith(currentValue)) {
+                            newInstance.eSet(uuid.get(), ((XMIResource) eObject.eResource()).getID(eObject));
+                        }
+                    }
+                }
+                if (xmiId != null && !"".equals(xmiId.trim())) {
+                    String a = finalAppended;
+                    if (xmiId.endsWith(finalAppended)) {
+                        a = "";
+                    }
+                    XMIResource newXmiResource = (XMIResource) newInstance.eResource();
+                    newXmiResource.setID(newInstance, ((XMIResource) eObject.eResource()).getID(eObject) + a);
+                }
             }
         });
 

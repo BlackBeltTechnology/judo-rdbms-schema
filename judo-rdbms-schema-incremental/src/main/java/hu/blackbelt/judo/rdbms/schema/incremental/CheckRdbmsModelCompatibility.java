@@ -38,12 +38,12 @@ public class CheckRdbmsModelCompatibility {
     private CheckRdbmsModelCompatibility() {
     }
 
-    private static RdbmsModelResourceSupport getIncremental(RdbmsModel current, RdbmsModel candidate, String dialect) throws SQLException {
+    private static RdbmsModelResourceSupport getIncremental(RdbmsModel current, RdbmsModel candidate, String dialect, boolean useXmiId) throws SQLException {
         RdbmsModel incrementalRdbmsModel = buildRdbmsModel().build();
 
         try {
-            transformRdbmsIncrementalModel(cloneRdbms(current, "base"),
-                    cloneRdbms(candidate, "new"), incrementalRdbmsModel, dialect, false);
+            transformRdbmsIncrementalModel(cloneRdbms(current, "base", useXmiId),
+                    cloneRdbms(candidate, "new", useXmiId), incrementalRdbmsModel, dialect, false);
         } catch (IOException e) {
             throw new IllegalStateException("Could not load RDBMS model", e);
         } catch (RdbmsModel.RdbmsValidationException e) {
@@ -103,9 +103,9 @@ public class CheckRdbmsModelCompatibility {
         }
     }
 
-    public static boolean isRdbmsModelIdentical(RdbmsModel current, RdbmsModel candidate, String dialect, StringBuilder reportBuilder) throws SQLException {
+    public static boolean isRdbmsModelIdentical(RdbmsModel current, RdbmsModel candidate, String dialect, StringBuilder reportBuilder, boolean useXmiId) throws SQLException {
 
-        RdbmsModelResourceSupport incremental = getIncremental(current, candidate, dialect);
+        RdbmsModelResourceSupport incremental = getIncremental(current, candidate, dialect, useXmiId);
 
         // Make diff and check there is any change in model. It there is have to stop the run.
         RdbmsOperationMeta rdbmsOperation = incremental.getStreamOfRdbmsRdbmsOperationMeta()
