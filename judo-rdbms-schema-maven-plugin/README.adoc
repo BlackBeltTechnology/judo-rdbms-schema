@@ -85,9 +85,9 @@ int this parameter was used in the update model. This helps to
 track own version in schema in project.
 
 <12> Use XMI id as UUID of RDBMS element. The UUID currently inherited from
-the model FQ name. In a rename situation, it will case a Delete / Create pair of
+the model FQ name. In a rename situation, it will cause a Delete / Create pair of
 operation. Currently XMIID is stable, it is inherited from original source model
-XMIID, so in this situation it causes a Modify operation
+XMIID, so in this situation it causes a Modify operations
 
 ### Execute incremental model on a database
 
