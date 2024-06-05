@@ -43,6 +43,10 @@ public interface ExecuteParameters extends DatabaseParameters {
             description = "When its defined the given directory used for resolve. By default the classpath")
     String incrementalDirectory();
 
+    @Option(longName = {"useXmiId", "JUDO_USE_XMI"}, shortName = "xmi",
+            description = "Use the model XMI id as UUID in RDBMS model. It is help to prevent drop/create situation in rename.", defaultValue = "true")
+    boolean useXmiId();
+
     @Option(helpRequest = true)
     boolean getHelp();
 

@@ -44,6 +44,10 @@ public interface ApplyParameters extends DatabaseParameters {
             description = "The given directory used to load review scripts.", defaultToNull = true)
     File reviewScriptDirectory();
 
+    @Option(longName = {"useXmiId", "JUDO_USE_XMI"}, shortName = "xmi",
+            description = "Use the model XMI id as UUID in RDBMS model. It is help to prevent drop/create situation in rename.", defaultValue = "true")
+    boolean useXmiId();
+
     @Option(helpRequest = true)
     boolean getHelp();
 }
