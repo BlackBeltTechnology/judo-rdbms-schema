@@ -24,6 +24,7 @@ import com.diogonunes.jcolor.Attribute;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor;
+import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsCloneUtil;
 import liquibase.resource.ClassLoaderResourceAccessor;
 import liquibase.resource.FileSystemResourceAccessor;
 import liquibase.resource.InputStreamList;
@@ -69,6 +70,9 @@ public final class ExecutionMojo extends AbstractSchemaMojo {
 
     @Parameter(property = "incrementalDirectory", defaultValue = "${basedir}/target/classes/schema")
     protected File incrementalDirectory;
+
+    @Parameter(property = "useXmiId", defaultValue = "true")
+    protected Boolean useXmiId;
 
     @Override
     public void execute() throws MojoExecutionException, MojoFailureException {
@@ -174,8 +178,11 @@ public final class ExecutionMojo extends AbstractSchemaMojo {
                     .name(dropBackup.executionScriptName())
                     .inputStream(dropBackupLiquibaseModelStream));
 
-            IncrementalLiquibaseExecutor.executeIncremental(rdbmsModel, updatedModel, resourceAccessor,
-                    dataSource, dbType.toString(), baseVersionSemver, updateVersionSemver, liquibaseModel, dropBackupTablesLiquibaseModel);
+            IncrementalLiquibaseExecutor.executeIncremental(
+                    RdbmsCloneUtil.cloneRdbms(rdbmsModel, null, useXmiId),
+                    RdbmsCloneUtil.cloneRdbms(updatedModel, null, useXmiId),
+                    resourceAccessor,
+                    dataSource, dbType.toString(), baseVersionSemver, updateVersionSemver, liquibaseModel, dropBackupTablesLiquibaseModel, useXmiId);
         } catch (Exception e) {
             throw new MojoExecutionException("Error on execution", e);
         }

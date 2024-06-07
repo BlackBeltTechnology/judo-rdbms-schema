@@ -21,6 +21,7 @@ package hu.blackbelt.judo.rdbms.schema;
  */
 
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
+import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsCloneUtil;
 import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator;
 import hu.blackbelt.judo.rdbms.schema.test.fixtures.RdbmsDatasourceByTestCaseExtension;
 import hu.blackbelt.judo.rdbms.schema.test.fixtures.RdbmsDatasourceFixture;
@@ -62,7 +63,7 @@ public class IncrementalReviewRequiredTest extends AbstractIncrementalTest {
         assertFalse(isRdbmsModelIdentical(rdbmsModel,
                 newRdbmsModel,
                 datasourceFixture.getDialect(),
-                report));
+                report, true));
 
         log.warn(report.toString());
     }
@@ -77,9 +78,10 @@ public class IncrementalReviewRequiredTest extends AbstractIncrementalTest {
 
         RdbmsIncrementalGenerator rdbmsIncrementalGenerator =
                 RdbmsIncrementalGenerator.createRdbmsIncrementalExecutionContext(RdbmsIncrementalGenerator.RdbmsIncrementalExecutionContextParameter.builder()
-                        .baseModel(rdbmsModel)
-                        .updatedModel(newRdbmsModel)
+                        .baseModel(RdbmsCloneUtil.cloneRdbms(rdbmsModel, null, true))
+                        .updatedModel(RdbmsCloneUtil.cloneRdbms(newRdbmsModel, null, true))
                         .schemaScripts(new File(TARGET_TEST_CLASSES))
+                        .useXmiId(true)
                         .dialect(datasourceFixture.getDialect())
                 );
 
@@ -100,8 +102,8 @@ public class IncrementalReviewRequiredTest extends AbstractIncrementalTest {
 
         RdbmsIncrementalGenerator rdbmsIncrementalGenerator =
                 RdbmsIncrementalGenerator.createRdbmsIncrementalExecutionContext(RdbmsIncrementalGenerator.RdbmsIncrementalExecutionContextParameter.builder()
-                        .baseModel(rdbmsModel)
-                        .updatedModel(newRdbmsModel)
+                        .baseModel(RdbmsCloneUtil.cloneRdbms(rdbmsModel, null, true))
+                        .updatedModel(RdbmsCloneUtil.cloneRdbms(newRdbmsModel, null, true))
                         .schemaScripts(new File(TARGET_TEST_CLASSES))
                         .reviewResolver(new FileSystemReviewResolver(new File(TARGET_TEST_CLASSES, "review")))
                         .dialect(datasourceFixture.getDialect())

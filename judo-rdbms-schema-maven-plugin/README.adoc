@@ -46,6 +46,7 @@ Include the plugin as a dependency in your Maven project. Change `LATEST_VERSION
         <dbPassword>password</dbPassword> <!-- 9 -->
         <baseModelVersion>1.0.1</baseModelVersion> <!-- 10 -->
         <updateModelVersion>1.0.1</updateModel> <!-- 11 -->
+        <useXmi>true</useXmi> <!-- 12 -->
     </configuration>
 </execution>
 
@@ -82,6 +83,12 @@ track own version in schema in project.
 <11> When the contained version in update model is not suitable,
 int this parameter was used in the update model. This helps to
 track own version in schema in project.
+
+<12> Using the UUID inherited from the model's FQ name for the RDBMS
+element results in Delete and Create operations during a rename.
+By using XMIID-s, inherited from the original source model, the rename
+will only result in a Modify operation since the XMIID of the original
+model element is unchanged.
 
 ### Execute incremental model on a database
 

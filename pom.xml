@@ -53,14 +53,14 @@
         
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
-        <surefire-version>3.0.0-M7</surefire-version>
+        <surefire-version>3.2.5</surefire-version>
         <slf4j-version>2.0.7</slf4j-version>
         <sonar-maven-plugin-version>3.7.0.1746</sonar-maven-plugin-version>
 
         <osgi-liquibase-version>1.3.0.20230816_143355_37e35ad8_develop</osgi-liquibase-version>
         <judo-meta-rdbms-version>1.0.2.20240414_042414_f5ed1b78_develop</judo-meta-rdbms-version>
         <judo-meta-liquibase-version>1.0.2.20240414_042408_3af8577f_develop</judo-meta-liquibase-version>
-        <judo-tatami-base-version>1.1.6.20240414_043749_1d165ed2_develop</judo-tatami-base-version>
+        <judo-tatami-base-version>1.1.6.20240605_125952_fd19885f_feature_JNG_3007_UseReproducableIdInRdbms</judo-tatami-base-version>
 
         <xtext-version>2.30.0</xtext-version>
         <osgi-utils-version>1.1.1.20240410_085121_bdac833a_develop</osgi-utils-version>
@@ -98,7 +98,6 @@
                         --add-opens java.base/java.util=ALL-UNNAMED
                         --add-opens java.base/java.time=ALL-UNNAMED
                     </argLine>
-                    <trimStackTrace>false</trimStackTrace>
                 </configuration>
             </plugin>
 			<plugin>
