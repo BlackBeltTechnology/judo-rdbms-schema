@@ -63,7 +63,7 @@ public interface GenerateParameters extends DatabaseParameters {
     File reviewScriptDirectory();
 
     @Option(longName = {"useXmiId", "JUDO_USE_XMI"}, shortName = "xmi",
-            description = "Use the model XMI id as UUID in RDBMS model. It is help to prevent drop/create situation in rename.", defaultValue = "true")
+            description = "Use the model XMI id as a UUID in the RDBMS model. This helps to prevent drop/create situations after rename.", defaultValue = "true")
     boolean useXmiId();
 
     @Option(helpRequest = true)
