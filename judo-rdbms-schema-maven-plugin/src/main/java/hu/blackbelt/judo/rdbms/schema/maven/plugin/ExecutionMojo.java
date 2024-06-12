@@ -74,6 +74,9 @@ public final class ExecutionMojo extends AbstractSchemaMojo {
     @Parameter(property = "useXmiId", defaultValue = "true")
     protected Boolean useXmiId;
 
+    @Parameter(property = "ignoreReview", defaultValue = "true")
+    protected Boolean ignoreReview;
+
     @Override
     public void execute() throws MojoExecutionException, MojoFailureException {
         DataSource dataSource = null;
@@ -182,7 +185,8 @@ public final class ExecutionMojo extends AbstractSchemaMojo {
                     RdbmsCloneUtil.cloneRdbms(rdbmsModel, null, useXmiId),
                     RdbmsCloneUtil.cloneRdbms(updatedModel, null, useXmiId),
                     resourceAccessor,
-                    dataSource, dbType.toString(), baseVersionSemver, updateVersionSemver, liquibaseModel, dropBackupTablesLiquibaseModel, useXmiId);
+                    dataSource, dbType.toString(), baseVersionSemver, updateVersionSemver, liquibaseModel,
+                    dropBackupTablesLiquibaseModel, useXmiId, ignoreReview == null ? true : ignoreReview);
         } catch (Exception e) {
             throw new MojoExecutionException("Error on execution", e);
         }

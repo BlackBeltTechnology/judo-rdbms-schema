@@ -63,7 +63,9 @@ public class RdbmsCloneUtil {
             }
         };
 
-        EObject cloned = copier.copy(modelResourceSupport.getStreamOfRdbmsRdbmsModel().findFirst().get());
+        Optional<hu.blackbelt.judo.meta.rdbms.RdbmsModel> rdbmsModel = modelResourceSupport.getStreamOfRdbmsRdbmsModel().findFirst();
+        String version = rdbmsModel.get().getVersion();
+        EObject cloned = copier.copy(rdbmsModel.get());
         copier.copyReferences();
 
         clonedModel.getResource().getContents()
@@ -72,13 +74,18 @@ public class RdbmsCloneUtil {
         objectMap.forEach((eObject, newInstance) -> {
             if (eObject.eResource() instanceof XMIResource && newInstance.eResource() instanceof XMIResource) {
                 String xmiId =  ((XMIResource) eObject.eResource()).getID(eObject);
+                String rdbmsXmiId = xmiId;
+                if (xmiId.endsWith("_" + version)) {
+                    rdbmsXmiId = xmiId.substring(0, xmiId.length() - version.length() - 1);
+                }
+
                 if (setUiid) {
                     Optional<EAttribute> uuid = newInstance.eClass().getEAllAttributes().stream()
                             .filter(a -> a.getName().equalsIgnoreCase("uuid")).findFirst();
                     if (uuid.isPresent()) {
                         String currentValue = (String) newInstance.eGet(uuid.get());
-                        if (currentValue == null || "".equals(currentValue.trim()) || !xmiId.startsWith(currentValue)) {
-                            newInstance.eSet(uuid.get(), ((XMIResource) eObject.eResource()).getID(eObject));
+                        if (currentValue == null || "".equals(currentValue.trim()) || !rdbmsXmiId.equals(currentValue)) {
+                            newInstance.eSet(uuid.get(), rdbmsXmiId);
                         }
                     }
                 }

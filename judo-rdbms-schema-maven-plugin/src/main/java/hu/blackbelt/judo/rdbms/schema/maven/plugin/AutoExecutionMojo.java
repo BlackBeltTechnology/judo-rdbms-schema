@@ -78,6 +78,9 @@ public final class AutoExecutionMojo extends AbstractSchemaMojo {
     @Parameter(property = "useXmiId", defaultValue = "true")
     protected Boolean useXmiId;
 
+    @Parameter(property = "ignoreReview", defaultValue = "true")
+    protected Boolean ignoreReview;
+
     @Override
     public void execute() throws MojoExecutionException, MojoFailureException {
 
@@ -140,6 +143,7 @@ public final class AutoExecutionMojo extends AbstractSchemaMojo {
                             .schemaScripts(outputDirectory)
                             .dialect(dbType.toString())
                             .useXmiId(useXmiId)
+                            .ignoreReview(ignoreReview == null ? true : ignoreReview)
                             .reviewResolver(fileSystemReviewResolver)
                     );
 
@@ -195,7 +199,8 @@ public final class AutoExecutionMojo extends AbstractSchemaMojo {
                     .inputStream(dropBackupLiquibaseModelStream));
 
             IncrementalLiquibaseExecutor.executeIncremental(rdbmsModel, updatedModel, resourceAccessor,
-                    dataSource, dbType.toString(), baseVersion, updateVersion, liquibaseModel, dropBackupTablesLiquibaseModel, useXmiId);
+                    dataSource, dbType.toString(), baseVersion, updateVersion, liquibaseModel, dropBackupTablesLiquibaseModel,
+                    useXmiId, ignoreReview == null ? true : ignoreReview);
 
 
         } catch (Exception e) {

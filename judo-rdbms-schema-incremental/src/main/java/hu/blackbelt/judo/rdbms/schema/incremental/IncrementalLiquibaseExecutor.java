@@ -202,7 +202,7 @@ public class IncrementalLiquibaseExecutor {
 
     public static void executeIncremental(RdbmsModel baseModel, RdbmsModel updatedModel, ResourceAccessor resourceAccessor,
                                           DataSource dataSource, String dialect, Version baseVersion, Version updatedVersion,
-                                          LiquibaseModel executedModel, LiquibaseModel dropBackupModel, boolean useXmiId) throws Exception {
+                                          LiquibaseModel executedModel, LiquibaseModel dropBackupModel, boolean useXmiId, boolean ignoreReview) throws Exception {
 
         synchronized (dataSource) {
 
@@ -232,6 +232,7 @@ public class IncrementalLiquibaseExecutor {
                                 .updatedModel(cloneRdbms(updatedModel, null, useXmiId))
                                 .dialect(dialect)
                                 .useXmiId(useXmiId)
+                                .ignoreReview(ignoreReview)
                                 .reviewResolver(new ResourceAccessorReviewResolver(resourceAccessor))
                         );
 
