@@ -149,7 +149,7 @@ public final class SchemaCli {
                 RdbmsCloneUtil.cloneRdbms(updatedModel, null, executeParameters.useXmiId()),
                 resourceAccessor,
                 dataSource, executeParameters.dbType(), baseVersion, updateVersion, liquibaseModel, dropBackupTablesLiquibaseModel,
-                executeParameters.useXmiId());
+                executeParameters.useXmiId(), executeParameters.ignoreReview());
     }
 
 
@@ -302,6 +302,7 @@ public final class SchemaCli {
                                                                 .schemaScripts(outputDirectory)
                                                                 .dialect(dbType)
                                                                 .useXmiId(applyParameters.useXmiId())
+                                                                .ignoreReview(applyParameters.ignoreReview())
                                                                 .reviewResolver(fileSystemReviewResolver)
                 );
 
@@ -354,7 +355,7 @@ public final class SchemaCli {
         IncrementalLiquibaseExecutor.executeIncremental(
                 rdbmsModel, updatedModel, resourceAccessor,
                 dataSource, dbType, baseVersion, updateVersion, liquibaseModel, dropBackupTablesLiquibaseModel,
-                applyParameters.useXmiId()
+                applyParameters.useXmiId(), applyParameters.ignoreReview()
         );
     }
 
