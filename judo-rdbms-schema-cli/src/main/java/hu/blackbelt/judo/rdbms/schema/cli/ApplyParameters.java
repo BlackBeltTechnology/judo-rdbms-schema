@@ -48,6 +48,10 @@ public interface ApplyParameters extends DatabaseParameters {
             description = "Use the model XMI id as UUID in RDBMS model. It is help to prevent drop/create situation in rename.", defaultValue = "true")
     boolean useXmiId();
 
+    @Option(longName = {"ignoreReview", "JUDO_IGNORE_REVIEW"}, shortName = "ir",
+            description = "Accept changes which can cause data problems", defaultValue = "false")
+    boolean ignoreReview();
+
     @Option(helpRequest = true)
     boolean getHelp();
 }
