@@ -114,6 +114,7 @@ public class RdbmsIncrementalGenerator {
     final ReviewCollector reviewCollector;
 
     final Boolean useXmiId;
+    final Boolean ignoreReview;
 
     @Builder
     public static class RdbmsIncrementalExecutionContextParameter {
@@ -156,6 +157,8 @@ public class RdbmsIncrementalGenerator {
         @Builder.Default
         Boolean useXmiId = true;
 
+        @Builder.Default
+        Boolean ignoreReview = false;
     }
 
     public static RdbmsIncrementalGenerator createRdbmsIncrementalExecutionContext(
@@ -179,6 +182,7 @@ public class RdbmsIncrementalGenerator {
         this.dialect = parameter.dialect;
         this.parameter = parameter;
         this.useXmiId = parameter.useXmiId;
+        this.ignoreReview = parameter.ignoreReview;
 
         RdbmsModel baseModelForVersion = cloneRdbms(parameter.baseModel, null, useXmiId);
         RdbmsModel updatedModelForVersion = cloneRdbms(parameter.updatedModel, null, useXmiId);
@@ -238,7 +242,7 @@ public class RdbmsIncrementalGenerator {
                 cloneRdbms(updatedModel, null, useXmiId),
                 incrementalModel,
                 dialect,
-                true);
+                true, parameter.ignoreReview);
 
         Rdbms2LiquibaseIncremental.Rdbms2LiquibaseIncrementalResult result = executeRdbms2LiquibaseIncrementalTransformation(rdbms2LiquibaseIncrementalParameter()
                 .incrementalRdbmsModel(incrementalModel)
@@ -456,6 +460,6 @@ public class RdbmsIncrementalGenerator {
     public void executeIncremental(ResourceAccessor resourceAccessor, DataSource dataSource) throws Exception {
 
         IncrementalLiquibaseExecutor.executeIncremental(baseModel, updatedModel, resourceAccessor, dataSource, dialect,
-                baseVersion, updatedVersion, aggregated, dropBackupModel, useXmiId);
+                baseVersion, updatedVersion, aggregated, dropBackupModel, useXmiId, ignoreReview);
     }
 }
