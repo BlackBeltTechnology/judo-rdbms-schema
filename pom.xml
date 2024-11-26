@@ -58,13 +58,13 @@
         <sonar-maven-plugin-version>3.7.0.1746</sonar-maven-plugin-version>
 
         <osgi-liquibase-version>1.3.0.20230816_143355_37e35ad8_develop</osgi-liquibase-version>
-        <judo-meta-rdbms-version>1.0.2.20240612_080018_05e004e9_develop</judo-meta-rdbms-version>
-        <judo-meta-liquibase-version>1.0.2.20240414_042408_3af8577f_develop</judo-meta-liquibase-version>
-        <judo-tatami-base-version>1.1.6.20241118_041357_3ef43773_develop</judo-tatami-base-version>
+        <judo-meta-rdbms-version>1.0.2.20241126_014638_fdca1592_feature_JNG_5995_UpdateEclipse</judo-meta-rdbms-version>
+        <judo-meta-liquibase-version>1.0.2.20241126_014720_368d30b4_feature_JNG_5995_UpdateEclipse</judo-meta-liquibase-version>
+        <judo-tatami-base-version>1.1.6.20241126_015803_bb6c8c6c_feature_JNG_5995_UpdateEclipse</judo-tatami-base-version>
 
         <xtext-version>2.30.0</xtext-version>
-        <osgi-utils-version>1.1.1.20240410_085121_bdac833a_develop</osgi-utils-version>
-        <epsilon-runtime-version>1.5.1.20240414_020123_4ed0f7e3_develop</epsilon-runtime-version>
+        <osgi-utils-version>1.1.1.20241126_013611_9413e9b2_feature_JNG_5995_UpdateEclipse</osgi-utils-version>
+        <epsilon-runtime-version>1.5.1.20241126_013841_e14011dd_feature_JNG_5995_UpdateEclipse</epsilon-runtime-version>
         <epsilon-version>2.4.0</epsilon-version>
 
         <!-- Code Quality-->
