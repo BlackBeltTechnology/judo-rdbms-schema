@@ -24,7 +24,7 @@
                         <Export-Package>hu.blackbelt.judo.rdbms.schema.cli;version:=${project.version}</Export-Package>
                         <Import-Package>
                             ${osgi-default-import},
-                            org.springframework.jdbc*;version="[4,6)",
+                            org.springframework.jdbc*;version="[4,7)",
                             *
                         </Import-Package>
                         <!--
