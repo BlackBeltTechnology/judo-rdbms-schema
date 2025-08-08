@@ -22,7 +22,7 @@ package hu.blackbelt.judo.rdbms.schema.cli;
 
 import com.google.common.collect.ImmutableMap;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
-import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsModelStreamProvider;
+import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModelStreamProvider;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelStoreRepository;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
 import hu.blackbelt.judo.rdbms.schema.test.fixtures.RdbmsDatasourceByTestCaseExtension;
@@ -37,7 +37,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.osgi.framework.Version;
 
 import java.io.*;
 import java.sql.SQLException;
@@ -48,7 +47,6 @@ import static hu.blackbelt.judo.rdbms.schema.incremental.LiquibaseVersionUpdate.
 import static hu.blackbelt.judo.rdbms.schema.modelstore.VersionFactory.createVersion;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
-import static org.osgi.framework.Version.parseVersion;
 
 @ExtendWith(MockitoExtension.class)
 @ExtendWith(RdbmsDatasourceByTestCaseExtension.class)

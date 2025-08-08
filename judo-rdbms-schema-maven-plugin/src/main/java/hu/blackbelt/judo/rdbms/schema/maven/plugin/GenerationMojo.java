@@ -21,8 +21,8 @@ package hu.blackbelt.judo.rdbms.schema.maven.plugin;
  */
 
 import com.diogonunes.jcolor.Attribute;
+import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsCloneUtil;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
-import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsCloneUtil;
 import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.FileSystemReviewResolver;

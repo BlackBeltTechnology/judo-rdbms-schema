@@ -22,9 +22,9 @@ package hu.blackbelt.judo.rdbms.schema.maven.plugin;
 
 import com.diogonunes.jcolor.Attribute;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
+import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsCloneUtil;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor;
-import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsCloneUtil;
 import liquibase.resource.ClassLoaderResourceAccessor;
 import liquibase.resource.FileSystemResourceAccessor;
 import liquibase.resource.InputStreamList;
