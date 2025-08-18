@@ -22,7 +22,7 @@ package hu.blackbelt.judo.rdbms.schema;
 
 import com.google.common.collect.ImmutableMap;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
-import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsModelStreamProvider;
+import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModelStreamProvider;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelStoreRepository;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
 import hu.blackbelt.judo.rdbms.schema.test.fixtures.RdbmsDatasourceFixture;
@@ -35,7 +35,6 @@ import liquibase.resource.ClassLoaderResourceAccessor;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.osgi.framework.Version;
 
 import java.sql.SQLException;
 
