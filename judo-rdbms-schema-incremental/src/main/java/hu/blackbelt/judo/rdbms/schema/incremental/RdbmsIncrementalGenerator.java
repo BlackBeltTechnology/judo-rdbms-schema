@@ -55,11 +55,12 @@ import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.buildLiqui
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.loadLiquibaseModel;
 import static hu.blackbelt.judo.meta.liquibase.util.builder.LiquibaseBuilders.newIncludeBuilder;
 import static hu.blackbelt.judo.meta.liquibase.util.builder.LiquibaseBuilders.newdatabaseChangeLogBuilder;
+import static hu.blackbelt.judo.meta.rdbms.runtime.CheckRdbmsModelCompatibility.printReport;
+import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsCloneUtil.cloneRdbms;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsIncremental.transformRdbmsIncrementalModel;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.SaveArguments.rdbmsSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.buildRdbmsModel;
 import static hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor.*;
-import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsCloneUtil.cloneRdbms;
 import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator.ExecutionPhase.*;
 import static hu.blackbelt.judo.rdbms.schema.modelstore.VersionFactory.createVersion;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseIncremental.Rdbms2LiquibaseIncrementalParameter.rdbms2LiquibaseIncrementalParameter;
@@ -450,7 +451,7 @@ public class RdbmsIncrementalGenerator {
             sb = new StringBuilder();
         }
 
-        CheckRdbmsModelCompatibility.printReport(rdbmsOperation, sb);
+        printReport(rdbmsOperation, sb);
         if (reportBuilder == null && sb.toString().length() > 0) {
             log.error(sb.toString());
         }

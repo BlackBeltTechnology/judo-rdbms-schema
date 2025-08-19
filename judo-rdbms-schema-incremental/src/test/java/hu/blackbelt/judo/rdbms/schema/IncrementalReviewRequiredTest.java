@@ -20,8 +20,8 @@ package hu.blackbelt.judo.rdbms.schema;
  * #L%
  */
 
+import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsCloneUtil;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
-import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsCloneUtil;
 import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator;
 import hu.blackbelt.judo.rdbms.schema.test.fixtures.RdbmsDatasourceByTestCaseExtension;
 import hu.blackbelt.judo.rdbms.schema.test.fixtures.RdbmsDatasourceFixture;
@@ -35,7 +35,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.io.File;
 import java.io.FileInputStream;
 
-import static hu.blackbelt.judo.rdbms.schema.incremental.CheckRdbmsModelCompatibility.isRdbmsModelIdentical;
+import static hu.blackbelt.judo.meta.rdbms.runtime.CheckRdbmsModelCompatibility.isRdbmsModelIdentical;
 import static hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor.*;
 import static org.junit.jupiter.api.Assertions.*;
 

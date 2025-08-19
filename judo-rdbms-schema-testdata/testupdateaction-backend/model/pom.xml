@@ -86,7 +86,6 @@
                                     <destination>${project.basedir}/models</destination>
                                     <dialectList>${dialectList}</dialectList>
                                     <validateModels>${validateModels}</validateModels>
-                                    <ignoreAsm2Openapi>${ignoreOpenapi}</ignoreAsm2Openapi>
                                 </configuration>
                             </execution>
                         </executions>
