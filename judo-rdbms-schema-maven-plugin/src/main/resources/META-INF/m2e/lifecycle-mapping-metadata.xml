@@ -24,6 +24,7 @@
         <goals>
           <goal>execute</goal>
           <goal>generate</goal>
+          <goal>apply</goal>
         </goals>
       </pluginExecutionFilter>
       <action>
