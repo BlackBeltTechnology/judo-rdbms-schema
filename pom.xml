@@ -59,9 +59,9 @@
         <spring-version>6.2.7</spring-version>
 
         <osgi-liquibase-version>1.3.0.20250605_191732_41f97d3f_develop</osgi-liquibase-version>
-        <judo-meta-rdbms-version>1.0.2.20251022_125219_0116fccd_develop</judo-meta-rdbms-version>
-        <judo-meta-liquibase-version>1.0.2.20251022_125035_949eaa2c_develop</judo-meta-liquibase-version>
-        <judo-tatami-base-version>1.1.6.20251022_132449_f8c7184a_develop</judo-tatami-base-version>
+        <judo-meta-rdbms-version>1.0.2.20251205_154633_39018a75_develop</judo-meta-rdbms-version>
+        <judo-meta-liquibase-version>1.0.2.20251205_154628_12aff48b_develop</judo-meta-liquibase-version>
+        <judo-tatami-base-version>1.1.6.20251205_160213_feb2ad52_develop</judo-tatami-base-version>
 
         <xtext-version>2.39.0</xtext-version>
         <osgi-utils-version>1.1.1.20251022_091331_32e8ad08_develop</osgi-utils-version>
