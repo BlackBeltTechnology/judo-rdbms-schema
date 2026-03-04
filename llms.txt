@@ -1,0 +1,52 @@
+# JUDO RDBMS Schema
+
+> Generates incremental database schema migration scripts by comparing two EMF-based RDBMS models and executes them against PostgreSQL or HSQLDB via Liquibase changelogs.
+
+Key facts:
+- Java 21, Maven 3.9.4 multi-module project (5 modules + test data)
+- Compares EMF-based RDBMS models (Architecture Specific Model) to produce Liquibase changelogs with 8 ordered execution phases
+- Supports PostgreSQL and HSQLDB databases
+- Provides a standalone CLI and a Maven plugin for CI/CD integration
+- Includes a review/approval workflow for DDL changes requiring manual review scripts
+- License: Eclipse Public License 2.0 (EPL-2.0)
+
+## Docs
+
+- [AGENTS.md](AGENTS.md): Comprehensive project documentation — architecture, build commands, tech stack, and coding conventions
+- [CONTRIBUTING.md](CONTRIBUTING.md): Development setup and contribution guidelines
+- [CI/CD Flow](.github/CIFLOW.md): Detailed branching strategy and CI/CD pipeline documentation
+
+## Modules — Core
+
+- [judo-rdbms-schema-incremental/pom.xml](judo-rdbms-schema-incremental/pom.xml): Core module — model diffing, Liquibase changelog generation, and 8-phase migration execution
+- [judo-rdbms-schema-modelstore/pom.xml](judo-rdbms-schema-modelstore/pom.xml): Model version persistence via Spring JDBC to the JUDO_MODEL_VERSIONS table
+
+## Modules — Integration
+
+- [judo-rdbms-schema-cli/README.md](judo-rdbms-schema-cli/README.md): Standalone CLI with generate, execute, and apply commands (fat JAR)
+- [judo-rdbms-schema-maven-plugin/README.md](judo-rdbms-schema-maven-plugin/README.md): Maven plugin with generate, execute, and apply goals
+
+## Modules — Testing
+
+- [judo-rdbms-schema-testhelpers/pom.xml](judo-rdbms-schema-testhelpers/pom.xml): JUnit 5 extensions and fixtures for managing test database lifecycle with TestContainers and HSQLDB
+
+## Depends on
+
+- [judo-meta-liquibase](../../models/judo-meta-liquibase): models/judo-meta-liquibase
+- [judo-meta-rdbms](../../models/judo-meta-rdbms): models/judo-meta-rdbms
+- [judo-platform](../judo-platform): runtime/judo-platform
+- [judo-tatami](../judo-tatami): runtime/judo-tatami
+- [judo-tatami-base](../judo-tatami-base): runtime/judo-tatami-base
+- [osgi-liquibase](../osgi-liquibase): runtime/osgi-liquibase
+- [osgi-utils](../osgi-utils): runtime/osgi-utils
+- [epsilon-runtime](../../tools/epsilon-runtime): tools/epsilon-runtime
+
+## Used by
+
+- [judo-platform](../judo-platform): runtime/judo-platform
+- [judo-services](../judo-services): runtime/judo-services
+
+## Optional
+
+- [.github/workflows/build.yml](.github/workflows/build.yml): CI/CD pipeline — build, test, deploy, SonarQube
+- [logback-test.xml](logback-test.xml): Shared test logging configuration
