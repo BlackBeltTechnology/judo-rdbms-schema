@@ -32,19 +32,19 @@ Key facts:
 
 ## Depends on
 
-- [judo-meta-liquibase](../../models/judo-meta-liquibase): models/judo-meta-liquibase
-- [judo-meta-rdbms](../../models/judo-meta-rdbms): models/judo-meta-rdbms
-- [judo-platform](../judo-platform): runtime/judo-platform
-- [judo-tatami](../judo-tatami): runtime/judo-tatami
-- [judo-tatami-base](../judo-tatami-base): runtime/judo-tatami-base
-- [osgi-liquibase](../osgi-liquibase): runtime/osgi-liquibase
-- [osgi-utils](../osgi-utils): runtime/osgi-utils
-- [epsilon-runtime](../../tools/epsilon-runtime): tools/epsilon-runtime
+- [judo-meta-liquibase](../../models/judo-meta-liquibase): Liquibase database change management metamodel
+- [judo-meta-rdbms](../../models/judo-meta-rdbms): RDBMS schema metamodel with incremental evolution tracking
+- [judo-platform](../judo-platform): Model-driven OSGi runtime platform with REST APIs and Karaf deployment
+- [judo-tatami](../judo-tatami): Model transformation pipeline — ESM/PSM to deployable application artifacts
+- [judo-tatami-base](../judo-tatami-base): PSM transformation pipeline — models to schemas, expressions, and configurations
+- [osgi-liquibase](../osgi-liquibase): OSGi-wrapped Liquibase for database migrations
+- [osgi-utils](../osgi-utils): OSGi utility library — lifecycle tracking, config monitoring, ranked services
+- [epsilon-runtime](../../tools/epsilon-runtime): Eclipse Epsilon runtime for Maven and OSGi environments
 
 ## Used by
 
-- [judo-platform](../judo-platform): runtime/judo-platform
-- [judo-services](../judo-services): runtime/judo-services
+- [judo-platform](../judo-platform): Model-driven OSGi runtime platform with REST APIs and Karaf deployment
+- [judo-services](../judo-services): OSGi runtime services enabling multiple data models in a single Karaf container
 
 ## Optional
 
