@@ -237,6 +237,10 @@ public final class SchemaCli {
                                                                 .reviewResolver(fileSystemReviewResolver)
                 );
 
+        if (rdbmsIncrementalGenerator.isIdentical(null)) {
+            log.warn("Database is identical, no changes needed");
+        }
+
         Files.write(Paths.get(new File(generateParameters.outputDirectory(), PREVIOUS_VERSION).toURI()), baseRdbmsModel.getVersion().getBytes(StandardCharsets.UTF_8));
         Files.write(Paths.get(new File(generateParameters.outputDirectory(), LATEST_VERSION).toURI()), updateRdbmsModel.getVersion().getBytes(StandardCharsets.UTF_8));
 
