@@ -167,6 +167,10 @@ public final class GenerationMojo extends AbstractSchemaMojo {
                             .reviewResolver(fileSystemReviewResolver)
                     );
 
+            if (rdbmsIncrementalGenerator.isIdentical(null)) {
+                getLog().warn("Database is identical, no changes needed");
+            }
+
             Files.write(Paths.get(new File(outputDirectory, PREVIOUS_VERSION).toURI()), baseRdbmsModel.getVersion().getBytes(StandardCharsets.UTF_8));
             Files.write(Paths.get(new File(outputDirectory, LATEST_VERSION).toURI()), updateRdbmsModel.getVersion().getBytes(StandardCharsets.UTF_8));
 
