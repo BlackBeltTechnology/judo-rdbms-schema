@@ -1,97 +1,70 @@
-# JUDO RDBMS Schema - Project Documentation
+# judo-rdbms-schema — module agent doctrine
 
-## Project Overview
+## Module purpose
 
+`judo-rdbms-schema` is what turns an RDBMS *model* into an actual database
+schema — and, more precisely, into the **migration** between two versions of
+one. It takes two `judo-meta-rdbms` model instances (the schema currently
+deployed and the schema the new application version wants), diffs them with
+`RdbmsIncremental`/`RdbmsCloneUtil`, and drives the
+`judo-tatami-rdbms2liquibase` incremental transformation to emit
+`judo-meta-liquibase` models, which are serialised as real Liquibase changelog
+XML (`<name>_<dialect>.changeset.xml`) and then executed against a live
+datasource by `IncrementalLiquibaseExecutor`. So `judo-meta-rdbms` supplies the
+vocabulary, `judo-tatami-rdbms2liquibase` supplies the model-to-model rules, and
+this repo supplies the version bookkeeping, the phased execution engine, the
+review gate and the two user-facing drivers (CLI and Maven plugin).
 
-**Repository:** BlackBeltTechnology/judo-rdbms-schema
-**License:** Eclipse Public License 2.0 (EPL-2.0)
-**Java Version:** 21
-**Build System:** Maven 3.9.4 with Maven Wrapper, OSGi Bundle Plugin, Flatten Plugin
+Execution is not one changelog but **eight ordered phases** — `check`, `backup`,
+`beforeIncremental`, `updateDataBeforeIncremental`, `incremental`,
+`updateDataAfterIncremental`, `afterIncremental`, `dropBackup` — so data
+movement can be interleaved with DDL and a failed migration has a backup to fall
+back on. Which version is currently deployed is read from and written to the
+`JUDO_MODEL_VERSIONS` table by `ModelStoreRepository`; the DDL a human must
+approve before it runs is tracked by `ReviewCollector` /
+`ReviewResolverAndCollector` and loaded from disk by
+`ResourceAccessorReviewResolver`.
 
-1. Generates incremental database schema migration scripts by comparing two EMF-based RDBMS models and producing Liquibase changelogs
-2. Executes the generated changelogs against PostgreSQL or HSQLDB databases through an eight-phase migration pipeline
-3. Tracks model versions in a `JUDO_MODEL_VERSIONS` database table for rollback tracking and version history
-4. Provides a standalone CLI (`generate`, `execute`, `apply` commands) and a Maven plugin (`generate`, `execute`, `apply` goals) for integration into CI/CD pipelines
-5. Supports a review/approval workflow where DDL changes can require manual review scripts before execution
+**Dialects:** `hsqldb` and `postgresql` — the two values `DatabaseParameters`
+accepts on the CLI and `AbstractSchemaMojo.DbType` accepts in the plugin. The
+dialect is not cosmetic: it is baked into the generated changelog and model file
+names, so a changelog generated for one dialect is not executable against the
+other. Tests additionally boot Yugabyte via `YugabytedbSQLContainer`
+(PostgreSQL wire protocol).
 
-## Code Instructions
+**Repository:** BlackBeltTechnology/judo-rdbms-schema · **License:** EPL-2.0
+(secondary: GPL-2.0 with Classpath exception) · **Java:** 21 · **Build:** Maven
+3.9.4 with wrapper, `${revision}` + flatten-maven-plugin, Felix bundle plugin.
 
-1. First think through the problem, read the codebase for relevant files.
-2. Before you make any major changes, check in with me and I will verify the plan.
-3. Please every step of the way just give me a high level explanation of what changes you made.
-4. Make every task and code change you do as simple as possible. We want to avoid making any massive or complex changes. Every change should impact as little code as possible. Everything is about simplicity.
-5. Maintain a documentation file that describes how the architecture of the app works inside and out.
-6. Never speculate about code you have not opened. If the user references a specific file, you MUST read the file before answering. Make sure to investigate and read relevant files BEFORE answering questions about the codebase. Never make any claims about code before investigating unless you are certain of the correct answer - give grounded and hallucination-free answers.
-7. For implementation use TDD (Test-Driven Development): write or update tests first to define the expected behaviour, verify they fail, then write the minimal implementation to make them pass.
-8. Use DRY (Don't Repeat Yourself): extract reusable logic into separate classes, utilities, or components. If the same pattern appears in multiple places, refactor it into a shared helper.
+## Reactor map
 
-## Directory Structure
+The root `pom.xml` declares its `<modules>` inside the `modules` profile, which
+is active unless `-DskipModules=true` is passed. Declared order is build order:
+fixtures and version store first, the engine on top, then the two drivers.
 
-```
-judo-rdbms-schema/
-├── judo-rdbms-schema-testhelpers/   # JUnit 5 test fixtures and DB lifecycle extensions
-├── judo-rdbms-schema-modelstore/    # Model version persistence via Spring JDBC
-├── judo-rdbms-schema-incremental/   # Core: model diffing, Liquibase generation, execution
-├── judo-rdbms-schema-cli/           # Standalone CLI entry point (fat JAR)
-├── judo-rdbms-schema-maven-plugin/  # Maven plugin with generate/execute/apply goals
-├── judo-rdbms-schema-testdata/      # Test models and database backups
-├── .github/workflows/               # CI/CD: build, release, merge-pr, version bump
-├── pom.xml                          # Parent POM with shared configuration
-└── logback-test.xml                 # Shared test logging config
-```
+<modules>
+  <module>judo-rdbms-schema-testhelpers</module>
+  <module>judo-rdbms-schema-modelstore</module>
+  <module>judo-rdbms-schema-incremental</module>
+  <module>judo-rdbms-schema-cli</module>
+  <module>judo-rdbms-schema-maven-plugin</module>
+</modules>
 
-## Core Modules
+| Module | Shape | What it contributes |
+|---|---|---|
+| `judo-rdbms-schema-testhelpers` | OSGi bundle | Gives every downstream test a real database instead of a mock: `RdbmsDatasourceFixture` plus the JUnit 5 extensions `RdbmsDatasourceByClassExtension`, `RdbmsDatasourceByTestCaseExtension` and `RdbmsDatasourceSingetonExtension` control the lifecycle scope of that database — HSQLDB in-memory, or PostgreSQL/Yugabyte (`YugabytedbSQLContainer`) via TestContainers. Shipped as a main-scope bundle because the Maven plugin and CLI test suites consume it too. |
+| `judo-rdbms-schema-modelstore` | OSGi bundle | Owns the `JUDO_MODEL_VERSIONS` table: `ModelStoreRepository` (Spring `JdbcTemplate`) reads and writes which model version is deployed, `ModelVersion` and `VersionFactory` model the OSGi-style version, `ModelStoreInsertPreparedStatementCallback` streams the serialised model blob in. Its own `src/main/resources/liquibase` changelog creates the table on first use, so the version store bootstraps itself. |
+| `judo-rdbms-schema-incremental` | OSGi bundle | The engine. `RdbmsIncrementalGenerator` (imports `Rdbms2Liquibase`/`Rdbms2LiquibaseIncremental` from `judo-tatami-rdbms2liquibase-etl`, package `.etl`; new pom dependency) builds an incremental execution context from base + updated RDBMS models and emits the eight-phase Liquibase changelog set; `IncrementalLiquibaseExecutor` applies those changelogs to a `DataSource`; `LiquibaseVersionUpdate` records the resulting version; `ReviewCollector` / `ReviewResolverAndCollector` / `ResourceAccessorReviewResolver` implement the manual-review gate over risky DDL. |
+| `judo-rdbms-schema-cli` | OSGi bundle, fat JAR | Standalone driver for operators and pipelines without Maven: `SchemaCli` dispatches `generate`, `execute`, `apply`, `help`, with JewelCLI-parsed `GenerateParameters`, `ExecuteParameters`, `ApplyParameters` and the shared `DatabaseParameters` (which validates that `user`/`password` are present for `postgresql`). All dependencies are embedded so the JAR runs alone. |
+| `judo-rdbms-schema-maven-plugin` | Maven plugin | The same three operations as build goals: `GenerationMojo` (`generate`), `ExecutionMojo` (`execute`), `AutoExecutionMojo` (`apply`), all on `AbstractSchemaMojo`, which creates the HikariCP datasource, resolves model artifacts through the Maven repository system, and exposes the `postgresql`/`hsqldb` `DbType` choice. |
 
-### Infrastructure Layer
+`judo-rdbms-schema-testdata/` (test models, `backup-postgresql`,
+`testupdateaction-backend`) is on disk but has **no `pom.xml`** — it is fixture
+data consumed by tests, not a reactor module.
 
-| Module | Type | Purpose |
-|--------|------|---------|
-| `judo-rdbms-schema-testhelpers/` | OSGi bundle | JUnit 5 extensions (`RdbmsDatasourceByClassExtension`, `RdbmsDatasourceByTestCaseExtension`, `RdbmsDatasourceSingetonExtension`) and `RdbmsDatasourceFixture` for managing test database lifecycle with TestContainers (PostgreSQL) and HSQLDB |
-| `judo-rdbms-schema-modelstore/` | OSGi bundle | `ModelStoreRepository` persists model versions to the `JUDO_MODEL_VERSIONS` table using Spring JdbcTemplate. `ModelVersion` and `ModelEntry` represent version metadata and serialised model data |
+## Build commands
 
-### Core Layer
-
-| Module | Type | Purpose |
-|--------|------|---------|
-| `judo-rdbms-schema-incremental/` | OSGi bundle | `RdbmsIncrementalGenerator` creates incremental execution contexts from base/updated RDBMS models, generates 8 execution phases as Liquibase changelogs. `IncrementalLiquibaseExecutor` applies changelogs to databases. Includes `ReviewCollector`/`ReviewResolverAndCollector` for the review workflow |
-
-### Integration Layer
-
-| Module | Type | Purpose |
-|--------|------|---------|
-| `judo-rdbms-schema-cli/` | OSGi bundle (fat JAR) | `SchemaCli` entry point with `generate`, `execute`, `apply`, `help` commands. Uses JewelCLI for argument parsing. Embeds all dependencies for standalone execution |
-| `judo-rdbms-schema-maven-plugin/` | Maven plugin | `GenerationMojo` (goal: `generate`), `ExecutionMojo` (goal: `execute`), `AutoExecutionMojo` (goal: `apply`). All extend `AbstractSchemaMojo` which provides datasource creation via HikariCP and Maven artifact resolution |
-
-## Technology Stack
-
-### Core Technologies
-- **Eclipse EMF** — RDBMS and Liquibase metamodels (`.model` files in XMI format)
-- **Liquibase** (via `osgi-liquibase` 1.3.0) — Database changelog execution
-- **judo-tatami-rdbms2liquibase** 1.1.6 — Model-to-model transformation (RDBMS diff → Liquibase changelog)
-- **judo-meta-rdbms** 1.0.2 — RDBMS metamodel
-- **judo-meta-liquibase** 1.0.2 — Liquibase metamodel
-- **Spring Framework** 6.2.7 — JDBC, core, beans, transactions
-- **HikariCP** 5.0.0 — Connection pooling (Maven plugin)
-- **JewelCLI** 0.8.3 — CLI argument parsing
-- **Lombok** 1.18.34 — Boilerplate reduction (delombok for javadoc)
-- **Guava** 30.0-jre — Collection utilities
-
-### Build & Quality
-- **Maven** 3.9.4 with wrapper (`./mvnw`)
-- **JUnit 5** (Jupiter 5.6.2) — Test framework
-- **TestContainers** 1.21.1 — PostgreSQL/YugabyteDB integration tests
-- **HSQLDB** 2.6.0 — In-memory test databases
-- **Mockito** 3.12.4 — Mocking
-- **JaCoCo** 0.8.12 — Code coverage
-- **SonarQube** — Static analysis
-- **Apache Felix Maven Bundle Plugin** 6.0.0 — OSGi manifest generation
-- **Flatten Maven Plugin** 1.1.0 — CI/CD-friendly `${revision}` versioning
-
-### Database Support
-- **PostgreSQL** (via JDBC driver 42.2.24)
-- **HSQLDB** 2.6.0 (in-memory)
-
-## Build Commands
+Use the bundled Maven wrapper (`./mvnw`), never a repo-root `mvn`.
 
 ```bash
 # Full build with all modules
@@ -119,7 +92,7 @@ judo-rdbms-schema/
 ./mvnw clean package -pl judo-rdbms-schema-cli
 ```
 
-### Maven Profiles
+### Maven profiles
 
 | Profile | Purpose |
 |---------|---------|
@@ -131,24 +104,18 @@ judo-rdbms-schema/
 | `generate-github-asciidoc-diagrams` | Generates PNG diagrams from AsciiDoc sources |
 | `update-source-code-license` | Updates EPL-2.0 license headers in source files |
 
-## Key Configuration Files
+### Build-affecting configuration
 
-| File | Purpose |
-|------|---------|
-| `pom.xml` | Parent POM: shared properties, dependency management, plugin configuration |
-| `logback-test.xml` | Shared test logging configuration (INFO level, console output) |
-| `.github/workflows/build.yml` | Main CI: build, test, deploy, SonarQube (JDK 21) |
-| `.github/workflows/release.yml` | Release automation: version bump, PR creation |
-| `.mvn/wrapper/maven-wrapper.properties` | Maven wrapper version (3.9.4) |
+- The root `pom.xml` is the parent: shared properties, dependency management and
+  plugin configuration for every module.
+- `logback-test.xml` at the repo root is the shared test logging config (INFO,
+  console); modules reference it, so moving it silences or breaks test logging.
+- `.mvn/wrapper/maven-wrapper.properties` pins the Maven wrapper to 3.9.4.
+- CI: `.github/workflows/build.yml` (build, test, deploy, SonarQube on JDK 21)
+  and `.github/workflows/release.yml` (version bump, PR creation).
 
-## Development Environment
+**Surefire JVM arguments** (configured in the parent POM):
 
-**Required:**
-- Java 21 JDK
-- Maven 3.9.4+ (or use the bundled `./mvnw` wrapper)
-- Docker (for TestContainers — PostgreSQL integration tests)
-
-**Surefire JVM arguments** (configured in parent POM):
 ```
 -Dfile.encoding=UTF-8
 --add-opens java.base/java.lang=ALL-UNNAMED
@@ -156,27 +123,139 @@ judo-rdbms-schema/
 --add-opens java.base/java.time=ALL-UNNAMED
 ```
 
-## Git Workflow
+## Technology stack
 
-- **Main Branch:** `develop`
-- **Versioning:** `${revision}` property resolved by flatten-maven-plugin. Non-release branches use `major.minor.qualifier.YYYYMMDD_HHmmss_commitHash_branch` format
-- **Branch naming:** `feature/JNG-<number>`, `bugfix/JNG-<number>`, `release/<version>`, `hotfix/JNG-<number>`
-- **Rule:** Every commit must reference a JIRA ticket (`JNG-xxx`)
-- See [CIFLOW.md](.github/CIFLOW.md) for detailed CI/CD pipeline documentation
+**Core:** Eclipse EMF (RDBMS and Liquibase metamodels, `.model` files in XMI) ·
+Liquibase via `osgi-liquibase` 1.3.0 · `judo-tatami-rdbms2liquibase` 1.1.6
+(RDBMS diff → Liquibase changelog) · `judo-meta-rdbms` 1.0.2 ·
+`judo-meta-liquibase` 1.0.2 · Spring Framework 6.2.7 (JDBC, core, beans,
+transactions) · HikariCP 5.0.0 (Maven plugin pooling) · JewelCLI 0.8.3 ·
+Lombok 1.18.34 (delombok for javadoc) · Guava 30.0-jre.
 
-## Important Notes
+**Build & quality:** Maven 3.9.4 with wrapper · JUnit 5 (Jupiter 5.6.2) ·
+TestContainers 1.21.1 (PostgreSQL/YugabyteDB) · HSQLDB 2.6.0 (in-memory) ·
+Mockito 3.12.4 · JaCoCo 0.8.12 · SonarQube · Apache Felix Maven Bundle Plugin
+6.0.0 · Flatten Maven Plugin 1.1.0.
 
-1. Model files use `.model` extension and are EMF XMI serialisations — they are not human-editable text files
-2. The incremental generator produces 8 ordered execution phases (`check` → `backup` → `beforeIncremental` → `updateDataBeforeIncremental` → `incremental` → `updateDataAfterIncremental` → `afterIncremental` → `dropBackup`)
-3. Setting `useXmiId=true` (the default) means renames generate Modify operations instead of Delete+Create, because XMI IDs are stable across renames
-4. The review workflow allows requiring manual SQL review scripts for certain DDL changes — `ReviewCollector` tracks which scripts are needed and `ResourceAccessorReviewResolver` loads them from the filesystem
-5. All modules except CLI and Maven plugin are OSGi bundles with exported packages
-6. Tests require Docker running for TestContainers (PostgreSQL); HSQLDB tests run in-memory without Docker
-7. The `JUDO_MODEL_VERSIONS` table is automatically created by `ModelStoreRepository` using a Liquibase changelog on first use
+**Databases:** PostgreSQL (JDBC driver 42.2.24) and HSQLDB 2.6.0 (in-memory).
 
-## Related Documentation
+## Development environment
+
+**Required:** Java 21 JDK; Maven 3.9.4+ (or the bundled `./mvnw`); Docker, for
+the TestContainers-backed PostgreSQL integration tests.
+
+## Git workflow
+
+- **Main branch:** `develop`
+- **Versioning:** `${revision}` resolved by flatten-maven-plugin. Non-release
+  branches use `major.minor.qualifier.YYYYMMDD_HHmmss_commitHash_branch`.
+- **Branch naming:** `feature/JNG-<number>`, `bugfix/JNG-<number>`,
+  `release/<version>`, `hotfix/JNG-<number>`
+- **Rule:** every commit must reference a JIRA ticket (`JNG-xxx`)
+- See [CIFLOW.md](.github/CIFLOW.md) for the detailed CI/CD pipeline
+
+## Important notes
+
+1. Model files use the `.model` extension and are EMF XMI serialisations — they
+   are not human-editable text files.
+2. The incremental generator produces 8 ordered execution phases (`check` →
+   `backup` → `beforeIncremental` → `updateDataBeforeIncremental` →
+   `incremental` → `updateDataAfterIncremental` → `afterIncremental` →
+   `dropBackup`).
+3. Setting `useXmiId=true` (the default) means renames generate Modify
+   operations instead of Delete+Create, because XMI IDs are stable across
+   renames.
+4. The review workflow allows requiring manual SQL review scripts for certain
+   DDL changes — `ReviewCollector` tracks which scripts are needed and
+   `ResourceAccessorReviewResolver` loads them from the filesystem.
+5. All modules except CLI and Maven plugin are OSGi bundles with exported
+   packages.
+6. Tests require Docker running for TestContainers (PostgreSQL); HSQLDB tests
+   run in-memory without Docker.
+7. The `JUDO_MODEL_VERSIONS` table is automatically created by
+   `ModelStoreRepository` using a Liquibase changelog on first use.
+
+## Code instructions
+
+1. First think through the problem, read the codebase for relevant files.
+2. Before you make any major changes, check in with me and I will verify the plan.
+3. Please every step of the way just give me a high level explanation of what changes you made.
+4. Make every task and code change you do as simple as possible. We want to avoid making any massive or complex changes. Every change should impact as little code as possible. Everything is about simplicity.
+5. Maintain a documentation file that describes how the architecture of the app works inside and out.
+6. Never speculate about code you have not opened. If the user references a specific file, you MUST read the file before answering. Make sure to investigate and read relevant files BEFORE answering questions about the codebase. Never make any claims about code before investigating unless you are certain of the correct answer - give grounded and hallucination-free answers.
+7. For implementation use TDD (Test-Driven Development): write or update tests first to define the expected behaviour, verify they fail, then write the minimal implementation to make them pass.
+8. Use DRY (Don't Repeat Yourself): extract reusable logic into separate classes, utilities, or components. If the same pattern appears in multiple places, refactor it into a shared helper.
+
+## Related documentation
 
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Development setup and contribution guidelines
 - [CI/CD Flow](.github/CIFLOW.md) — Detailed branching and CI/CD pipeline documentation
 - [CLI README](judo-rdbms-schema-cli/README.md) — CLI usage and commands
 - [Maven Plugin README](judo-rdbms-schema-maven-plugin/README.md) — Maven plugin goals and configuration
+
+<!-- dox-doctrine -->
+## Documentation Update Protocol (WRITE discipline)
+
+Per-directory `AGENTS.md` files form a tree. Each directory `AGENTS.md` is the
+per-file record for the files in that directory. This module-root `AGENTS.md`
+holds doctrine + architecture pointers only — never a per-file index.
+
+**Keep the root lean.** This file loads into every agent turn — every byte costs
+tokens on every turn. A verbose root file buries the rules the model must follow
+(signal dilution) and measurably degrades adherence; a lean file keeps doctrine
+salient. Default assumption: your update does NOT belong in the root — route it
+by the table below.
+
+**Route every doc update by kind:**
+
+| Kind of update | Goes in |
+|---|---|
+| New file in a directory, or its per-file detail / change history | Nearest directory `AGENTS.md`. Add a `` | `<basename>` | <purpose> | `` row, path-alphabetical. |
+| Data flow, protocol, architecture rationale | `docs/architecture.md` or a `docs/<topic>.md` |
+| End-user / developer setup | `README.md` |
+| Cross-cutting rule every agent needs every turn (rare) | this module-root `AGENTS.md` |
+
+**Read before editing (chain walk).** Before editing a file, read the nearest
+`AGENTS.md` chain root→leaf so you know the file's recorded purpose, contracts,
+and change history. Do not edit blind.
+
+**Update after editing (closeout pass).** After changing a file, update its row
+in the nearest directory `AGENTS.md`: find the file's row, update its purpose in
+place; if absent, add it in path-alphabetical order. New directory → scaffold
+its `AGENTS.md`. One row per file. The purpose carries a one-line summary, key
+exported symbols, contracts/invariants, and `See change: <id>` history.
+
+**Row style (caveman).** Short declarative fragments. Drop articles. Subject →
+verb → object, present tense. One fact per row. Prefer concrete tokens (paths,
+symbols, env vars) over prose. Keep identifiers verbatim.
+
+**Size rule — split an over-large directory `AGENTS.md` file-based.** pi
+auto-injects a directory `AGENTS.md` on every turn when cwd sits at/below it, so
+an over-large directory `AGENTS.md` is not supported. Split it file-based: a row
+exceeding the length threshold promotes to a per-file `<File>.AGENTS.md`
+sidecar carrying that file's full detail (including every `See change:`). The
+sidecar is pull-only — its name is not `AGENTS.md`, so pi never auto-injects it
+— yet it stays search-indexed (`agents` doc_type). The directory `AGENTS.md`
+keeps a one-line summary plus a `→ see `<File>.AGENTS.md`` pointer. Rows within
+the threshold stay verbatim (lossless).
+
+## Finding docs (READ discipline)
+
+`kb_*` tools are faster and cheaper than raw search — they return a one-line
+purpose + key exports per file, not raw bytes. **This fires on the ACTION, not
+the intent** — before you `grep`/`rg` for a symbol, `cat`/read a file to learn
+what it does, or chase an import, the kb call goes first. It fires **even
+mid-task when you already know the file**; knowing the file does not exempt you.
+When your reflex is the left column, run the right column instead:
+
+| You're about to… | Do this FIRST instead |
+|---|---|
+| `grep -rn "SymbolName" src/` — find where a fn / type / const lives | `kb_search --doc-type agents "SymbolName"` — tree indexes key exports per file |
+| `grep -rn "feature\|topic" src/` — how does X work / where's X handled | `kb_search "feature topic"` |
+| `cat` / read a file just to learn its purpose before editing | `kb agents <path>` — one-line purpose + exports + change history |
+| chase imports / callers across files | `kb_neighbors <path\|heading>` |
+| read one doc section in full | `kb_get <path> <section>` |
+
+**Fall-through (explicit):** if the kb call returns nothing relevant, `rg` /
+source read is allowed — then add the missing directory `AGENTS.md` row per the
+WRITE discipline. kb does NOT replace grep; it goes first.
