@@ -27,7 +27,7 @@ import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModelStreamProvider;
 import hu.blackbelt.judo.meta.rdbms.support.RdbmsModelResourceSupport;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelStoreRepository;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
-import hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase;
+import hu.blackbelt.judo.tatami.rdbms2liquibase.etl.Rdbms2Liquibase;
 import hu.blackbelt.osgi.liquibase.StreamResourceAccessor;
 import liquibase.Liquibase;
 import liquibase.database.Database;
@@ -59,7 +59,7 @@ import static hu.blackbelt.judo.meta.rdbmsNameMapping.support.RdbmsNameMappingMo
 import static hu.blackbelt.judo.meta.rdbmsRules.support.RdbmsTableMappingRulesModelResourceSupport.registerRdbmsTableMappingRulesMetamodel;
 import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator.createRdbmsIncrementalExecutionContext;
 import static hu.blackbelt.judo.rdbms.schema.modelstore.VersionFactory.createVersion;
-import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase.Rdbms2LiquibaseParameter.rdbms2LiquibaseParameter;
+import static hu.blackbelt.judo.tatami.rdbms2liquibase.etl.Rdbms2Liquibase.Rdbms2LiquibaseParameter.rdbms2LiquibaseParameter;
 
 @Slf4j
 public class IncrementalLiquibaseExecutor {
