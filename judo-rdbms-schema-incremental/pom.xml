@@ -69,6 +69,12 @@
             <artifactId>judo-tatami-rdbms2liquibase</artifactId>
             <version>${judo-tatami-base-version}</version>
         </dependency>
+        <!-- incremental changelog generation is ETL/EGL-only (split-etl-artifacts) -->
+        <dependency>
+            <groupId>hu.blackbelt.judo.tatami</groupId>
+            <artifactId>judo-tatami-rdbms2liquibase-etl</artifactId>
+            <version>${judo-tatami-base-version}</version>
+        </dependency>
 
         <dependency>
             <groupId>hu.blackbelt.judo</groupId>
