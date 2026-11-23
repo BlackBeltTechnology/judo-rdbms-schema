@@ -223,6 +223,37 @@
         </plugins>
         <pluginManagement>
             <plugins>
+                <!-- Epsilon and the ETL add-on must never reach the schema tooling at any scope.
+                     See change: rdbms-incremental-without-epsilon. Activated in -incremental, -maven-plugin, -cli. -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-enforcer-plugin</artifactId>
+                    <version>3.5.0</version>
+                    <executions>
+                        <execution>
+                            <id>ban-epsilon-and-etl</id>
+                            <phase>validate</phase>
+                            <goals>
+                                <goal>enforce</goal>
+                            </goals>
+                            <configuration>
+                                <rules>
+                                    <bannedDependencies>
+                                        <searchTransitive>true</searchTransitive>
+                                        <excludes>
+                                            <exclude>org.eclipse.epsilon:*</exclude>
+                                            <exclude>hu.blackbelt.epsilon:*</exclude>
+                                            <exclude>hu.blackbelt.judo.tatami:judo-tatami-rdbms2liquibase-etl</exclude>
+                                        </excludes>
+                                        <message>Epsilon and judo-tatami-rdbms2liquibase-etl are banned from the RDBMS schema tooling (ETL is an opt-in add-on).</message>
+                                    </bannedDependencies>
+                                </rules>
+                                <fail>true</fail>
+                            </configuration>
+                        </execution>
+                    </executions>
+                </plugin>
+
                 <plugin>
                     <groupId>org.jacoco</groupId>
                     <artifactId>jacoco-maven-plugin</artifactId>

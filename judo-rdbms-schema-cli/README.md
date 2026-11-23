@@ -94,6 +94,7 @@ All commands that connect to a database accept:
 | `--baseModelVersion` | No | Override the version stored in the base model |
 | `--updateModelVersion` | No | Override the version stored in the updated model |
 | `--useXmiId` | No | Use XMI IDs instead of FQ-name UUIDs (default: `true`) |
+| `--transformationMode` | No | `ZETA` (Java, default) or `ETL` (needs the `-etl` add-on) |
 
 ### Execute Parameters
 
@@ -105,6 +106,16 @@ All commands that connect to a database accept:
 | `--incrementalDirectory` | Yes | Directory with generated scripts |
 | `--ignoreReview` | No | Skip review script checks (default: `false`) |
 | `--useXmiId` | No | Use XMI IDs (default: `true`) |
+| `--transformationMode` | No | `ZETA` (Java, default) or `ETL` (needs the `-etl` add-on) |
+
+## Transformation engine (default: Java/Zeta, ETL opt-in)
+
+`--transformationMode` (env `JUDO_TRANSFORMATION_MODE`, accepted by `generate`, `execute` and `apply`) selects the engine that
+turns the RDBMS models into Liquibase changelogs. The default is `ZETA` (plain Java, **no Epsilon in the fat JAR**); earlier
+versions always used the Epsilon ETL. To keep the old engine, pass `--transformationMode ETL` and put the optional add-on
+`hu.blackbelt.judo.tatami:judo-tatami-rdbms2liquibase-etl` (with its Epsilon dependencies) on the classpath; without it the
+command fails naming those coordinates. `java -jar` ignores an extra `-cp`, so run the CLI by main class instead:
+`java -cp judo-rdbms-schema-cli.jar:judo-tatami-rdbms2liquibase-etl.jar:<epsilon jars> hu.blackbelt.judo.rdbms.schema.cli.SchemaCli generate --transformationMode ETL ...`.
 
 ## Key Class
 

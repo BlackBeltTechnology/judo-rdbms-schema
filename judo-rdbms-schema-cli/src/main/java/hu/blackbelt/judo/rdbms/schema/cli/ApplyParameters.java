@@ -52,6 +52,11 @@ public interface ApplyParameters extends DatabaseParameters {
             description = "Accept changes which can cause data problems", defaultValue = "false")
     boolean ignoreReview();
 
+    @Option(longName = {"transformationMode", "JUDO_TRANSFORMATION_MODE"}, shortName = "tm",
+            description = "Liquibase generation engine: ZETA (Java, default) or ETL (needs the optional " +
+                    "hu.blackbelt.judo.tatami:judo-tatami-rdbms2liquibase-etl add-on on the classpath).", defaultValue = "ZETA")
+    String transformationMode();
+
     @Option(helpRequest = true)
     boolean getHelp();
 }
