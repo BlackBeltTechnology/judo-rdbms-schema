@@ -25,6 +25,7 @@ import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsCloneUtil;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor;
+import hu.blackbelt.judo.tatami.core.TransformationMode;
 import liquibase.resource.ClassLoaderResourceAccessor;
 import liquibase.resource.FileSystemResourceAccessor;
 import liquibase.resource.InputStreamList;
@@ -73,6 +74,14 @@ public final class ExecutionMojo extends AbstractSchemaMojo {
 
     @Parameter(property = "useXmiId", defaultValue = "true")
     protected Boolean useXmiId;
+
+    /**
+     * Liquibase generation engine: {@code ZETA} (Java, default) or {@code ETL} (needs the optional
+     * {@code judo-tatami-rdbms2liquibase-etl} add-on as plugin dependency).
+     * See change: rdbms-incremental-without-epsilon.
+     */
+    @Parameter(property = "transformationMode", defaultValue = "ZETA")
+    protected TransformationMode transformationMode;
 
     @Parameter(property = "ignoreReview", defaultValue = "true")
     protected Boolean ignoreReview;
@@ -186,7 +195,7 @@ public final class ExecutionMojo extends AbstractSchemaMojo {
                     RdbmsCloneUtil.cloneRdbms(updatedModel, null, useXmiId),
                     resourceAccessor,
                     dataSource, dbType.toString(), baseVersionSemver, updateVersionSemver, liquibaseModel,
-                    dropBackupTablesLiquibaseModel, useXmiId, ignoreReview == null ? true : ignoreReview);
+                    dropBackupTablesLiquibaseModel, useXmiId, ignoreReview == null ? true : ignoreReview, transformationMode);
         } catch (Exception e) {
             throw new MojoExecutionException("Error on execution", e);
         }

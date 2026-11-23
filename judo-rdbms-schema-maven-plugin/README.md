@@ -78,6 +78,7 @@ Compares a base and updated RDBMS model and produces Liquibase incremental scrip
 | `baseModelVersion` | — | Override version in base model for tracking |
 | `updateModelVersion` | — | Override version in updated model for tracking |
 | `useXmi` | `true` | Use XMI IDs (preserves identity across renames; rename = Modify, not Delete+Create) |
+| `transformationMode` | `ZETA` | `ZETA` (Java) or `ETL` (needs the `-etl` add-on as plugin dependency) |
 
 > **Note:** URI parameters support both file paths and Maven artifact coordinates in the form `mvn:<groupId>:<artifactId>[:<extension>[:<classifier>]]:<version>[!path/in/archive]`.
 
@@ -115,6 +116,13 @@ Applies previously generated incremental scripts to a target database.
 | `dbType` | — | `postgresql` or `hsqldb` |
 | `dbUser` | — | Database username |
 | `dbPassword` | — | Database password |
+
+### Transformation engine (default: Java/Zeta, ETL opt-in)
+
+All goals accept `transformationMode` (`-DtransformationMode=...`). The default is `ZETA` (plain Java, **no Epsilon** is
+needed by the plugin); earlier versions always used the Epsilon ETL. To keep the old engine set
+`<transformationMode>ETL</transformationMode>` and add `hu.blackbelt.judo.tatami:judo-tatami-rdbms2liquibase-etl` as a
+`<dependency>` of the plugin; without it the goal fails naming those coordinates.
 
 ### Goal: `apply`
 

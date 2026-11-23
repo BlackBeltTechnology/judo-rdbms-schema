@@ -25,10 +25,12 @@ import hu.blackbelt.judo.meta.liquibase.databaseChangeLog;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseNamespaceFixUriHandler;
 import hu.blackbelt.judo.meta.rdbms.RdbmsOperationMeta;
+import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsIncrementalTransformation;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.meta.rdbms.support.RdbmsModelResourceSupport;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.FileSystemReviewResolver;
-import hu.blackbelt.judo.tatami.rdbms2liquibase.etl.Rdbms2LiquibaseIncremental;
+import hu.blackbelt.judo.tatami.core.TransformationMode;
+import hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseIncrementalResult;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.ReviewResolver;
 import liquibase.resource.ResourceAccessor;
 import lombok.Builder;
@@ -57,14 +59,13 @@ import static hu.blackbelt.judo.meta.liquibase.util.builder.LiquibaseBuilders.ne
 import static hu.blackbelt.judo.meta.liquibase.util.builder.LiquibaseBuilders.newdatabaseChangeLogBuilder;
 import static hu.blackbelt.judo.meta.rdbms.runtime.CheckRdbmsModelCompatibility.printReport;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsCloneUtil.cloneRdbms;
-import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsIncremental.transformRdbmsIncrementalModel;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.SaveArguments.rdbmsSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.buildRdbmsModel;
 import static hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor.*;
 import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator.ExecutionPhase.*;
 import static hu.blackbelt.judo.rdbms.schema.modelstore.VersionFactory.createVersion;
-import static hu.blackbelt.judo.tatami.rdbms2liquibase.etl.Rdbms2LiquibaseIncremental.Rdbms2LiquibaseIncrementalParameter.rdbms2LiquibaseIncrementalParameter;
-import static hu.blackbelt.judo.tatami.rdbms2liquibase.etl.Rdbms2LiquibaseIncremental.executeRdbms2LiquibaseIncrementalTransformation;
+import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseIncrementalParameter.rdbms2LiquibaseIncrementalParameter;
+import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseIncrementalTransformation.executeRdbms2LiquibaseIncrementalTransformation;
 import static java.lang.String.format;
 import static java.util.Optional.ofNullable;
 import static org.osgi.framework.Version.parseVersion;
@@ -116,6 +117,7 @@ public class RdbmsIncrementalGenerator {
 
     final Boolean useXmiId;
     final Boolean ignoreReview;
+    final TransformationMode transformationMode;
 
     @Builder
     public static class RdbmsIncrementalExecutionContextParameter {
@@ -160,6 +162,14 @@ public class RdbmsIncrementalGenerator {
 
         @Builder.Default
         Boolean ignoreReview = false;
+
+        /**
+         * Engine of the Liquibase generation. {@code ZETA} (Java) is the default; {@code ETL} needs the optional
+         * {@code hu.blackbelt.judo.tatami:judo-tatami-rdbms2liquibase-etl} add-on on the classpath.
+         * See change: rdbms-incremental-without-epsilon.
+         */
+        @Builder.Default
+        TransformationMode transformationMode = TransformationMode.ZETA;
     }
 
     public static RdbmsIncrementalGenerator createRdbmsIncrementalExecutionContext(
@@ -184,6 +194,7 @@ public class RdbmsIncrementalGenerator {
         this.parameter = parameter;
         this.useXmiId = parameter.useXmiId;
         this.ignoreReview = parameter.ignoreReview;
+        this.transformationMode = parameter.transformationMode != null ? parameter.transformationMode : TransformationMode.ZETA;
 
         RdbmsModel baseModelForVersion = cloneRdbms(parameter.baseModel, null, useXmiId);
         RdbmsModel updatedModelForVersion = cloneRdbms(parameter.updatedModel, null, useXmiId);
@@ -239,13 +250,13 @@ public class RdbmsIncrementalGenerator {
 
         incrementalModel = buildRdbmsModel().build();
 
-        transformRdbmsIncrementalModel(cloneRdbms(baseModel, null, useXmiId),
+        RdbmsIncrementalTransformation.transform(cloneRdbms(baseModel, null, useXmiId),
                 cloneRdbms(updatedModel, null, useXmiId),
                 incrementalModel,
                 dialect,
-                true, parameter.ignoreReview);
+                Boolean.TRUE.equals(parameter.ignoreReview));
 
-        Rdbms2LiquibaseIncremental.Rdbms2LiquibaseIncrementalResult result = executeRdbms2LiquibaseIncrementalTransformation(rdbms2LiquibaseIncrementalParameter()
+        Rdbms2LiquibaseIncrementalResult result = executeRdbms2LiquibaseIncrementalTransformation(rdbms2LiquibaseIncrementalParameter()
                 .incrementalRdbmsModel(incrementalModel)
                 .dbCheckupLiquibaseModel(checkModel)
                 .dbBackupLiquibaseModel(backupModel)
@@ -257,6 +268,7 @@ public class RdbmsIncrementalGenerator {
                 .dbDropBackupLiquibaseModel(dropBackupModel)
                 .dialect(dialect)
                 .reviewResolver(reviewResolver)
+                .transformationMode(this.transformationMode)
         );
 
         missingSqlScripts = result.getMissingReviewScripts();
@@ -461,6 +473,6 @@ public class RdbmsIncrementalGenerator {
     public void executeIncremental(ResourceAccessor resourceAccessor, DataSource dataSource) throws Exception {
 
         IncrementalLiquibaseExecutor.executeIncremental(baseModel, updatedModel, resourceAccessor, dataSource, dialect,
-                baseVersion, updatedVersion, aggregated, dropBackupModel, useXmiId, ignoreReview);
+                baseVersion, updatedVersion, aggregated, dropBackupModel, useXmiId, ignoreReview, transformationMode);
     }
 }

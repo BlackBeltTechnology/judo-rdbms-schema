@@ -25,6 +25,7 @@ import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsCloneUtil;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
+import hu.blackbelt.judo.tatami.core.TransformationMode;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.FileSystemReviewResolver;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
@@ -70,6 +71,14 @@ public final class GenerationMojo extends AbstractSchemaMojo {
 
     @Parameter(property = "useXmiId", defaultValue = "true")
     protected Boolean useXmiId;
+
+    /**
+     * Liquibase generation engine: {@code ZETA} (Java, default) or {@code ETL} (needs the optional
+     * {@code judo-tatami-rdbms2liquibase-etl} add-on as plugin dependency).
+     * See change: rdbms-incremental-without-epsilon.
+     */
+    @Parameter(property = "transformationMode", defaultValue = "ZETA")
+    protected TransformationMode transformationMode;
 
     @Override
     public void execute() throws MojoExecutionException, MojoFailureException {
@@ -164,6 +173,7 @@ public final class GenerationMojo extends AbstractSchemaMojo {
                             .schemaScripts(outputDirectory)
                             .dialect(dbType.toString())
                             .useXmiId(useXmiId)
+                            .transformationMode(transformationMode)
                             .reviewResolver(fileSystemReviewResolver)
                     );
 

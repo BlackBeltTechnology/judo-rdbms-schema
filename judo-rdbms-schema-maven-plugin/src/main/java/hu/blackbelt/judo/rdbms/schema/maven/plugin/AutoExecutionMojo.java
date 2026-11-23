@@ -27,6 +27,7 @@ import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor;
 import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
+import hu.blackbelt.judo.tatami.core.TransformationMode;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.FileSystemReviewResolver;
 import liquibase.resource.FileSystemResourceAccessor;
 import liquibase.resource.ResourceAccessor;
@@ -77,6 +78,14 @@ public final class AutoExecutionMojo extends AbstractSchemaMojo {
 
     @Parameter(property = "useXmiId", defaultValue = "true")
     protected Boolean useXmiId;
+
+    /**
+     * Liquibase generation engine: {@code ZETA} (Java, default) or {@code ETL} (needs the optional
+     * {@code judo-tatami-rdbms2liquibase-etl} add-on as plugin dependency).
+     * See change: rdbms-incremental-without-epsilon.
+     */
+    @Parameter(property = "transformationMode", defaultValue = "ZETA")
+    protected TransformationMode transformationMode;
 
     @Parameter(property = "ignoreReview", defaultValue = "true")
     protected Boolean ignoreReview;
@@ -143,6 +152,7 @@ public final class AutoExecutionMojo extends AbstractSchemaMojo {
                             .schemaScripts(outputDirectory)
                             .dialect(dbType.toString())
                             .useXmiId(useXmiId)
+                            .transformationMode(transformationMode)
                             .ignoreReview(ignoreReview == null ? true : ignoreReview)
                             .reviewResolver(fileSystemReviewResolver)
                     );
@@ -200,7 +210,7 @@ public final class AutoExecutionMojo extends AbstractSchemaMojo {
 
             IncrementalLiquibaseExecutor.executeIncremental(rdbmsModel, updatedModel, resourceAccessor,
                     dataSource, dbType.toString(), baseVersion, updateVersion, liquibaseModel, dropBackupTablesLiquibaseModel,
-                    useXmiId, ignoreReview == null ? true : ignoreReview);
+                    useXmiId, ignoreReview == null ? true : ignoreReview, transformationMode);
 
 
         } catch (Exception e) {
