@@ -27,7 +27,10 @@ import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModelStreamProvider;
 import hu.blackbelt.judo.meta.rdbms.support.RdbmsModelResourceSupport;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelStoreRepository;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
-import hu.blackbelt.judo.tatami.rdbms2liquibase.etl.Rdbms2Liquibase;
+import hu.blackbelt.judo.tatami.core.TransformationMode;
+import hu.blackbelt.judo.tatami.core.etl.EtlEngineRegistry;
+import hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseEtlEngine;
+import hu.blackbelt.judo.tatami.rdbms2liquibase.zeta.Rdbms2LiquibaseZetaTransformation;
 import hu.blackbelt.osgi.liquibase.StreamResourceAccessor;
 import liquibase.Liquibase;
 import liquibase.database.Database;
@@ -59,7 +62,6 @@ import static hu.blackbelt.judo.meta.rdbmsNameMapping.support.RdbmsNameMappingMo
 import static hu.blackbelt.judo.meta.rdbmsRules.support.RdbmsTableMappingRulesModelResourceSupport.registerRdbmsTableMappingRulesMetamodel;
 import static hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator.createRdbmsIncrementalExecutionContext;
 import static hu.blackbelt.judo.rdbms.schema.modelstore.VersionFactory.createVersion;
-import static hu.blackbelt.judo.tatami.rdbms2liquibase.etl.Rdbms2Liquibase.Rdbms2LiquibaseParameter.rdbms2LiquibaseParameter;
 
 @Slf4j
 public class IncrementalLiquibaseExecutor {
@@ -91,13 +93,36 @@ public class IncrementalLiquibaseExecutor {
     }
 
     public static Liquibase getLiquibaseFromModel(RdbmsModel rdbmsModel, String dialect, Database database) {
+        return getLiquibaseFromModel(rdbmsModel, dialect, database, TransformationMode.ZETA);
+    }
+
+    /**
+     * Builds a Liquibase instance for the full schema of {@code rdbmsModel}.
+     *
+     * @param transformationMode {@code ZETA} (Java engine, default) or {@code ETL} (needs the optional
+     *                           {@code judo-tatami-rdbms2liquibase-etl} add-on; without it the call fails naming
+     *                           {@link Rdbms2LiquibaseEtlEngine#ARTIFACT_COORDINATES})
+     * See change: rdbms-incremental-without-epsilon.
+     */
+    public static Liquibase getLiquibaseFromModel(RdbmsModel rdbmsModel, String dialect, Database database,
+                                                  TransformationMode transformationMode) {
         try {
             LiquibaseModel liquibaseModel = buildLiquibaseModel().name(rdbmsModel.getName()).build();
 
-            Rdbms2Liquibase.executeRdbms2LiquibaseTransformation(rdbms2LiquibaseParameter()
-                    .rdbmsModel(rdbmsModel)
-                    .liquibaseModel(liquibaseModel)
-                    .dialect(dialect));
+            if (transformationMode == null || transformationMode.isZeta()) {
+                registerRdbmsNameMappingMetamodel(rdbmsModel.getResourceSet());
+                registerRdbmsDataTypesMetamodel(rdbmsModel.getResourceSet());
+                registerRdbmsTableMappingRulesMetamodel(rdbmsModel.getResourceSet());
+                Rdbms2LiquibaseZetaTransformation.builder()
+                        .rdbmsModel(rdbmsModel)
+                        .liquibaseModel(liquibaseModel)
+                        .dialect(dialect)
+                        .build()
+                        .execute();
+            } else {
+                EtlEngineRegistry.require(Rdbms2LiquibaseEtlEngine.class, Rdbms2LiquibaseEtlEngine.ARTIFACT_COORDINATES)
+                        .execute(rdbmsModel, liquibaseModel, dialect, null, false, true, true);
+            }
 
             ByteArrayOutputStream liquibaseStream = new ByteArrayOutputStream();
             liquibaseModel.saveLiquibaseModel(liquibaseSaveArgumentsBuilder()
@@ -203,6 +228,14 @@ public class IncrementalLiquibaseExecutor {
     public static void executeIncremental(RdbmsModel baseModel, RdbmsModel updatedModel, ResourceAccessor resourceAccessor,
                                           DataSource dataSource, String dialect, Version baseVersion, Version updatedVersion,
                                           LiquibaseModel executedModel, LiquibaseModel dropBackupModel, boolean useXmiId, boolean ignoreReview) throws Exception {
+        executeIncremental(baseModel, updatedModel, resourceAccessor, dataSource, dialect, baseVersion, updatedVersion,
+                executedModel, dropBackupModel, useXmiId, ignoreReview, TransformationMode.ZETA);
+    }
+
+    public static void executeIncremental(RdbmsModel baseModel, RdbmsModel updatedModel, ResourceAccessor resourceAccessor,
+                                          DataSource dataSource, String dialect, Version baseVersion, Version updatedVersion,
+                                          LiquibaseModel executedModel, LiquibaseModel dropBackupModel, boolean useXmiId, boolean ignoreReview,
+                                          TransformationMode transformationMode) throws Exception {
 
         synchronized (dataSource) {
 
@@ -233,6 +266,7 @@ public class IncrementalLiquibaseExecutor {
                                 .dialect(dialect)
                                 .useXmiId(useXmiId)
                                 .ignoreReview(ignoreReview)
+                                .transformationMode(transformationMode)
                                 .reviewResolver(new ResourceAccessorReviewResolver(resourceAccessor))
                         );
 

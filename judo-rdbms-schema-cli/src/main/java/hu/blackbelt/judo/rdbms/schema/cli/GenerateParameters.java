@@ -66,6 +66,11 @@ public interface GenerateParameters extends DatabaseParameters {
             description = "Use the model XMI id as a UUID in the RDBMS model. This helps to prevent drop/create situations after rename.", defaultValue = "true")
     boolean useXmiId();
 
+    @Option(longName = {"transformationMode", "JUDO_TRANSFORMATION_MODE"}, shortName = "tm",
+            description = "Liquibase generation engine: ZETA (Java, default) or ETL (needs the optional " +
+                    "hu.blackbelt.judo.tatami:judo-tatami-rdbms2liquibase-etl add-on on the classpath).", defaultValue = "ZETA")
+    String transformationMode();
+
     @Option(helpRequest = true)
     boolean getHelp();
 }

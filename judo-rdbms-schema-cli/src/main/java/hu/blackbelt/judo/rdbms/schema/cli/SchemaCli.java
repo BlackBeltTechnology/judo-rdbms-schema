@@ -30,6 +30,7 @@ import hu.blackbelt.judo.rdbms.schema.incremental.IncrementalLiquibaseExecutor;
 import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator;
 import hu.blackbelt.judo.rdbms.schema.incremental.RdbmsIncrementalGenerator.RdbmsIncrementalExecutionContextParameter;
 import hu.blackbelt.judo.rdbms.schema.modelstore.ModelVersion;
+import hu.blackbelt.judo.tatami.core.TransformationMode;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.FileSystemReviewResolver;
 import liquibase.resource.ClassLoaderResourceAccessor;
 import liquibase.resource.FileSystemResourceAccessor;
@@ -149,7 +150,8 @@ public final class SchemaCli {
                 RdbmsCloneUtil.cloneRdbms(updatedModel, null, executeParameters.useXmiId()),
                 resourceAccessor,
                 dataSource, executeParameters.dbType(), baseVersion, updateVersion, liquibaseModel, dropBackupTablesLiquibaseModel,
-                executeParameters.useXmiId(), executeParameters.ignoreReview());
+                executeParameters.useXmiId(), executeParameters.ignoreReview(),
+                parseTransformationMode(executeParameters.transformationMode()));
     }
 
 
@@ -234,6 +236,7 @@ public final class SchemaCli {
                                                                 .schemaScripts(generateParameters.outputDirectory())
                                                                 .dialect(generateParameters.dbType())
                                                                 .useXmiId(generateParameters.useXmiId())
+                                                                .transformationMode(parseTransformationMode(generateParameters.transformationMode()))
                                                                 .reviewResolver(fileSystemReviewResolver)
                 );
 
@@ -306,6 +309,7 @@ public final class SchemaCli {
                                                                 .schemaScripts(outputDirectory)
                                                                 .dialect(dbType)
                                                                 .useXmiId(applyParameters.useXmiId())
+                                                                .transformationMode(parseTransformationMode(applyParameters.transformationMode()))
                                                                 .ignoreReview(applyParameters.ignoreReview())
                                                                 .reviewResolver(fileSystemReviewResolver)
                 );
@@ -359,7 +363,8 @@ public final class SchemaCli {
         IncrementalLiquibaseExecutor.executeIncremental(
                 rdbmsModel, updatedModel, resourceAccessor,
                 dataSource, dbType, baseVersion, updateVersion, liquibaseModel, dropBackupTablesLiquibaseModel,
-                applyParameters.useXmiId(), applyParameters.ignoreReview()
+                applyParameters.useXmiId(), applyParameters.ignoreReview(),
+                parseTransformationMode(applyParameters.transformationMode())
         );
     }
 
@@ -446,6 +451,19 @@ public final class SchemaCli {
             resourceAccessor = new FileSystemResourceAccessor(relativePath == null ? root : new File(root, relativePath));
         }
         return resourceAccessor;
+    }
+
+    /** Parses the {@code transformationMode} option; the default is ZETA. See change: rdbms-incremental-without-epsilon. */
+    static TransformationMode parseTransformationMode(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return TransformationMode.ZETA;
+        }
+        try {
+            return TransformationMode.valueOf(value.trim().toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Unknown transformationMode '" + value + "', expected one of: "
+                    + Arrays.toString(TransformationMode.values()));
+        }
     }
 
     private static Version getVersionFromFile(File directory, String versionFile) throws IOException {
