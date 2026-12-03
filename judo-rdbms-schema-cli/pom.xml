@@ -18,6 +18,28 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-enforcer-plugin</artifactId>
             </plugin>
+            <!-- Runs SchemaCliJarIT against the packaged executable JAR. See JNG-6456. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <version>${surefire-version}</version>
+                <configuration>
+                    <trimStackTrace>false</trimStackTrace>
+                    <!-- The fat JAR carries an inlined module-info.class (HikariCP); it is a classpath app. -->
+                    <useModulePath>false</useModulePath>
+                    <systemPropertyVariables>
+                        <schemaCli.jar>${project.build.directory}/${project.build.finalName}.jar</schemaCli.jar>
+                    </systemPropertyVariables>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.felix</groupId>
                 <artifactId>maven-bundle-plugin</artifactId>
@@ -159,6 +181,13 @@
             <version>${logback-version}</version>
             <scope>compile</scope>
         </dependency>
+        <!-- Without it SLF4J falls back to NOP and every CLI error is swallowed. See JNG-6456. -->
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-core</artifactId>
+            <version>${logback-version}</version>
+            <scope>compile</scope>
+        </dependency>
 
         <dependency>
             <groupId>com.google.guava</groupId>
@@ -266,6 +295,38 @@
             <groupId>hu.blackbelt.judo.tatami</groupId>
             <artifactId>judo-tatami-rdbms2liquibase</artifactId>
             <version>${judo-tatami-base-version}</version>
+            <scope>compile</scope>
+        </dependency>
+
+        <!--
+            Runtime closure of judo-tatami-rdbms2liquibase declared DIRECTLY: Embed-Dependency
+            inlines only direct dependencies (no Embed-Transitive), so anything the executable
+            JAR needs must be listed here. Versions come from the imported judo-tatami-base-parent
+            BOM (root pom). Guarded by SchemaCliJarIT. See JNG-6456.
+        -->
+        <dependency>
+            <groupId>hu.blackbelt.judo.tatami</groupId>
+            <artifactId>judo-tatami-core</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>hu.blackbelt.judo.zeta</groupId>
+            <artifactId>hu.blackbelt.judo.zeta.annotations</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>hu.blackbelt.judo.zeta</groupId>
+            <artifactId>hu.blackbelt.judo.zeta.common</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>hu.blackbelt.judo.zeta</groupId>
+            <artifactId>hu.blackbelt.judo.zeta.transformation-core</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
             <scope>compile</scope>
         </dependency>
 
