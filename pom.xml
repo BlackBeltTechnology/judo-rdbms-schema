@@ -293,6 +293,19 @@
                 <version>${logback-version}</version>
                 <scope>provided</scope>
             </dependency>
+            <!--
+                Versions of judo-tatami-core and the Zeta runtime are taken from the same
+                judo-tatami-base pin that judo-tatami-rdbms2liquibase is built against, so the
+                CLI's direct (embedded) declarations can never drift from the transitive ones.
+                Kept LAST: entries above win over the imported BOM. See JNG-6456.
+            -->
+            <dependency>
+                <groupId>hu.blackbelt.judo.tatami</groupId>
+                <artifactId>judo-tatami-base-parent</artifactId>
+                <version>${judo-tatami-base-version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
         </dependencies>
     </dependencyManagement>
     <dependencies>
