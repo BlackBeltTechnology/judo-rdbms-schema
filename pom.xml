@@ -45,6 +45,8 @@
         <maven.build.timestamp.format>yyyyMMddHHmmss</maven.build.timestamp.format>
 
         <osgi-default-import>
+            com.google.common.util.concurrent.internal*;version="[1.0,2)",
+            com.google.common.*;version="[30.0,34)",
             org.osgi.framework;version="[1.8,2.0)",
             !lombok,
             javax.annotation;version="[1.0,2)",
