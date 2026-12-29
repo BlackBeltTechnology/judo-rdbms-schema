@@ -133,11 +133,11 @@ Liquibase via `osgi-liquibase` 1.3.0 · `judo-tatami-rdbms2liquibase` 1.1.6
 (RDBMS diff → Liquibase changelog) · `judo-meta-rdbms` 1.0.2 ·
 `judo-meta-liquibase` 1.0.2 · Spring Framework 6.2.7 (JDBC, core, beans,
 transactions) · HikariCP 5.0.0 (Maven plugin pooling) · JewelCLI 0.8.3 ·
-Lombok 1.18.34 (delombok for javadoc) · Guava 30.0-jre.
+Lombok 1.18.48 (delombok for javadoc) · Guava 30.0-jre.
 
 **Build & quality:** Maven 3.9.4 with wrapper · JUnit 5 (Jupiter 5.6.2) ·
 TestContainers 1.21.1 (PostgreSQL/YugabyteDB) · HSQLDB 2.6.0 (in-memory) ·
-Mockito 3.12.4 · JaCoCo 0.8.12 · SonarQube · Apache Felix Maven Bundle Plugin
+Mockito 5.25.0 · JaCoCo 0.8.16 · SonarQube · Apache Felix Maven Bundle Plugin
 6.0.0 · Flatten Maven Plugin 1.1.0.
 
 **Databases:** PostgreSQL (JDBC driver 42.2.24) and HSQLDB 2.6.0 (in-memory).
