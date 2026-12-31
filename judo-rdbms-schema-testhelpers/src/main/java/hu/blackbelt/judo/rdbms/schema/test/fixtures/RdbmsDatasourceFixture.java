@@ -38,6 +38,7 @@ import javax.sql.DataSource;
 import javax.transaction.*;
 import java.io.File;
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -62,6 +63,8 @@ public class RdbmsDatasourceFixture {
     public static final String DIALECT_HSQLDB = "hsqldb";
     public static final String DIALECT_POSTGRESQL = "postgresql";
     public static final String DIALECT_ORACLE = "oracle";
+
+    private static final String HSQLDB_HOST = "localhost";
 
     @Getter
     protected String dialect = System.getProperty("dialect", DIALECT_HSQLDB);
@@ -138,7 +141,9 @@ public class RdbmsDatasourceFixture {
         if (dialect.equals(DIALECT_HSQLDB)) {
             String databaseName;
             int port = 0;
-            try (ServerSocket serverSocket = new ServerSocket(0)) {
+            // Probe and bind the address the JDBC URL uses: a wildcard bind also succeeds on a port that
+            // another process holds on the loopback address, and clients would then reach that process.
+            try (ServerSocket serverSocket = new ServerSocket(0, 0, InetAddress.getByName(HSQLDB_HOST))) {
                 assertThat(serverSocket, notNullValue());
                 assertThat(serverSocket.getLocalPort(), greaterThan(0));
                 port = serverSocket.getLocalPort();
@@ -156,12 +161,13 @@ public class RdbmsDatasourceFixture {
             server.setSilent(true);
             server.setDatabaseName(0, databaseName);
             server.setDatabasePath(0, new File(TARGET_TEST_CLASSES, databaseName).getAbsolutePath());
+            server.setAddress(HSQLDB_HOST);
             server.setPort(port);
             server.setNoSystemExit(true);
             server.start();
 
             jdbcUrl = "jdbc:hsqldb:" + "hsql://" +
-                    "localhost" + ":" + Integer.toString(port) + "/" + databaseName;
+                    HSQLDB_HOST + ":" + Integer.toString(port) + "/" + databaseName;
 
             ds.setUniqueResourceName("hsqldb" + UUID.randomUUID());
             ds.setDriverClassName("org.hsqldb.jdbcDriver");
