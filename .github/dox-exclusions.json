@@ -1,0 +1,22 @@
+[
+  {
+    "path": "judo-rdbms-schema-cli/src/test/resources/1_0_0_to_1_0_1",
+    "reason": "Test data: input or expected output that tests read or compare"
+  },
+  {
+    "path": "judo-rdbms-schema-cli/src/test/resources/initial-data/data",
+    "reason": "Test data: input or expected output that tests read or compare"
+  },
+  {
+    "path": "judo-rdbms-schema-cli/src/test/resources/models",
+    "reason": "Test data: input or expected output that tests read or compare"
+  },
+  {
+    "path": "judo-rdbms-schema-cli/src/test/resources/review-scripts",
+    "reason": "Test data: input or expected output that tests read or compare"
+  },
+  {
+    "path": "judo-rdbms-schema-incremental/src/test/resources",
+    "reason": "Test data: input or expected output that tests read or compare"
+  }
+]
